@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from "react";
 
+const TAIL_BUCKETS = 6;
+
 const ChaosBackground: React.FC = () => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const mouseRef = useRef({ x: 0, y: 0 });
@@ -11,7 +13,10 @@ const ChaosBackground: React.FC = () => {
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let animationFrameId: number;
+    const gridCanvas = document.createElement("canvas");
+    const gridCtx = gridCanvas.getContext("2d");
+
+    let animationFrameId: number | null = null;
     let width = window.innerWidth;
     let height = window.innerHeight;
 
@@ -24,9 +29,9 @@ const ChaosBackground: React.FC = () => {
     let y = 0;
     let z = 0;
 
-    // Use a pre-allocated Float32Array as a ring buffer to eliminate O(N) points.shift() every frame
+    // Pre-allocated Float32Array ring buffer to eliminate O(N) points.shift() every frame
     const isMobile = window.innerWidth < 768;
-    const maxPoints = isMobile ? 800 : 1600; // Reduce points on mobile to save battery/CPU
+    const maxPoints = isMobile ? 800 : 1600;
     const points = new Float32Array(maxPoints * 3);
     let head = 0;
     let count = 0;
@@ -34,36 +39,51 @@ const ChaosBackground: React.FC = () => {
     let targetMouseInfluence = 0;
     let currentMouseInfluence = 0;
 
-    const resize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
-      canvas.width = width;
-      canvas.height = height;
-    };
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let prefersReducedMotion = motionQuery.matches;
 
-    window.addEventListener("resize", resize);
-    resize();
+    const renderStaticGrid = () => {
+      gridCanvas.width = width;
+      gridCanvas.height = height;
+      if (!gridCtx) return;
 
-    const handleMouseMove = (e: MouseEvent | TouchEvent) => {
-      if ("touches" in e) {
-        mouseRef.current.x = e.touches[0].clientX;
-        mouseRef.current.y = e.touches[0].clientY;
-      } else {
-        mouseRef.current.x = (e as MouseEvent).clientX;
-        mouseRef.current.y = (e as MouseEvent).clientY;
+      gridCtx.clearRect(0, 0, width, height);
+
+      // ── Architectural Grid (SRE/Infrastructure Feel) ──
+      gridCtx.strokeStyle = "rgba(191, 148, 255, 0.08)"; // Maximus Lavender Grid
+      gridCtx.lineWidth = 0.5;
+      const gridSize = 60;
+
+      gridCtx.beginPath();
+      const offX = (width / 2) % gridSize;
+      const offY = (height / 2) % gridSize;
+
+      for (let i = offX; i < width; i += gridSize) {
+        gridCtx.moveTo(i, 0);
+        gridCtx.lineTo(i, height);
       }
+      for (let i = offY; i < height; i += gridSize) {
+        gridCtx.moveTo(0, i);
+        gridCtx.lineTo(width, i);
+      }
+      gridCtx.stroke();
+
+      // Matrix Intersections (crosshairs)
+      gridCtx.beginPath();
+      const crosshairSize = 3;
+      for (let i = offX; i < width; i += gridSize) {
+        for (let j = offY; j < height; j += gridSize) {
+          gridCtx.moveTo(i - crosshairSize, j);
+          gridCtx.lineTo(i + crosshairSize, j);
+          gridCtx.moveTo(i, j - crosshairSize);
+          gridCtx.lineTo(i, j + crosshairSize);
+        }
+      }
+      gridCtx.strokeStyle = "rgba(191, 148, 255, 0.3)"; // Subtle lavender intersections
+      gridCtx.stroke();
     };
-    window.addEventListener("mousemove", handleMouseMove);
-    window.addEventListener("touchmove", handleMouseMove, { passive: true });
 
-    const render = () => {
-      // Smooth interpolation for the Butterfly Effect
-      targetMouseInfluence = (mouseRef.current.x / width - 0.5) * 0.05;
-      currentMouseInfluence +=
-        (targetMouseInfluence - currentMouseInfluence) * 0.05;
-
-      const dt = 0.008 + currentMouseInfluence;
-
+    const stepLorenz = (dt: number) => {
       const dx = sigma * (y - x) * dt;
       const dy = (x * (rho - z) - y) * dt;
       const dz = (x * y - beta * z) * dt;
@@ -85,59 +105,41 @@ const ChaosBackground: React.FC = () => {
 
       head = (head + 1) % maxPoints;
       if (count < maxPoints) count++;
+    };
 
+    const drawFrame = () => {
       ctx.clearRect(0, 0, width, height);
 
-      // ── Architectural Grid (SRE/Infrastructure Feel) ──
-      // Optimized grid rendering: Single beginPath/stroke call
-      ctx.strokeStyle = "rgba(191, 148, 255, 0.08)"; // Maximus Lavender Grid
-      ctx.lineWidth = 0.5;
-      const gridSize = 60;
+      // Composite pre-rendered architectural grid
+      ctx.drawImage(gridCanvas, 0, 0);
 
-      ctx.beginPath();
-      // Center-aligned grid
-      const offX = (width / 2) % gridSize;
-      const offY = (height / 2) % gridSize;
-
-      for (let i = offX; i < width; i += gridSize) {
-        ctx.moveTo(i, 0);
-        ctx.lineTo(i, height);
-      }
-      for (let i = offY; i < height; i += gridSize) {
-        ctx.moveTo(0, i);
-        ctx.lineTo(width, i);
-      }
-      ctx.stroke();
-
-      // Matrix Intersections (crosshairs)
-      ctx.beginPath();
-      const crosshairSize = 3;
-      for (let i = offX; i < width; i += gridSize) {
-        for (let j = offY; j < height; j += gridSize) {
-          ctx.moveTo(i - crosshairSize, j);
-          ctx.lineTo(i + crosshairSize, j);
-          ctx.moveTo(i, j - crosshairSize);
-          ctx.lineTo(i, j + crosshairSize);
-        }
-      }
-      ctx.strokeStyle = "rgba(191, 148, 255, 0.3)"; // Subtle lavender intersections
-      ctx.stroke();
+      if (count <= 1) return;
 
       // ── Logic Tracing (The Chaos) ──
-      const scale = 24; // slightly larger
+      const scale = 24;
       const offsetX = width / 2;
       const offsetY = height / 2;
 
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
-      ctx.lineWidth = 1.0;
 
-      // Group strokes by opacity thresholds to significantly multiply performance
-      // For thousands of points, changing strokeStyle for every segment is incredibly expensive
+      // Batch tail strokes into 6 progressive opacity/width buckets
+      const tipStart = Math.max(1, Math.floor(count * 0.98));
 
-      // Let's paint the chaotic tail smoothly
-      if (count > 1) {
-        for (let i = 1; i < count; i++) {
+      for (let bucket = 0; bucket < TAIL_BUCKETS; bucket++) {
+        const startIdx = Math.max(
+          1,
+          Math.floor((bucket / TAIL_BUCKETS) * tipStart),
+        );
+        const endIdx = Math.floor(((bucket + 1) / TAIL_BUCKETS) * tipStart);
+        if (endIdx <= startIdx) continue;
+
+        const bucketAge = (bucket + 0.5) / TAIL_BUCKETS;
+        ctx.lineWidth = 1.0 + bucketAge * 0.5;
+        ctx.strokeStyle = `rgba(191, 148, 255, ${(bucketAge * 0.8).toFixed(3)})`;
+
+        ctx.beginPath();
+        for (let i = startIdx; i < endIdx; i++) {
           const idx1 = (head - count + i - 1 + maxPoints) % maxPoints;
           const idx2 = (head - count + i + maxPoints) % maxPoints;
 
@@ -146,47 +148,150 @@ const ChaosBackground: React.FC = () => {
           const x2 = points[idx2 * 3] * scale + offsetX;
           const y2 = points[idx2 * 3 + 1] * scale + offsetY;
 
-          // Normalized age 0 -> 1 (where 1 is the "head" / newest point)
-          const age = i / count;
-
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-
-          // Progressive glow and thickness
-          if (age > 0.98) {
-            ctx.lineWidth = 2.0;
-            ctx.strokeStyle = `rgba(255, 255, 255, ${age})`; // Pure White / Silver hot tip
-            ctx.shadowBlur = 15;
-            ctx.shadowColor = "rgba(191, 148, 255, 1)"; // Piercing Lavender glow
-          } else {
-            ctx.lineWidth = 1.0 + age * 0.5; // taper the width slightly
-            ctx.strokeStyle = `rgba(191, 148, 255, ${age * 0.8})`; // Lavender body
-            ctx.shadowBlur = 0;
+          if (i === startIdx) {
+            ctx.moveTo(x1, y1);
           }
-
-          ctx.stroke();
+          ctx.lineTo(x2, y2);
         }
+        ctx.stroke();
       }
+
+      // Hot tip halo (batched soft lavender under-stroke instead of expensive shadowBlur)
+      if (count > tipStart) {
+        ctx.beginPath();
+        for (let i = tipStart; i < count; i++) {
+          const idx1 = (head - count + i - 1 + maxPoints) % maxPoints;
+          const idx2 = (head - count + i + maxPoints) % maxPoints;
+
+          const x1 = points[idx1 * 3] * scale + offsetX;
+          const y1 = points[idx1 * 3 + 1] * scale + offsetY;
+          const x2 = points[idx2 * 3] * scale + offsetX;
+          const y2 = points[idx2 * 3 + 1] * scale + offsetY;
+
+          if (i === tipStart) {
+            ctx.moveTo(x1, y1);
+          }
+          ctx.lineTo(x2, y2);
+        }
+        ctx.lineWidth = 5.0;
+        ctx.strokeStyle = "rgba(191, 148, 255, 0.35)";
+        ctx.stroke();
+
+        // Crisp pure white / silver hot tip core
+        ctx.lineWidth = 2.0;
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.98)";
+        ctx.stroke();
+      }
+    };
+
+    const stopLoop = () => {
+      if (animationFrameId !== null) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = null;
+      }
+    };
+
+    const render = () => {
+      if (document.hidden || prefersReducedMotion) {
+        animationFrameId = null;
+        return;
+      }
+
+      targetMouseInfluence = (mouseRef.current.x / width - 0.5) * 0.05;
+      currentMouseInfluence +=
+        (targetMouseInfluence - currentMouseInfluence) * 0.05;
+
+      const dt = 0.008 + currentMouseInfluence;
+      stepLorenz(dt);
+      drawFrame();
 
       animationFrameId = requestAnimationFrame(render);
     };
 
-    render();
+    const startLoop = () => {
+      if (animationFrameId === null && !document.hidden && !prefersReducedMotion) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const renderStaticReducedFrame = () => {
+      stopLoop();
+      if (count < maxPoints) {
+        const remaining = maxPoints - count;
+        for (let i = 0; i < remaining; i++) {
+          stepLorenz(0.008);
+        }
+      }
+      drawFrame();
+    };
+
+    const resize = () => {
+      width = window.innerWidth;
+      height = window.innerHeight;
+      canvas.width = width;
+      canvas.height = height;
+      renderStaticGrid();
+      if (prefersReducedMotion) {
+        drawFrame();
+      }
+    };
+
+    const handleMouseMove = (e: MouseEvent | TouchEvent) => {
+      if ("touches" in e && e.touches.length > 0) {
+        mouseRef.current.x = e.touches[0].clientX;
+        mouseRef.current.y = e.touches[0].clientY;
+      } else if ("clientX" in e) {
+        mouseRef.current.x = e.clientX;
+        mouseRef.current.y = e.clientY;
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        stopLoop();
+      } else if (!prefersReducedMotion) {
+        startLoop();
+      }
+    };
+
+    const handleMotionChange = (event: MediaQueryListEvent) => {
+      prefersReducedMotion = event.matches;
+      if (prefersReducedMotion) {
+        renderStaticReducedFrame();
+      } else {
+        startLoop();
+      }
+    };
+
+    window.addEventListener("resize", resize);
+    window.addEventListener("mousemove", handleMouseMove, { passive: true });
+    window.addEventListener("touchmove", handleMouseMove, { passive: true });
+    document.addEventListener("visibilitychange", handleVisibilityChange);
+    motionQuery.addEventListener("change", handleMotionChange);
+
+    resize();
+
+    if (prefersReducedMotion) {
+      renderStaticReducedFrame();
+    } else {
+      startLoop();
+    }
 
     return () => {
       window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("touchmove", handleMouseMove);
-      cancelAnimationFrame(animationFrameId);
+      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      motionQuery.removeEventListener("change", handleMotionChange);
+      stopLoop();
     };
   }, []);
 
   return (
     <canvas
       ref={canvasRef}
+      aria-hidden="true"
       className="w-full h-full pointer-events-none opacity-80 dark:opacity-40"
-      style={{ filter: "contrast(1.1) brightness(1.1)" }}
     />
   );
 };

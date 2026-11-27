@@ -6,7 +6,7 @@
   "locationKey": "cv.location",
   "linkedinUrl": "https://linkedin.com/in/maximus-mukiza-1523a5297",
   "linkedinKey": "cv.linkedin",
-  "githubUrl": "https://github.com/Maximus-Mukiza",
+  "githubUrl": "https://github.com/Grambot-ops",
   "githubKey": "cv.github",
   "portfolioUrl": "https://mmt-labs.be/",
   "portfolioKey": "cv.portfolio",
@@ -24,6 +24,12 @@
     }
   ],
   "workExperience": [
+    {
+      "titleKey": "cv.work4Title",
+      "dateKey": "cv.work4Date",
+      "companyKey": "cv.work4Company",
+      "details": ["cv.work4Detail1", "cv.work4Detail2", "cv.work4Detail3"]
+    },
     {
       "titleKey": "cv.work3Title",
       "dateKey": "cv.work3Date",
@@ -52,15 +58,19 @@
       "Azure Bicep"
     ],
     "securityMonitoring": [
+      "SentinelOne",
+      "MISP",
       "Wazuh",
       "Graylog",
       "TheHive/Cortex",
       "SOC Principles",
       "Incident Response"
     ],
-    "scriptingAutomation": ["Python", "Bash", "GitHub Actions", "Jenkins"],
+    "scriptingAutomation": ["Python", "FastAPI", "Bash", "GitHub Actions", "Jenkins"],
     "toolsPlatforms": [
       "Docker",
+      "RabbitMQ",
+      "Redis",
       "Virtualization",
       "Linux (LPI Certified)",
       "Git"

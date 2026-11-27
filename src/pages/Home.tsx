@@ -25,7 +25,7 @@ const Home: React.FC = () => {
     <div className="home-page bg-transparent">
       <Helmet>
         <title>
-          {t("home.pageTitle", "MAXIMUS.SH | Engineering Narrative Portfolio")}
+          {t("home.pageTitle", "Maximus Mukiza | Cloud & Cybersecurity Portfolio")}
         </title>
         <meta
           name="description"
@@ -36,35 +36,35 @@ const Home: React.FC = () => {
         />
       </Helmet>
 
-      <div id="home">
+      <div>
         <Hero />
       </div>
 
-      <div id="about">
+      <div>
         <About />
       </div>
 
-      <div id="internship">
+      <div>
         <Internship />
       </div>
 
-      <div id="skills">
+      <div>
         <Skills />
       </div>
 
-      <div id="projects">
+      <div>
         <Suspense fallback={<SectionLoader />}>
           <Projects />
         </Suspense>
       </div>
 
-      <div id="cv">
+      <div>
         <Suspense fallback={<SectionLoader />}>
           <CV />
         </Suspense>
       </div>
 
-      <div id="contact">
+      <div>
         <Suspense fallback={<SectionLoader />}>
           <Contact />
         </Suspense>
