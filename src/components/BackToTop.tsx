@@ -1,25 +1,27 @@
 import React, { useState, useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 const BackToTop: React.FC = () => {
+  const { t } = useTranslation();
   const [isVisible, setIsVisible] = useState(false);
 
-  const toggleVisibility = () => {
-    if (window.scrollY > 300) {
-      setIsVisible(true);
-    } else {
-      setIsVisible(false);
-    }
-  };
-
   const scrollToTop = () => {
+    const prefersReducedMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
     window.scrollTo({
       top: 0,
-      behavior: "smooth",
+      behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   };
 
   useEffect(() => {
-    window.addEventListener("scroll", toggleVisibility);
+    const toggleVisibility = () => {
+      setIsVisible(window.scrollY > 300);
+    };
+
+    toggleVisibility();
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
     return () => window.removeEventListener("scroll", toggleVisibility);
   }, []);
 
@@ -27,11 +29,12 @@ const BackToTop: React.FC = () => {
 
   return (
     <button
-      className="fixed bottom-6 right-6 w-10 h-10 bg-card-dark text-foreground rounded-sm flex items-center justify-center hover:bg-primary hover:text-black transition-all z-30 border border-border-muted animate-fadeIn"
+      type="button"
+      className="fixed bottom-6 right-6 min-h-[44px] min-w-[44px] bg-surface-raised border border-border-muted shadow-lg text-foreground rounded-sm flex items-center justify-center hover:bg-primary hover:text-white dark:hover:text-black transition-all z-30 animate-fadeIn focus-visible:ring-2 focus-visible:ring-primary outline-none"
       onClick={scrollToTop}
-      aria-label="Back to top"
+      aria-label={t("backToTop.label", "Back to top")}
     >
-      <span className="material-symbols-outlined text-sm">
+      <span className="material-symbols-outlined text-sm" aria-hidden="true">
         keyboard_arrow_up
       </span>
     </button>
