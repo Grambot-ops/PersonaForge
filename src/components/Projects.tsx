@@ -17,6 +17,7 @@ const projectData: ProjectWithMeta[] = projectDataImport;
 
 /** Tag a project's categories from its content. */
 const PROJECT_TAGS: Record<number, string[]> = {
+  9: ["AI / MLOps", "Cloud", "Security", "Automation"],
   7: ["SRE", "Cloud", "GitOps / IaC", "Security"],
   6: ["SRE", "Cloud", "GitOps / IaC"],
   2: ["SRE", "Cloud", "Security", "GitOps / IaC"],
@@ -29,20 +30,22 @@ const PROJECT_TAGS: Record<number, string[]> = {
 /** Filter tabs shown above the project grid. */
 const FILTER_TABS = [
   "All",
-  "SRE",
+  "AI / MLOps",
   "Cloud",
   "Security",
+  "SRE",
   "GitOps / IaC",
   "Automation",
 ] as const;
 type FilterTab = (typeof FILTER_TABS)[number];
 
-/** Explicit i18n key map for filter tabs. */
+/** Explicit i18n key map for filter tabs & tag pills. */
 const FILTER_TAB_KEYS: Record<FilterTab, string> = {
   All: "projects.all",
-  SRE: "projects.sre",
+  "AI / MLOps": "projects.aiMlops",
   Cloud: "projects.cloud",
   Security: "projects.security",
+  SRE: "projects.sre",
   "GitOps / IaC": "projects.gitops",
   Automation: "projects.automation",
 };
@@ -67,8 +70,8 @@ interface ProjectModalData {
 
 /**
  * Projects section.
- * Features: filter tabs, featured first project card, responsive bento grid,
- * and a multi-tab Case Study + Architecture / Preview / Video lightbox modal.
+ * Awwwards × impeccable.style 1px hairline showcase with localized filters,
+ * featured asymmetric layout, and accessible ADR / Case Study + Blueprint modal.
  */
 const Projects: React.FC = () => {
   const { t } = useTranslation();
@@ -145,11 +148,45 @@ const Projects: React.FC = () => {
 
   const filtered = projectData.filter(matchesFilter);
 
+  const availableModalTabs: ModalTab[] = modalData
+    ? [
+        "caseStudy",
+        ...(modalData.project.hasDiagram ? (["diagram"] as ModalTab[]) : []),
+        ...(modalData.project.videoUrl ? (["video"] as ModalTab[]) : []),
+        ...(modalData.image ? (["image"] as ModalTab[]) : []),
+      ]
+    : [];
+
+  const handleModalTabKeyDown = (
+    e: React.KeyboardEvent<HTMLButtonElement>,
+    tab: ModalTab,
+  ) => {
+    const idx = availableModalTabs.indexOf(tab);
+    if (idx === -1) return;
+    let nextIdx: number | null = null;
+    if (e.key === "ArrowRight") {
+      nextIdx = (idx + 1) % availableModalTabs.length;
+    } else if (e.key === "ArrowLeft") {
+      nextIdx =
+        (idx - 1 + availableModalTabs.length) % availableModalTabs.length;
+    } else if (e.key === "Home") {
+      nextIdx = 0;
+    } else if (e.key === "End") {
+      nextIdx = availableModalTabs.length - 1;
+    }
+    if (nextIdx !== null) {
+      e.preventDefault();
+      const nextTab = availableModalTabs[nextIdx];
+      setActiveModalTab(nextTab);
+      document.getElementById(`project-tab-${nextTab}`)?.focus();
+    }
+  };
+
   const modalSubtitle =
     activeModalTab === "caseStudy"
       ? t(
           "projects.modalSubtitleCaseStudy",
-          "Context, Realizations & Personal Learnings",
+          "Architecture Decision Record · Context, Realizations & Learnings",
         )
       : activeModalTab === "diagram"
         ? t(
@@ -162,29 +199,19 @@ const Projects: React.FC = () => {
 
   return (
     <section
-      className="py-20 md:py-32 bg-background relative overflow-hidden"
+      className="py-20 md:py-28 bg-background relative border-t border-[var(--border-subtle,var(--border-muted))]"
       id="projects"
       aria-labelledby="projects-heading"
     >
-      {/* Decorative background mesh */}
-      <div
-        className="absolute top-1/4 -left-1/4 w-[1000px] h-[1000px] bg-primary/[0.03] rounded-full blur-[160px] pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-1/4 -right-1/4 w-[800px] h-[800px] bg-primary/[0.02] rounded-full blur-[140px] pointer-events-none"
-        aria-hidden="true"
-      />
-
-      {/* ── Case Study & Media Lightbox modal ──────────────────── */}
+      {/* ── Case Study / ADR & Media Lightbox modal ──────────────────── */}
       <AnimatePresence>
         {modalData && (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 backdrop-blur-md p-4 md:p-10"
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 backdrop-blur-md p-4 md:p-8"
             onClick={closeModal}
             role="dialog"
             aria-modal="true"
@@ -192,17 +219,17 @@ const Projects: React.FC = () => {
           >
             <motion.div
               ref={modalRef}
-              initial={{ opacity: 0, scale: 0.95, y: 15 }}
+              initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 15 }}
-              transition={{ type: "spring", damping: 28, stiffness: 260 }}
+              exit={{ opacity: 0, scale: 0.97, y: 12 }}
+              transition={{ duration: 0.2 }}
               className={`relative ${
                 activeModalTab === "diagram" ? "max-w-[95vw]" : "max-w-5xl"
-              } w-full max-h-[90vh] flex flex-col bg-background border border-border rounded-2xl p-5 md:p-6 shadow-2xl`}
+              } w-full max-h-[90vh] flex flex-col bg-background border border-[var(--border-subtle,var(--border-muted))] rounded-xl p-5 md:p-6`}
               onClick={(e) => e.stopPropagation()}
             >
               {/* Header area */}
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5 flex-shrink-0">
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 mb-5 border-b border-[var(--border-subtle,var(--border-muted))] flex-shrink-0">
                 <div className="min-w-0">
                   <h2
                     id="project-modal-title"
@@ -210,7 +237,7 @@ const Projects: React.FC = () => {
                   >
                     {modalData.title}
                   </h2>
-                  <p className="text-[10px] font-mono text-muted uppercase tracking-wider">
+                  <p className="text-[11px] font-mono text-muted uppercase tracking-wider">
                     {modalSubtitle}
                   </p>
                 </div>
@@ -220,7 +247,7 @@ const Projects: React.FC = () => {
                   <div
                     role="tablist"
                     aria-label={modalData.title}
-                    className="flex flex-wrap p-1 bg-surface-raised border border-border-muted rounded-xl"
+                    className="flex flex-wrap p-1 bg-surface border border-[var(--border-subtle,var(--border-muted))] rounded-lg"
                   >
                     <button
                       type="button"
@@ -228,32 +255,17 @@ const Projects: React.FC = () => {
                       id="project-tab-caseStudy"
                       aria-selected={activeModalTab === "caseStudy"}
                       aria-controls="project-panel-caseStudy"
-                      className={`px-3.5 py-2 min-h-[40px] text-xs font-bold rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                      tabIndex={activeModalTab === "caseStudy" ? 0 : -1}
+                      onKeyDown={(e) => handleModalTabKeyDown(e, "caseStudy")}
+                      className={`px-3.5 py-2 min-h-[40px] text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                         activeModalTab === "caseStudy"
-                          ? "bg-primary text-white dark:text-black shadow-glow"
+                          ? "bg-primary text-white dark:text-black"
                           : "text-muted hover:text-foreground"
                       }`}
                       onClick={() => setActiveModalTab("caseStudy")}
                     >
                       {t("projects.tabCaseStudy", "Case Study")}
                     </button>
-                    {modalData.project.videoUrl && (
-                      <button
-                        type="button"
-                        role="tab"
-                        id="project-tab-video"
-                        aria-selected={activeModalTab === "video"}
-                        aria-controls="project-panel-video"
-                        className={`px-3.5 py-2 min-h-[40px] text-xs font-bold rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                          activeModalTab === "video"
-                            ? "bg-primary text-white dark:text-black shadow-glow"
-                            : "text-muted hover:text-foreground"
-                        }`}
-                        onClick={() => setActiveModalTab("video")}
-                      >
-                        {t("projects.tabVideo", "Video")}
-                      </button>
-                    )}
                     {modalData.project.hasDiagram && (
                       <button
                         type="button"
@@ -261,14 +273,35 @@ const Projects: React.FC = () => {
                         id="project-tab-diagram"
                         aria-selected={activeModalTab === "diagram"}
                         aria-controls="project-panel-diagram"
-                        className={`px-3.5 py-2 min-h-[40px] text-xs font-bold rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        tabIndex={activeModalTab === "diagram" ? 0 : -1}
+                        onKeyDown={(e) => handleModalTabKeyDown(e, "diagram")}
+                        className={`px-3.5 py-2 min-h-[40px] text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           activeModalTab === "diagram"
-                            ? "bg-primary text-white dark:text-black shadow-glow"
+                            ? "bg-primary text-white dark:text-black"
                             : "text-muted hover:text-foreground"
                         }`}
                         onClick={() => setActiveModalTab("diagram")}
                       >
                         {t("projects.tabDiagram", "Architecture")}
+                      </button>
+                    )}
+                    {modalData.project.videoUrl && (
+                      <button
+                        type="button"
+                        role="tab"
+                        id="project-tab-video"
+                        aria-selected={activeModalTab === "video"}
+                        aria-controls="project-panel-video"
+                        tabIndex={activeModalTab === "video" ? 0 : -1}
+                        onKeyDown={(e) => handleModalTabKeyDown(e, "video")}
+                        className={`px-3.5 py-2 min-h-[40px] text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                          activeModalTab === "video"
+                            ? "bg-primary text-white dark:text-black"
+                            : "text-muted hover:text-foreground"
+                        }`}
+                        onClick={() => setActiveModalTab("video")}
+                      >
+                        {t("projects.tabVideo", "Video")}
                       </button>
                     )}
                     {modalData.image && (
@@ -278,9 +311,11 @@ const Projects: React.FC = () => {
                         id="project-tab-image"
                         aria-selected={activeModalTab === "image"}
                         aria-controls="project-panel-image"
-                        className={`px-3.5 py-2 min-h-[40px] text-xs font-bold rounded-lg transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        tabIndex={activeModalTab === "image" ? 0 : -1}
+                        onKeyDown={(e) => handleModalTabKeyDown(e, "image")}
+                        className={`px-3.5 py-2 min-h-[40px] text-xs font-mono font-semibold rounded-md transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           activeModalTab === "image"
-                            ? "bg-primary text-white dark:text-black shadow-glow"
+                            ? "bg-primary text-white dark:text-black"
                             : "text-muted hover:text-foreground"
                         }`}
                         onClick={() => setActiveModalTab("image")}
@@ -293,7 +328,7 @@ const Projects: React.FC = () => {
                   <button
                     ref={closeButtonRef}
                     type="button"
-                    className="flex items-center gap-2 text-muted hover:text-primary transition-all bg-surface border border-border-muted px-4 py-2 min-h-[44px] rounded-xl cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="flex items-center gap-2 text-muted hover:text-foreground hover:border-primary/50 transition-colors bg-surface border border-[var(--border-subtle,var(--border-muted))] px-4 py-2 min-h-[44px] rounded-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                     onClick={closeModal}
                   >
                     <span
@@ -302,7 +337,7 @@ const Projects: React.FC = () => {
                     >
                       close
                     </span>
-                    <span className="text-sm font-semibold">
+                    <span className="text-sm font-medium">
                       {t("projects.closeLightbox", "Close")}
                     </span>
                   </button>
@@ -317,22 +352,22 @@ const Projects: React.FC = () => {
                   aria-labelledby="project-tab-caseStudy"
                   className="flex-1 overflow-y-auto pr-1 space-y-6"
                 >
-                  {/* Top summary bar: tags + team/solo role + metrics */}
-                  <div className="p-5 rounded-xl bg-surface border border-border-muted space-y-4">
+                  {/* Top summary bar: tags + team/solo role + outcome */}
+                  <div className="p-5 rounded-lg bg-surface border border-[var(--border-subtle,var(--border-muted))] space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-1.5">
                         {(PROJECT_TAGS[modalData.project.id] ?? []).map(
                           (tag) => (
                             <span
                               key={tag}
-                              className="px-2.5 py-1 bg-primary/10 border border-primary/20 text-primary text-[10px] font-mono font-bold uppercase tracking-wider rounded-md"
+                              className="px-2.5 py-1 bg-background border border-[var(--border-subtle,var(--border-muted))] text-primary text-[10px] font-mono font-semibold uppercase tracking-wider rounded-md"
                             >
                               {localizeTag(tag, t)}
                             </span>
                           ),
                         )}
                       </div>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-raised border border-border-muted text-foreground text-xs font-mono font-semibold">
+                      <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-md bg-background border border-[var(--border-subtle,var(--border-muted))] text-foreground text-xs font-mono font-medium">
                         <span
                           className="material-symbols-outlined text-sm text-primary"
                           aria-hidden="true"
@@ -351,7 +386,7 @@ const Projects: React.FC = () => {
                       </span>
                     </div>
 
-                    <p className="text-foreground text-sm md:text-base leading-relaxed">
+                    <p className="text-foreground text-sm md:text-base leading-relaxed max-w-[68ch]">
                       {t(
                         `projects.p${modalData.project.id}.description`,
                         modalData.project.description,
@@ -359,8 +394,8 @@ const Projects: React.FC = () => {
                     </p>
 
                     {modalData.project.metrics && (
-                      <div className="p-3.5 rounded-xl bg-primary/5 border border-primary/20">
-                        <p className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.1em] flex items-center gap-2 mb-1">
+                      <div className="pt-4 border-t border-[var(--border-subtle,var(--border-muted))]">
+                        <p className="text-[10px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-2 mb-1">
                           <span
                             className="material-symbols-outlined text-xs"
                             aria-hidden="true"
@@ -379,10 +414,10 @@ const Projects: React.FC = () => {
                     )}
                   </div>
 
-                  {/* Rubric Case Study Details: Context, Background, Realizations, Learnings */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-5 rounded-xl bg-surface border border-border-muted space-y-2">
-                      <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                  {/* Structured ADR Grid: Context, Architecture & Constraints, Key Realizations, Personal Learnings */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 border border-[var(--border-subtle,var(--border-muted))] rounded-lg overflow-hidden divide-y md:divide-y-0 md:grid-rows-2 bg-surface">
+                    <div className="p-5 space-y-2 md:border-r md:border-b border-[var(--border-subtle,var(--border-muted))]">
+                      <h3 className="text-[11px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-2">
                         <span
                           className="material-symbols-outlined text-sm"
                           aria-hidden="true"
@@ -399,15 +434,18 @@ const Projects: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-5 rounded-xl bg-surface border border-border-muted space-y-2">
-                      <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                    <div className="p-5 space-y-2 md:border-b border-[var(--border-subtle,var(--border-muted))]">
+                      <h3 className="text-[11px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-2">
                         <span
                           className="material-symbols-outlined text-sm"
                           aria-hidden="true"
                         >
-                          article
+                          layers
                         </span>
-                        {t("projects.background", "Background")}
+                        {t(
+                          "projects.architectureConstraints",
+                          "Architecture & Constraints",
+                        )}
                       </h3>
                       <p className="text-muted text-sm leading-relaxed">
                         {t(
@@ -417,8 +455,8 @@ const Projects: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-5 rounded-xl bg-surface border border-border-muted space-y-2">
-                      <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                    <div className="p-5 space-y-2 md:border-r border-[var(--border-subtle,var(--border-muted))]">
+                      <h3 className="text-[11px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-2">
                         <span
                           className="material-symbols-outlined text-sm"
                           aria-hidden="true"
@@ -435,8 +473,8 @@ const Projects: React.FC = () => {
                       </p>
                     </div>
 
-                    <div className="p-5 rounded-xl bg-surface border border-border-muted space-y-2">
-                      <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                    <div className="p-5 space-y-2">
+                      <h3 className="text-[11px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-2">
                         <span
                           className="material-symbols-outlined text-sm"
                           aria-hidden="true"
@@ -456,8 +494,8 @@ const Projects: React.FC = () => {
 
                   {/* Role & Personal Contribution */}
                   {modalData.project.personalContribution && (
-                    <div className="p-5 rounded-xl bg-primary/5 border border-primary/20 space-y-2">
-                      <h3 className="text-xs font-mono font-bold text-primary uppercase tracking-widest flex items-center gap-2">
+                    <div className="p-5 rounded-lg bg-surface border border-primary/25 space-y-2">
+                      <h3 className="text-[11px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-2">
                         <span
                           className="material-symbols-outlined text-sm"
                           aria-hidden="true"
@@ -468,7 +506,7 @@ const Projects: React.FC = () => {
                         </span>
                         {t(
                           "projects.teamContribution",
-                          "Role & Personal Contribution",
+                          "Role & Contribution",
                         )}
                       </h3>
                       <p className="text-foreground text-sm leading-relaxed">
@@ -487,9 +525,9 @@ const Projects: React.FC = () => {
                         href={modalData.project.repoUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center justify-center gap-3 px-6 py-3 min-h-[44px] bg-primary text-white dark:text-black font-bold text-sm rounded-xl hover:shadow-glow transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                        className="inline-flex items-center justify-center gap-2.5 px-5 py-3 min-h-[44px] bg-primary text-white dark:text-black font-semibold text-sm rounded-lg hover:bg-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                       >
-                        <FaGithub size={18} aria-hidden="true" />
+                        <FaGithub size={16} aria-hidden="true" />
                         <span>
                           {t("projects.viewRepository", "View Repository")}
                         </span>
@@ -508,7 +546,7 @@ const Projects: React.FC = () => {
                   role="tabpanel"
                   id="project-panel-video"
                   aria-labelledby="project-tab-video"
-                  className="w-full h-[60vh] md:h-[70vh] bg-black border border-border rounded-2xl relative overflow-hidden"
+                  className="w-full h-[60vh] md:h-[70vh] bg-black border border-[var(--border-subtle,var(--border-muted))] rounded-lg relative overflow-hidden"
                 >
                   <iframe
                     src={modalData.project.videoUrl.replace(
@@ -532,7 +570,7 @@ const Projects: React.FC = () => {
                   <img
                     src={modalData.image}
                     alt={modalData.title}
-                    className="max-w-full max-h-[72vh] object-contain rounded-2xl border border-border shadow-2xl bg-surface"
+                    className="max-w-full max-h-[72vh] object-contain rounded-lg border border-[var(--border-subtle,var(--border-muted))] bg-surface"
                   />
                 </div>
               ) : activeModalTab === "diagram" &&
@@ -541,7 +579,7 @@ const Projects: React.FC = () => {
                   role="tabpanel"
                   id="project-panel-diagram"
                   aria-labelledby="project-tab-diagram"
-                  className="w-full h-[60vh] md:h-[70vh] bg-surface border border-border rounded-2xl relative overflow-hidden select-none"
+                  className="w-full h-[60vh] md:h-[70vh] bg-surface border border-[var(--border-subtle,var(--border-muted))] rounded-lg relative overflow-hidden select-none"
                 >
                   {(() => {
                     const diagram = getDiagram(modalData.project.id, false);
@@ -556,7 +594,7 @@ const Projects: React.FC = () => {
                       );
                     }
                     return (
-                      <div className="p-6 text-center text-muted font-mono">
+                      <div className="p-6 text-center text-muted font-mono text-sm">
                         {t(
                           "projects.noBlueprint",
                           "No architecture blueprint available for this project.",
@@ -571,48 +609,49 @@ const Projects: React.FC = () => {
         )}
       </AnimatePresence>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-16 gap-10">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-12 md:mb-14 gap-8">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-primary text-[10px] font-bold uppercase tracking-wider mb-6">
+            <p className="inline-flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-primary mb-4">
               <span
-                className="w-1 h-1 bg-primary rounded-full animate-pulse motion-reduce:animate-none"
+                className="w-1.5 h-1.5 rounded-full bg-primary shrink-0"
                 aria-hidden="true"
               />
-              {t("projects.badge", "Featured Work")}
-            </div>
+              {t("projects.badge", "SELECTED ENGINEERING WORK // CASE STUDIES")}
+            </p>
             <h2
               id="projects-heading"
-              className="text-4xl md:text-5xl font-display font-bold text-foreground mb-6 tracking-tight leading-[1.1]"
+              className="text-3xl sm:text-4xl lg:text-5xl font-display font-bold text-foreground mb-4 tracking-tight leading-[1.08]"
             >
               {t("projects.heading", "Engineering Case Studies")}
             </h2>
-            <p className="text-muted text-lg leading-relaxed">
+            <p className="text-muted text-base sm:text-lg leading-relaxed max-w-[60ch]">
               {t(
                 "projects.subheading",
-                "Cloud architecture, security orchestration, and automation pipelines built for resilient enterprise environments.",
+                "AI workflow platforms, multi-cloud infrastructure, immutable GitOps clusters, and hardened DevSecOps architectures.",
               )}
             </p>
           </div>
 
-          {/* Filter buttons */}
+          {/* Filter pills — 1px hairline bar, >= 44px touch targets */}
           <div
-            className="flex flex-wrap gap-2 p-1.5 bg-surface/50 backdrop-blur-md border border-border-muted rounded-2xl shadow-sm"
+            className="flex flex-wrap gap-1.5 p-1 bg-surface border border-[var(--border-subtle,var(--border-muted))] rounded-xl"
             role="group"
             aria-label={t("projects.filterAria", "Filter projects")}
           >
             {FILTER_TABS.map((tab) => {
               const displayLabel = t(FILTER_TAB_KEYS[tab], tab);
+              const isSelected = activeFilter === tab;
               return (
                 <button
                   key={tab}
                   type="button"
-                  aria-pressed={activeFilter === tab}
+                  aria-pressed={isSelected}
                   onClick={() => setActiveFilter(tab)}
-                  className={`px-5 py-2.5 min-h-[44px] text-xs font-bold rounded-xl transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                    activeFilter === tab
-                      ? "bg-primary text-white dark:text-black shadow-glow"
+                  className={`px-3.5 py-2 min-h-[44px] text-xs font-mono font-semibold rounded-lg transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                    isSelected
+                      ? "bg-primary text-white dark:text-black"
                       : "text-muted hover:text-foreground hover:bg-surface-raised"
                   }`}
                 >
@@ -628,19 +667,19 @@ const Projects: React.FC = () => {
             {filtered.length === 0 ? (
               <motion.div
                 key="empty"
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.95 }}
-                transition={{ duration: 0.3 }}
-                className="bento-card justify-center items-center py-32 text-center w-full"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="bg-surface border border-[var(--border-subtle,var(--border-muted))] rounded-xl flex flex-col justify-center items-center py-24 text-center w-full"
               >
                 <span
-                  className="material-symbols-outlined text-5xl text-primary/20 mb-4"
+                  className="material-symbols-outlined text-4xl text-muted mb-3"
                   aria-hidden="true"
                 >
-                  search_off
+                  info
                 </span>
-                <p className="text-muted font-medium">
+                <p className="text-muted text-sm font-mono">
                   {t("projects.noMatch", "No projects found for this category.")}
                 </p>
               </motion.div>
@@ -648,14 +687,14 @@ const Projects: React.FC = () => {
               <motion.div
                 key="grid"
                 layout
-                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6 w-full"
+                className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 w-full"
               >
                 {filtered.map((project, index) => {
                   const isFeatured =
                     (activeFilter === "All" && index === 0) ||
                     (index === 0 && filtered.length > 2);
                   const gridClass = isFeatured
-                    ? "lg:col-span-8 lg:row-span-2"
+                    ? "md:col-span-2 lg:col-span-8 lg:row-span-2"
                     : "lg:col-span-4";
 
                   return (
@@ -698,7 +737,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   featured,
   className,
 }) => {
-  const title = t(`projects.p${project.id}.title`, { defaultValue: project.title });
+  const title = t(`projects.p${project.id}.title`, {
+    defaultValue: project.title,
+  });
   const description = t(`projects.p${project.id}.description`, {
     defaultValue: project.description,
   });
@@ -706,9 +747,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
     defaultValue: project.metrics,
   });
   const tags = PROJECT_TAGS[project.id] ?? [];
-  const imageSrc = project.image ? `${publicUrl}projects/${project.image}` : undefined;
+  const imageSrc = project.image
+    ? `${publicUrl}projects/${project.image}`
+    : undefined;
   const isParcelLocker =
-    project.id === 1 || project.image?.toLowerCase().includes("smartparcelocker");
+    project.id === 1 ||
+    project.image?.toLowerCase().includes("smartparcelocker");
 
   const getYoutubeId = (url: string) => {
     const parts = url.split("/");
@@ -755,34 +799,38 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
   return (
     <motion.article
       layout
-      initial={{ opacity: 0, scale: 0.9, y: 20 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9, y: 20 }}
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 12 }}
       transition={{
-        opacity: { duration: 0.25 },
-        scale: { duration: 0.25 },
-        y: { duration: 0.25 },
-        layout: { type: "spring", stiffness: 300, damping: 30 },
+        opacity: { duration: 0.2 },
+        y: { duration: 0.2 },
+        layout: { duration: 0.25 },
       }}
-      className={`bento-card group min-w-0 ${className ?? ""}`}
+      className={`group min-w-0 bg-surface border border-[var(--border-subtle,var(--border-muted))] hover:border-primary/45 rounded-xl p-5 sm:p-6 flex flex-col transition-colors ${className ?? ""}`}
     >
       <div className="flex flex-col h-full min-w-0">
-        {/* Media area — non-button preview container + semantic overlay button */}
-        {(featured || project.hasDiagram || project.image || project.videoUrl) && (
+        {/* Media area — crisp 1px hairline preview container + semantic overlay button */}
+        {(featured ||
+          project.hasDiagram ||
+          project.image ||
+          project.videoUrl) && (
           <div
-            className={`relative mb-6 rounded-xl overflow-hidden bg-background/50 border border-border-muted ${featured ? "h-64 sm:h-80 md:h-[450px]" : "h-48"}`}
+            className={`relative mb-5 rounded-lg overflow-hidden bg-background border border-[var(--border-subtle,var(--border-muted))] ${
+              featured ? "h-64 sm:h-80 md:h-[380px]" : "h-44 sm:h-48"
+            }`}
           >
             {/* Visual media layer (non-interactive) */}
             <div className="w-full h-full flex items-center justify-center pointer-events-none select-none">
               {project.videoUrl ? (
-                <div className="relative w-full h-full group/video">
+                <div className="relative w-full h-full">
                   <img
                     src={`https://img.youtube.com/vi/${getYoutubeId(project.videoUrl)}/maxresdefault.jpg`}
                     alt={t("projects.thumbnailAlt", {
                       title,
                       defaultValue: `${title} - Video Thumbnail`,
                     })}
-                    className="w-full h-full object-cover opacity-90 group-hover:opacity-100 transition-opacity"
+                    className="w-full h-full object-cover"
                     loading="lazy"
                     width={640}
                     height={360}
@@ -797,12 +845,12 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   />
                   {/* Play Icon Overlay */}
                   <div
-                    className="absolute inset-0 flex items-center justify-center"
+                    className="absolute inset-0 flex items-center justify-center bg-black/25"
                     aria-hidden="true"
                   >
-                    <div className="w-14 h-14 rounded-full bg-primary/20 border border-primary text-primary flex items-center justify-center shadow-glow group-hover:scale-110 group-hover:bg-primary group-hover:text-white dark:group-hover:text-black transition-all duration-300">
+                    <div className="w-12 h-12 rounded-full bg-surface/95 border border-primary/60 text-primary flex items-center justify-center group-hover:bg-primary group-hover:text-white dark:group-hover:text-black transition-colors">
                       <span
-                        className="material-symbols-outlined text-3xl pl-1"
+                        className="material-symbols-outlined text-2xl pl-0.5"
                         aria-hidden="true"
                       >
                         play_arrow
@@ -814,7 +862,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 (() => {
                   const diagram = getDiagram(project.id, !featured);
                   return (
-                    <div className="w-full h-full opacity-90 group-hover:opacity-100 transition-opacity">
+                    <div className="w-full h-full">
                       <ReactFlowBlueprint
                         nodes={diagram.nodes}
                         edges={diagram.edges}
@@ -830,7 +878,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     title,
                     defaultValue: `${title} - Screenshot`,
                   })}
-                  className={`w-full h-full object-cover ${isParcelLocker ? "object-top" : "object-center"} group-hover:scale-[1.02] transition-transform duration-300`}
+                  className={`w-full h-full object-cover ${isParcelLocker ? "object-top" : "object-center"}`}
                   src={imageSrc}
                   loading="lazy"
                   width={600}
@@ -838,14 +886,14 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   decoding="async"
                 />
               ) : (
-                <div className="flex flex-col items-center gap-2 text-primary/40">
+                <div className="flex flex-col items-center gap-2 text-muted">
                   <span
-                    className="material-symbols-outlined text-5xl"
+                    className="material-symbols-outlined text-4xl"
                     aria-hidden="true"
                   >
-                    architecture
+                    layers
                   </span>
-                  <span className="text-[10px] font-bold uppercase tracking-widest">
+                  <span className="text-[10px] font-mono uppercase tracking-widest">
                     {t("projects.internalArch", "Internal Architecture")}
                   </span>
                 </div>
@@ -857,17 +905,17 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               type="button"
               onClick={() => openTab(primaryMediaTab)}
               aria-label={previewAriaLabel}
-              className="absolute inset-0 z-[1] w-full h-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-xl"
+              className="absolute inset-0 z-[1] w-full h-full cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-lg"
             />
 
             {/* Top-right action toolbar (>=44x44px touch targets) */}
-            <div className="absolute top-3 right-3 z-[2] flex gap-2">
+            <div className="absolute top-2.5 right-2.5 z-[2] flex gap-1.5">
               {project.repoUrl && (
                 <a
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/90 backdrop-blur-md border border-border-muted flex items-center justify-center text-foreground hover:bg-primary hover:text-white dark:hover:text-black transition-all shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/95 border border-[var(--border-subtle,var(--border-muted))] flex items-center justify-center text-foreground hover:border-primary hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   onClick={(e) => e.stopPropagation()}
                   aria-label={t("projects.viewRepoAria", {
                     title,
@@ -885,7 +933,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     e.stopPropagation();
                     openTab("image");
                   }}
-                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/90 backdrop-blur-md border border-border-muted flex items-center justify-center text-foreground hover:bg-primary hover:text-white dark:hover:text-black transition-all shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/95 border border-[var(--border-subtle,var(--border-muted))] flex items-center justify-center text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label={t("projects.viewMockupAria", {
                     title,
                     defaultValue: `View preview image for ${title}`,
@@ -896,7 +944,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     className="material-symbols-outlined text-base"
                     aria-hidden="true"
                   >
-                    image
+                    visibility
                   </span>
                 </button>
               )}
@@ -907,7 +955,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     e.stopPropagation();
                     openTab("diagram");
                   }}
-                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/90 backdrop-blur-md border border-border-muted flex items-center justify-center text-foreground hover:bg-primary hover:text-white dark:hover:text-black transition-all shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/95 border border-[var(--border-subtle,var(--border-muted))] flex items-center justify-center text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label={t("projects.viewDiagramAria", {
                     title,
                     defaultValue: `View architecture diagram for ${title}`,
@@ -918,7 +966,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     className="material-symbols-outlined text-base"
                     aria-hidden="true"
                   >
-                    account_tree
+                    hub
                   </span>
                 </button>
               )}
@@ -929,7 +977,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     e.stopPropagation();
                     openTab("video");
                   }}
-                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/90 backdrop-blur-md border border-border-muted flex items-center justify-center text-foreground hover:bg-primary hover:text-white dark:hover:text-black transition-all shadow-lg cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="min-h-[44px] min-w-[44px] rounded-lg bg-surface/95 border border-[var(--border-subtle,var(--border-muted))] flex items-center justify-center text-foreground hover:border-primary hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   aria-label={t("projects.viewVideoAria", {
                     title,
                     defaultValue: `View video for ${title}`,
@@ -940,7 +988,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                     className="material-symbols-outlined text-base"
                     aria-hidden="true"
                   >
-                    play_circle
+                    play_arrow
                   </span>
                 </button>
               )}
@@ -949,42 +997,54 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
         )}
 
         <div className="flex-grow flex flex-col min-w-0">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
+          {/* Category & Team pills */}
+          <div className="flex flex-wrap items-center gap-1.5 mb-3.5">
             {tags.map((tag) => (
               <span
                 key={tag}
-                className="px-2 py-0.5 bg-primary/5 border border-primary/10 text-primary text-[9px] font-mono font-bold uppercase tracking-tight rounded-md"
+                className="px-2 py-0.5 bg-background border border-[var(--border-subtle,var(--border-muted))] text-primary text-[10px] font-mono font-semibold uppercase tracking-wide rounded"
               >
                 {localizeTag(tag, t)}
               </span>
             ))}
             {project.isTeamProject && (
-              <span className="px-2 py-0.5 bg-surface-raised border border-border-muted text-muted text-[9px] font-mono font-semibold uppercase tracking-tight rounded-md">
-                {t("projects.teamBadge", "Team Project")}
+              <span className="px-2 py-0.5 bg-surface-raised border border-[var(--border-subtle,var(--border-muted))] text-muted text-[10px] font-mono font-medium uppercase tracking-wide rounded">
+                {t(`projects.p${project.id}.teamRole`, {
+                  defaultValue:
+                    project.teamRole ??
+                    t("projects.teamBadge", "Team Project"),
+                })}
               </span>
             )}
           </div>
 
           <h3
-            className={`font-display font-bold text-foreground mb-3 leading-tight ${featured ? "text-2xl md:text-3xl" : "text-lg"}`}
+            className={`font-display font-bold text-foreground mb-2.5 leading-snug tracking-tight ${
+              featured ? "text-2xl sm:text-3xl" : "text-lg"
+            }`}
           >
             {title}
           </h3>
 
           <p
-            className={`text-muted leading-relaxed mb-6 flex-grow ${featured ? "text-base md:text-lg lg:max-w-3xl" : "text-sm line-clamp-3"}`}
+            className={`text-muted leading-relaxed mb-5 flex-grow ${
+              featured
+                ? "text-sm sm:text-base max-w-[64ch]"
+                : "text-sm line-clamp-3"
+            }`}
           >
             {description}
           </p>
 
+          {/* Footer: Outcome + Actions */}
           <div
-            className={`mt-auto pt-6 border-t border-border-muted flex flex-col gap-4 ${featured ? "lg:flex-row lg:items-center lg:justify-between lg:gap-6" : ""}`}
+            className={`mt-auto pt-5 border-t border-[var(--border-subtle,var(--border-muted))] flex flex-col gap-4 ${
+              featured ? "lg:flex-row lg:items-center lg:justify-between" : ""
+            }`}
           >
             {project.metrics && (
-              <div
-                className={`flex flex-col gap-2 p-3 rounded-xl bg-primary/5 border border-primary/10 min-w-0 w-full ${featured ? "lg:min-w-[360px] lg:flex-1" : ""}`}
-              >
-                <p className="text-[10px] font-mono font-bold text-primary uppercase tracking-[0.1em] flex items-center gap-2">
+              <div className="min-w-0 flex-1 space-y-1">
+                <p className="text-[10px] font-mono font-semibold text-primary uppercase tracking-[0.14em] flex items-center gap-1.5">
                   <span
                     className="material-symbols-outlined text-xs"
                     aria-hidden="true"
@@ -994,7 +1054,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   {t("projects.technicalOutcome", "Technical Outcome")}
                 </p>
                 <p
-                  className={`font-mono font-semibold text-foreground leading-snug ${featured ? "text-base" : "text-[11px]"}`}
+                  className={`font-mono font-medium text-foreground leading-snug break-words ${
+                    featured ? "text-sm" : "text-xs"
+                  }`}
                 >
                   {metrics}
                 </p>
@@ -1002,7 +1064,9 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
             )}
 
             <div
-              className={`flex flex-wrap items-center gap-3 ${featured ? "lg:flex-shrink-0" : "w-full"}`}
+              className={`flex flex-wrap items-center gap-2.5 ${
+                featured ? "lg:flex-shrink-0" : "w-full"
+              }`}
             >
               <button
                 type="button"
@@ -1011,10 +1075,10 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   title,
                   defaultValue: `Open case study for ${title}`,
                 })}
-                className={`inline-flex items-center justify-center gap-2 px-5 py-3 min-h-[44px] rounded-xl font-bold text-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg font-mono font-semibold text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   featured
-                    ? "bg-surface-raised border border-border-muted text-foreground hover:border-primary/50 hover:text-primary"
-                    : "w-full bg-surface-raised border border-border-muted text-foreground hover:bg-primary hover:text-white dark:hover:text-black hover:border-primary"
+                    ? "bg-primary text-white dark:text-black hover:bg-primary-dark"
+                    : "w-full bg-background border border-[var(--border-subtle,var(--border-muted))] text-foreground hover:border-primary/60 hover:text-primary"
                 }`}
               >
                 <span
@@ -1026,21 +1090,35 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 <span>{t("projects.openCaseStudy", "Read Case Study")}</span>
               </button>
 
+              {featured && project.hasDiagram && (
+                <button
+                  type="button"
+                  onClick={() => openTab("diagram")}
+                  aria-label={t("projects.viewDiagramAria", {
+                    title,
+                    defaultValue: `View architecture diagram for ${title}`,
+                  })}
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-background border border-[var(--border-subtle,var(--border-muted))] text-foreground font-mono font-semibold text-xs hover:border-primary/60 hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                >
+                  <span
+                    className="material-symbols-outlined text-base text-primary"
+                    aria-hidden="true"
+                  >
+                    hub
+                  </span>
+                  <span>{t("projects.tabDiagram", "Architecture")}</span>
+                </button>
+              )}
+
               {featured && project.repoUrl && (
                 <a
                   href={project.repoUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-3 px-7 py-3.5 min-h-[44px] bg-primary text-white dark:text-black font-bold text-sm rounded-2xl hover:shadow-glow hover:-translate-y-0.5 transition-all group/btn focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] bg-background border border-[var(--border-subtle,var(--border-muted))] text-foreground font-mono font-semibold text-xs rounded-lg hover:border-primary/60 hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  <FaGithub size={18} aria-hidden="true" />
+                  <FaGithub size={15} aria-hidden="true" />
                   <span>{t("projects.viewRepository", "View Repository")}</span>
-                  <span
-                    className="material-symbols-outlined text-sm group-hover/btn:translate-x-1 transition-transform"
-                    aria-hidden="true"
-                  >
-                    arrow_forward
-                  </span>
                 </a>
               )}
             </div>

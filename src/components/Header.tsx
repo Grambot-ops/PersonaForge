@@ -5,23 +5,32 @@ import { FaBars, FaTimes } from "react-icons/fa";
 
 const SECTION_IDS = [
   "home",
+  "vanroey",
   "about",
-  "internship",
   "skills",
   "projects",
   "cv",
   "contact",
 ] as const;
 
+const BarsIcon = FaBars as React.ComponentType<{
+  size?: number;
+  "aria-hidden"?: boolean;
+}>;
+const TimesIcon = FaTimes as React.ComponentType<{
+  size?: number;
+  "aria-hidden"?: boolean;
+}>;
+
 /**
  * Main site navigation header.
- * - Fixed, glassmorphic on scroll.
+ * - Ultra-clean 1px architectural hairline sticky bar.
  * - Active section tracked via IntersectionObserver + MutationObserver for lazy sections.
- * - Mobile/tablet (< lg): full-height slide-over panel from the right, rendered above header.
+ * - Mobile/tablet (< lg): conditionally mounted slide-over drawer at z-[70] above header (z-50).
  */
 const Header: React.FC = () => {
   const { i18n, t } = useTranslation();
-  const [activeSection, setActiveSection] = useState("home");
+  const [activeSection, setActiveSection] = useState<string>("home");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
@@ -29,14 +38,15 @@ const Header: React.FC = () => {
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const wasMenuOpenRef = useRef(false);
 
-  /** Change i18n language. */
-  const changeLanguage = (lng: string) => {
+  const changeLanguage = (lng: "en" | "nl") => {
     i18n.changeLanguage(lng);
   };
 
   /** Scroll to a named section respecting prefers-reduced-motion. */
   const scrollToSection = useCallback((id: string) => {
-    const element = document.getElementById(id);
+    const element =
+      document.getElementById(id) ??
+      (id === "vanroey" ? document.getElementById("internship") : null);
     if (element) {
       const prefersReducedMotion = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
@@ -48,7 +58,7 @@ const Header: React.FC = () => {
     }
   }, []);
 
-  /** Add border + blur after user scrolls past the top fold. */
+  /** Add hairline border + backdrop blur once scrolled past the top. */
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
     handleScroll();
@@ -56,7 +66,7 @@ const Header: React.FC = () => {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  /** Track the currently visible section via IntersectionObserver + MutationObserver for Suspense sections. */
+  /** Track the currently visible section via IntersectionObserver + MutationObserver for lazy sections. */
   useEffect(() => {
     const observedElements = new Set<string>();
 
@@ -108,7 +118,7 @@ const Header: React.FC = () => {
     };
   }, []);
 
-  /** Manage Escape close, body scroll lock, and focus management for mobile drawer. */
+  /** Manage Escape close, body scroll lock, and focus restoration for mobile drawer. */
   useEffect(() => {
     if (isMenuOpen) {
       wasMenuOpenRef.current = true;
@@ -136,13 +146,13 @@ const Header: React.FC = () => {
   }, [isMenuOpen]);
 
   const navItems = [
-    { id: "home", label: t("header.home", "Home") },
-    { id: "about", label: t("header.about", "About") },
-    { id: "internship", label: t("header.internship", "Internship") },
-    { id: "skills", label: t("header.nav.skills", "Skills") },
-    { id: "projects", label: t("header.projects", "Projects") },
-    { id: "cv", label: t("header.nav.cv", t("header.cv", "CV")) },
-  ];
+    { id: "home", label: t("nav.home", "Home") },
+    { id: "vanroey", label: t("nav.vanroey", "VanRoey") },
+    { id: "about", label: t("nav.about", "About") },
+    { id: "skills", label: t("nav.skills", "Stack") },
+    { id: "projects", label: t("nav.projects", "Projects") },
+    { id: "cv", label: t("nav.cv", "Credentials") },
+  ] as const;
 
   const isEn = i18n.language.startsWith("en");
   const isNl = i18n.language.startsWith("nl");
@@ -152,48 +162,50 @@ const Header: React.FC = () => {
       {/* Skip to Content Link */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-6 focus:py-3 focus:bg-primary focus:text-white dark:focus:text-black focus:rounded-xl focus:shadow-glow focus:font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary transition-all"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[100] focus:px-5 focus:py-3 focus:bg-primary focus:text-white dark:focus:text-black focus:rounded-md focus:font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         {t("header.skipToContent", "Skip to content")}
       </a>
 
-      {/* ── Fixed header bar ──────────────────────────────────── */}
+      {/* Fixed 1px hairline header bar */}
       <header
-        className={`fixed top-0 w-full z-50 transition-all duration-300 ${
+        className={`fixed top-0 inset-x-0 z-50 transition-colors duration-300 border-b ${
           isScrolled
-            ? "border-b border-border-muted bg-surface/70 backdrop-blur-md shadow-sm"
-            : "bg-transparent"
+            ? "bg-background/80 backdrop-blur-md border-[var(--border-subtle,var(--border-muted))]"
+            : "bg-transparent border-transparent"
         }`}
       >
         <nav
           className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8"
           aria-label={t("header.mainNav", "Main Navigation")}
         >
-          <div className="flex justify-between items-center h-16">
-            {/* Logo wordmark */}
+          <div className="flex items-center justify-between h-16">
+            {/* Wordmark */}
             <button
               type="button"
               onClick={() => scrollToSection("home")}
-              className="flex items-center gap-3 group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-lg py-1 pr-1 transition-all shrink-0"
+              className="min-h-[44px] inline-flex items-center gap-2.5 group cursor-pointer rounded-md pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
               aria-label="Maximus Mukiza — Home"
             >
-              {/* K8s Heartbeat Indicator */}
-              <div className="relative flex h-3 w-3" aria-hidden="true">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-40" />
-                <span className="relative inline-flex rounded-full h-3 w-3 bg-accent/80 shadow-[0_0_8px_rgba(0,240,255,0.5)]" />
-              </div>
-              <span className="font-display font-bold text-xl tracking-tight text-foreground group-hover:text-primary transition-colors">
+              <span
+                className="relative flex h-2 w-2 shrink-0"
+                aria-hidden="true"
+              >
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-45" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
+              </span>
+              <span className="font-display font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">
                 Maximus<span className="text-primary">.</span>
               </span>
             </button>
 
-            {/* Mobile & Tablet hamburger (< lg avoids 768px tablet collisions/clipping) */}
-            <div className="lg:hidden">
+            {/* Mobile & Tablet menu button (< lg) */}
+            <div className="lg:hidden flex items-center gap-1">
               <button
                 ref={menuButtonRef}
                 type="button"
                 onClick={() => setIsMenuOpen((prev) => !prev)}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-foreground transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label={
                   isMenuOpen
                     ? t("header.closeMenu", "Close menu")
@@ -203,78 +215,74 @@ const Header: React.FC = () => {
                 aria-controls="mobile-menu"
               >
                 {isMenuOpen ? (
-                  <FaTimes size={20} aria-hidden="true" />
+                  <TimesIcon size={18} aria-hidden={true} />
                 ) : (
-                  <FaBars size={20} aria-hidden="true" />
+                  <BarsIcon size={18} aria-hidden={true} />
                 )}
               </button>
             </div>
 
-            {/* Desktop nav links */}
-            <ul className="hidden lg:flex items-center space-x-6 xl:space-x-8 text-sm font-sans font-medium list-none">
-              {navItems.map((item) => (
-                <li key={item.id} className="relative">
-                  <button
-                    type="button"
-                    onClick={() => scrollToSection(item.id)}
-                    aria-current={
-                      activeSection === item.id ? "page" : undefined
-                    }
-                    className={`transition-colors font-medium py-1 px-1 rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      activeSection === item.id
-                        ? "text-primary"
-                        : "text-muted hover:text-foreground"
-                    }`}
-                  >
-                    {item.label}
-                    {/* Sliding underline indicator */}
-                    <span
-                      className={`absolute bottom-0 left-0 h-0.5 bg-primary rounded-full transition-all duration-300 ${
-                        activeSection === item.id ? "w-full" : "w-0"
+            {/* Desktop navigation links */}
+            <ul className="hidden lg:flex items-center gap-1 xl:gap-2 text-sm font-sans font-medium list-none">
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li key={item.id} className="relative">
+                    <button
+                      type="button"
+                      onClick={() => scrollToSection(item.id)}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`relative min-h-[44px] px-3 inline-flex items-center transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "text-foreground font-medium"
+                          : "text-muted hover:text-foreground"
                       }`}
-                      aria-hidden="true"
-                    />
-                  </button>
-                </li>
-              ))}
+                    >
+                      {item.label}
+                      <span
+                        className={`absolute bottom-2 left-3 right-3 h-px bg-primary transition-opacity duration-200 ${
+                          isActive ? "opacity-100" : "opacity-0"
+                        }`}
+                        aria-hidden="true"
+                      />
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
 
             {/* Desktop right controls */}
-            <div className="hidden lg:flex items-center space-x-4 xl:space-x-5 shrink-0">
-              {/* Language switcher — plain text toggle */}
+            <div className="hidden lg:flex items-center gap-3 shrink-0">
               <div
-                className="flex items-center gap-1 text-xs font-sans font-medium"
+                className="inline-flex items-center border border-[var(--border-subtle,var(--border-muted))] rounded-md p-0.5 bg-surface/60"
                 role="group"
-                aria-label={t("languageSwitcher.changeLanguage", "Change Language")}
+                aria-label={t("header.language", "Language")}
               >
                 <button
                   type="button"
                   onClick={() => changeLanguage("en")}
                   aria-pressed={isEn}
                   aria-label={t("header.switchToEn", "Switch to English")}
-                  className={`px-2 py-1.5 rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`min-h-[34px] px-2.5 text-xs font-mono tracking-wider rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isEn
-                      ? "text-primary font-semibold"
+                      ? "bg-surface-raised text-foreground font-semibold"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
-                  {t("header.langEnShort", "EN")}
+                  EN
                 </button>
-                <span className="text-border-muted text-xs" aria-hidden="true">
-                  ·
-                </span>
                 <button
                   type="button"
                   onClick={() => changeLanguage("nl")}
                   aria-pressed={isNl}
                   aria-label={t("header.switchToNl", "Switch to Dutch")}
-                  className={`px-2 py-1.5 rounded-md transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                  className={`min-h-[34px] px-2.5 text-xs font-mono tracking-wider rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isNl
-                      ? "text-primary font-semibold"
+                      ? "bg-surface-raised text-foreground font-semibold"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
-                  {t("header.langNlShort", "NL")}
+                  NL
                 </button>
               </div>
 
@@ -285,87 +293,80 @@ const Header: React.FC = () => {
                 onClick={() => scrollToSection("contact")}
                 id="header-contact-cta"
                 aria-current={activeSection === "contact" ? "page" : undefined}
-                className="bg-primary text-white dark:text-black h-10 px-5 flex items-center justify-center rounded-lg font-semibold text-sm hover:bg-primary-dark transition-all shadow-sm active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                className="min-h-[40px] px-4 inline-flex items-center justify-center rounded-md bg-primary text-white dark:text-black text-sm font-medium hover:bg-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
-                {t("header.contact", "Contact")}
+                {t("nav.contact", "Contact")}
               </button>
             </div>
           </div>
         </nav>
       </header>
 
-      {/* ── Mobile & Tablet slide-over panel (rendered only when open, above header) ── */}
+      {/* Mobile & Tablet slide-over drawer (conditionally mounted above header at z-[70]) */}
       {isMenuOpen && (
         <>
-          {/* Backdrop above header (z-[60]) */}
           <div
-            className="lg:hidden fixed inset-0 z-[60] bg-background/60 backdrop-blur-sm"
+            className="lg:hidden fixed inset-0 z-[60] bg-background/70 backdrop-blur-sm"
             onClick={() => setIsMenuOpen(false)}
             aria-hidden="true"
           />
 
-          {/* Slide-over dialog above backdrop (z-[70]) */}
           <div
             id="mobile-menu"
             role="dialog"
             aria-modal="true"
             aria-label={t("header.mobileNav", "Mobile Navigation")}
-            className="lg:hidden fixed inset-y-0 right-0 z-[70] w-72 max-w-[85vw] bg-surface border-l border-border-muted shadow-2xl flex flex-col"
+            className="lg:hidden fixed inset-y-0 right-0 z-[70] w-72 max-w-[85vw] bg-surface border-l border-[var(--border-subtle,var(--border-muted))] flex flex-col"
           >
-            {/* Panel header */}
-            <div className="shrink-0 flex items-center justify-between px-6 h-16 border-b border-border-muted">
-              <span className="font-display font-bold text-lg text-foreground">
+            <div className="shrink-0 flex items-center justify-between px-5 h-16 border-b border-[var(--border-subtle,var(--border-muted))]">
+              <span className="font-display font-bold text-lg tracking-tight text-foreground">
                 Maximus<span className="text-primary">.</span>
               </span>
               <button
                 ref={closeButtonRef}
                 type="button"
                 onClick={() => setIsMenuOpen(false)}
-                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-foreground rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-foreground rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 aria-label={t("header.closeMenu", "Close menu")}
               >
-                <FaTimes size={18} aria-hidden="true" />
+                <TimesIcon size={18} aria-hidden={true} />
               </button>
             </div>
 
-            {/* Scrollable nav links */}
             <ul className="flex-1 overflow-y-auto flex flex-col py-4 px-3 gap-1 list-none">
-              {navItems.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsMenuOpen(false);
-                      scrollToSection(item.id);
-                    }}
-                    aria-current={
-                      activeSection === item.id ? "page" : undefined
-                    }
-                    className={`w-full min-h-[44px] text-left px-4 py-3 text-sm font-sans font-medium transition-all rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
-                      activeSection === item.id
-                        ? "text-primary bg-primary/10"
-                        : "text-muted hover:text-foreground hover:bg-surface-raised"
-                    }`}
-                  >
-                    {item.label}
-                  </button>
-                </li>
-              ))}
+              {navItems.map((item) => {
+                const isActive = activeSection === item.id;
+                return (
+                  <li key={item.id}>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setIsMenuOpen(false);
+                        scrollToSection(item.id);
+                      }}
+                      aria-current={isActive ? "page" : undefined}
+                      className={`w-full min-h-[44px] text-left px-4 py-2.5 text-sm font-sans font-medium transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        isActive
+                          ? "text-primary bg-surface-raised border border-[var(--border-subtle,var(--border-muted))]"
+                          : "text-muted hover:text-foreground hover:bg-surface-raised/60"
+                      }`}
+                    >
+                      {item.label}
+                    </button>
+                  </li>
+                );
+              })}
             </ul>
 
-            {/* Bottom controls (flex shrink-0 so short screens never overlap nav) */}
-            <div className="shrink-0 px-6 py-5 border-t border-border-muted space-y-4 bg-surface">
+            <div className="shrink-0 px-5 py-5 border-t border-[var(--border-subtle,var(--border-muted))] space-y-4 bg-surface">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-sans text-muted uppercase tracking-wider">
+                <span className="text-xs font-mono text-muted uppercase tracking-wider">
                   {t("header.language", "Language")}
                 </span>
                 <div
                   className="flex gap-1"
                   role="group"
-                  aria-label={t(
-                    "languageSwitcher.changeLanguage",
-                    "Change Language",
-                  )}
+                  aria-label={t("header.language", "Language")}
                 >
                   {(["en", "nl"] as const).map((lng) => {
                     const active = i18n.language.startsWith(lng);
@@ -380,7 +381,7 @@ const Header: React.FC = () => {
                             ? t("header.switchToEn", "Switch to English")
                             : t("header.switchToNl", "Switch to Dutch")
                         }
-                        className={`min-h-[44px] min-w-[44px] px-3 py-2 text-xs rounded-md transition-all font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
+                        className={`min-h-[44px] min-w-[44px] px-3 text-xs font-mono rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           active
                             ? "bg-primary text-white dark:text-black font-semibold"
                             : "text-muted hover:text-foreground hover:bg-surface-raised"
@@ -394,7 +395,7 @@ const Header: React.FC = () => {
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-xs font-sans text-muted uppercase tracking-wider">
+                <span className="text-xs font-mono text-muted uppercase tracking-wider">
                   {t("header.theme", "Theme")}
                 </span>
                 <ThemeToggle />
@@ -406,7 +407,7 @@ const Header: React.FC = () => {
                   setIsMenuOpen(false);
                   scrollToSection("contact");
                 }}
-                className="w-full min-h-[44px] py-3 bg-primary text-white dark:text-black text-center rounded-lg font-sans font-semibold text-sm shadow-sm hover:bg-primary-dark transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                className="w-full min-h-[44px] py-2.5 bg-primary text-white dark:text-black text-center rounded-md font-sans font-medium text-sm hover:bg-primary-dark transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 {t("header.getInTouch", "Get in Touch")}
               </button>

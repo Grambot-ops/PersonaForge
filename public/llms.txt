@@ -1,17 +1,56 @@
-# Maximus Mukiza - SRE & DevSecOps Portfolio
+# Maximus Mukiza — DevSecOps & AI Infrastructure Engineer
 
-Technical portfolio of Maximus Mukiza, a specialist in Cloud Engineering, DevSecOps, and Cloud Automation.
+Technical portfolio of Maximus Mukiza, DevSecOps & AI Infrastructure Engineer at VanRoey (Turnhout, Belgium) and MSc Cybersecurity student at University West.
 
-## Details
+## Profile
 
 - **Name:** Maximus Mukiza
-- **Role:** SRE & DevSecOps Engineer
-- **Interests:** Cloud Infrastructure (AWS · Azure), DevSecOps, SOC Tooling (Wazuh, Graylog, TheHive), Incident Response, Kubernetes.
+- **Current Role:** DevSecOps & AI Infrastructure Engineer at VanRoey (Feb 2026 – Present · Turnhout, Belgium · Hybrid)
+- **Location:** Vorselaar, Flemish Region, Belgium
+- **Education:**
+  - MSc in Cybersecurity — University West (Aug 2026 – Present · In Progress)
+  - BSc in Computer Science (Cloud & Cybersecurity) — Thomas More University of Applied Sciences (Graduated 2026)
+- **Honors:** Winner — Case Van Havermaet (Nacht van de Ondernemende Student / NVDOS 2025, Thomas More)
+- **Languages:** Dutch (Native), English (Full Professional), French (Working Proficiency)
+- **Links:**
+  - Website: https://mmt-labs.be/
+  - LinkedIn: https://www.linkedin.com/in/maximus-mukiza/
+  - GitHub: https://github.com/Grambot-ops
+  - Email: mukizamaximus08@gmail.com
+
+## Production Systems @ VanRoey
+
+Building and operating the automation platform behind VanRoey's Security Operations Center (SOC):
+- **Self-Hosted AI Alert Triage:** vLLM inference stack on NVIDIA DGX Spark with NVFP4/FP8 quantized models, speculative decoding, majority voting, schema-constrained outputs, RAG, an evaluation harness benchmarking models/prompts against analyst verdicts, and recipe-based rollouts with smoke tests and automatic rollback.
+- **4-Repo Azure IaC Platform:** End-to-end Microsoft Azure infrastructure as code using OpenTofu and Terragrunt across 4 repositories — Azure Container Apps, Key Vault, Entra ID, OIDC workload identity, and automated secret rotation.
+- **Shift-Left CI/CD & Portal Hardening:** GitHub Actions supply-chain security gates (Trivy, Checkov, Gitleaks, pip-audit), dependency pinning, lint/type ratchets, and SOC management portal hardening (SSO account-takeover prevention, safe cache serialization, least-privilege API tokens).
+- **Resilient SOC SOAR Pipeline:** Event-driven microservices (Python, Django, RabbitMQ, Redis/Valkey, PostgreSQL, Docker) enriching live SentinelOne Singularity alerts with threat intelligence, generating deduplicated Autotask PSA tickets and Microsoft Teams alerts, and surviving network drops via AMQP heartbeats and automatic database reconnection.
+
+## Selected Engineering Projects
+
+- **Cloudway AI Workflow Integration Platform (Team Icarus-M2):** Config-driven AI workflow orchestration and scalable cloud integration platform built with Cloudway, engineered for reliability, auditability, security, and policy compliance.
+- **Hybrid Cloud Platform (GitOps & Talos Linux):** Immutable Talos Linux Kubernetes platform managed via ArgoCD, Cilium eBPF networking, Crossplane AWS provisioning, Vault External Secrets, and Prometheus/OpenTelemetry observability.
+- **Terra-Multi-Cloud (AWS & Azure):** Cross-provider Terraform orchestration spanning Azure Container Apps and AWS ALB/Auto Scaling Groups.
+- **React-Sec-Ops (Automated 3-Tier DevSecOps):** OpenTofu + GitHub Actions DevSecOps 3-tier AWS architecture with ECS Fargate and Multi-AZ Aurora PostgreSQL.
+- **High-Availability Infrastructure Hardening (Pulumi Python):** Resilient AWS BookStack deployment with GitLab CI/CD and automated failover.
+- **Edge MLOps (AI-Driven Smart Bridge Control):** Multi-modal YOLOv8 vision and acoustic classification edge pipeline with MLflow/DVC and Prometheus/Grafana.
+
+## Verified Certifications (7)
+
+1. **Cisco DevNet Associate** — Cisco (2026) · https://www.credly.com/badges/9cee57b1-81ea-4c72-b29e-fb78455ce47b
+2. **Singularity AI SIEM Foundations** — SentinelOne (Mar 2026 – Mar 2027, ID: s1-ygjdu5g) · https://university.sentinelone.com/c/xbkA94MmS3WO2wK09hLaIQ
+3. **Singularity Cloud Security Foundations** — SentinelOne (Mar 2026 – Mar 2027, ID: s1-ktc5jb4) · https://university.sentinelone.com/c/4px8ynuPQcCOT_E1j5dmVQ
+4. **LPI Linux Essentials** — Linux Professional Institute (2025)
+5. **Chainguard AI/ML Guardian** — Chainguard (2025)
+6. **Chainguard Vulnslayer** — Chainguard (2025)
+7. **Introduction to Platform Engineering** — The Linux Foundation (2025)
 
 ## Navigation
 
-- [Home](https://mmt-labs.be/)
+- [Home](https://mmt-labs.be/#home)
+- [VanRoey Platform](https://mmt-labs.be/#vanroey)
 - [About](https://mmt-labs.be/#about)
+- [Stack](https://mmt-labs.be/#skills)
 - [Projects](https://mmt-labs.be/#projects)
-- [Internship](https://mmt-labs.be/#internship)
+- [Credentials & CV](https://mmt-labs.be/#cv)
 - [Contact](https://mmt-labs.be/#contact)

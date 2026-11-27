@@ -6,33 +6,47 @@ const NotFound: React.FC = () => {
   const { t } = useTranslation();
   const baseUrl = import.meta.env.BASE_URL || "/";
 
+  const code = t("notFound.code", "404");
+  const title = t("notFound.title", t("notFound.heading", "Page Not Found"));
+  const description = t(
+    "notFound.description",
+    t(
+      "notFound.message",
+      "The route you requested does not exist or has moved.",
+    ),
+  );
+  const backLabel = t("notFound.backHome", t("notFound.goHome", "Back to Home"));
+
   return (
     <>
       <Helmet>
-        <title>{t("notFound.pageTitle", "Page Not Found")}</title>
+        <title>{t("notFound.pageTitle", title)}</title>
       </Helmet>
       <section className="flex items-center justify-center min-h-[75vh] px-6 py-24 bg-transparent">
-        <div className="glass-card rounded-xl p-10 max-w-lg w-full text-center">
-          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary mb-3">
-            HTTP_404 // ROUTE_NOT_FOUND
+        <div className="glass-card rounded-xl p-10 sm:p-12 max-w-lg w-full text-center">
+          <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary tabular-nums mb-3">
+            HTTP {code} // ROUTE_NOT_FOUND
           </p>
-          <h1 className="text-6xl font-display font-bold text-primary mb-4">
-            404
+          <h1 className="text-6xl sm:text-7xl font-display font-bold text-foreground tabular-nums mb-4">
+            {code}
           </h1>
-          <h2 className="text-2xl font-display font-bold text-foreground mb-4">
-            {t("notFound.heading", "404 - Page Not Found")}
+          <h2 className="text-xl sm:text-2xl font-display font-semibold text-foreground mb-3">
+            {title}
           </h2>
-          <p className="mt-4 text-base text-muted font-mono">
-            {t(
-              "notFound.message",
-              "Sorry, the page you are looking for does not exist.",
-            )}
+          <p className="text-sm sm:text-base text-muted leading-relaxed max-w-md mx-auto">
+            {description}
           </p>
           <a
             href={baseUrl}
-            className="mt-8 inline-flex items-center justify-center min-h-[44px] px-8 py-3 bg-primary text-white dark:text-black font-bold font-mono text-xs uppercase tracking-widest rounded-sm hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-none"
+            className="mt-8 inline-flex items-center justify-center gap-2 min-h-[44px] px-6 py-2.5 bg-primary text-white dark:text-black font-medium text-sm rounded-md hover:bg-primary-dark dark:hover:opacity-90 transition-colors focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-none"
           >
-            {t("notFound.goHome", "Go Back Home")}
+            <span
+              className="material-symbols-outlined text-[18px] leading-none"
+              aria-hidden="true"
+            >
+              arrow_back
+            </span>
+            <span>{backLabel}</span>
           </a>
         </div>
       </section>

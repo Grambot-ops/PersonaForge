@@ -1,349 +1,239 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import {
-  FaAws,
-  FaDocker,
-  FaNetworkWired,
-  FaPython,
-  FaJenkins,
-  FaGitAlt,
-  FaLock,
-  FaSkullCrossbones,
-  FaBug,
-  FaEye,
-  FaShareAlt,
-  FaShieldAlt,
-  FaProjectDiagram,
-  FaTerminal,
-} from "react-icons/fa";
-import {
-  SiLinux,
-  SiProxmox,
-  SiFastapi,
-  SiRabbitmq,
-  SiRedis,
-  SiRust,
-  SiTerraform,
-  SiGithubactions,
-  SiKubernetes,
-} from "react-icons/si";
-import { VscAzure } from "react-icons/vsc";
 import skillsData from "../data/skills.json";
 
-const SkillIcon: React.FC<{ id: string; className?: string }> = ({
-  id,
-  className,
-}) => {
-  const props = { className, "aria-hidden": true as const };
-  switch (id) {
-    case "aws":
-      return <FaAws {...props} />;
-    case "azure":
-      return <VscAzure {...props} />;
-    case "proxmox":
-      return <SiProxmox {...props} />;
-    case "linux":
-      return <SiLinux {...props} />;
-    case "docker":
-      return <FaDocker {...props} />;
-    case "fastapi":
-      return <SiFastapi {...props} />;
-    case "rabbitmq":
-      return <SiRabbitmq {...props} />;
-    case "redis":
-      return <SiRedis {...props} />;
-    case "sentinelone":
-      return <FaShieldAlt {...props} />;
-    case "misp":
-      return <FaShareAlt {...props} />;
-    case "haproxy":
-      return <FaNetworkWired {...props} />;
-    case "network":
-      return <FaNetworkWired {...props} />;
-    case "siem":
-      return <FaEye {...props} />;
-    case "thehive":
-      return <FaBug {...props} />;
-    case "threat":
-      return <FaSkullCrossbones {...props} />;
-    case "stix":
-      return <FaProjectDiagram {...props} />;
-    case "zerotrust":
-      return <FaLock {...props} />;
-    case "python":
-      return <FaPython {...props} />;
-    case "bash":
-      return <FaTerminal {...props} />;
-    case "jenkins":
-      return <FaJenkins {...props} />;
-    case "rust":
-      return <SiRust {...props} />;
-    case "iac":
-      return <SiTerraform {...props} />;
-    case "gitops":
-      return <FaGitAlt {...props} />;
-    case "githubactions":
-      return <SiGithubactions {...props} />;
-    case "container":
-      return <SiKubernetes {...props} />;
-    default:
-      return <FaShieldAlt {...props} />;
-  }
-};
-
-const getIconColorClass = (id: string) => {
-  switch (id) {
-    case "aws":
-      return "group-hover:text-[#FF9900]";
-    case "azure":
-      return "group-hover:text-[#0089D6]";
-    case "proxmox":
-      return "group-hover:text-[#E74C3C]";
-    case "linux":
-      return "group-hover:text-[#D97706] dark:group-hover:text-[#FFCC00]";
-    case "docker":
-      return "group-hover:text-[#2496ED]";
-    case "fastapi":
-      return "group-hover:text-[#009688]";
-    case "rabbitmq":
-      return "group-hover:text-[#FF6600]";
-    case "redis":
-      return "group-hover:text-[#DC382D]";
-    case "sentinelone":
-      return "group-hover:text-[#000000] dark:group-hover:text-[#FFFFFF]";
-    case "misp":
-      return "group-hover:text-[#2572B4]";
-    case "haproxy":
-      return "group-hover:text-[#0092C8]";
-    case "network":
-      return "group-hover:text-[#1ABC9C]";
-    case "siem":
-      return "group-hover:text-[#00A9E0]";
-    case "thehive":
-      return "group-hover:text-[#D97706] dark:group-hover:text-[#F39C12]";
-    case "threat":
-      return "group-hover:text-[#E74C3C]";
-    case "stix":
-      return "group-hover:text-[#34495E] dark:group-hover:text-[#94A3B8]";
-    case "zerotrust":
-      return "group-hover:text-[#16A34A] dark:group-hover:text-[#2ECC71]";
-    case "python":
-      return "group-hover:text-[#3776AB]";
-    case "bash":
-      return "group-hover:text-[#4EAA25]";
-    case "jenkins":
-      return "group-hover:text-[#D24939]";
-    case "rust":
-      return "group-hover:text-[#E45B25]";
-    case "iac":
-      return "group-hover:text-[#7B42BC]";
-    case "gitops":
-      return "group-hover:text-[#F05032]";
-    case "githubactions":
-      return "group-hover:text-[#2088FF]";
-    case "container":
-      return "group-hover:text-[#326CE5]";
-    default:
-      return "group-hover:text-primary";
-  }
-};
-
-interface Skill {
+interface SkillDomain {
   id: string;
-  label: string;
-  proficiency: number;
-  category: string;
+  titleKey: string;
+  defaultTitle: string;
+  taglineKey: string;
+  defaultTagline: string;
+  items: string[];
 }
 
-/** Category order and display configuration. Labels map to translation keys. */
-const CATEGORY_MAP: Record<
-  string,
-  { key: string; icon: string; color: string }
-> = {
-  "Cloud Platforms": {
-    key: "skills.catCloud",
-    icon: "cloud",
-    color: "text-primary",
+const FALLBACK_DOMAINS: SkillDomain[] = [
+  {
+    id: "cloudIac",
+    titleKey: "skills.domains.cloudIac.title",
+    defaultTitle: "Cloud & Infrastructure as Code",
+    taglineKey: "skills.domains.cloudIac.tagline",
+    defaultTagline:
+      "Multi-repo Azure foundations, workload identity, and immutable Kubernetes platforms.",
+    items: [
+      "Microsoft Azure",
+      "Container Apps",
+      "Key Vault",
+      "Entra ID",
+      "OIDC Workload Identity",
+      "Terraform / OpenTofu",
+      "Terragrunt",
+      "Kubernetes / Talos",
+    ],
   },
-  "SRE & DevSecOps": {
-    key: "skills.catSreDevSecOps",
-    icon: "hub",
-    color: "text-primary",
+  {
+    id: "devsecops",
+    titleKey: "skills.domains.devsecops.title",
+    defaultTitle: "DevSecOps & Supply Chain Security",
+    taglineKey: "skills.domains.devsecops.tagline",
+    defaultTagline:
+      "Shift-left CI/CD gates, pinned dependencies, secret hygiene, and portal hardening.",
+    items: [
+      "GitHub Actions",
+      "Trivy",
+      "Checkov",
+      "Gitleaks",
+      "pip-audit",
+      "Dependency Pinning",
+      "Secrets Rotation",
+      "SSO Hardening",
+    ],
   },
-  "Security & Monitoring": {
-    key: "skills.catSecurity",
-    icon: "shield",
-    color: "text-primary",
+  {
+    id: "aiInfra",
+    titleKey: "skills.domains.aiInfra.title",
+    defaultTitle: "AI Infrastructure & LLMOps",
+    taglineKey: "skills.domains.aiInfra.tagline",
+    defaultTagline:
+      "Self-hosted vLLM inference on NVIDIA DGX Spark with quantized models and eval harnesses.",
+    items: [
+      "vLLM",
+      "NVIDIA DGX Spark",
+      "NVFP4 / FP8 Quantization",
+      "Speculative Decoding",
+      "Structured Outputs",
+      "RAG",
+      "Model Eval Harness",
+    ],
   },
-  "Programming & Automation": {
-    key: "skills.catAutomation",
-    icon: "code",
-    color: "text-primary",
+  {
+    id: "soarSre",
+    titleKey: "skills.domains.soarSre.title",
+    defaultTitle: "SOAR, SRE & Security Operations",
+    taglineKey: "skills.domains.soarSre.tagline",
+    defaultTagline:
+      "Automated alert enrichment, resilient playbooks, smoke-tested rollouts, and incident rigor.",
+    items: [
+      "SentinelOne Singularity",
+      "SOAR",
+      "Threat-Intel Enrichment",
+      "Automated Rollback",
+      "Smoke Tests",
+      "Monitoring",
+      "Incident Debriefs",
+    ],
   },
-  "SRE & Infrastructure": {
-    key: "skills.catSreInfra",
-    icon: "account_tree",
-    color: "text-primary",
+  {
+    id: "languagesData",
+    titleKey: "skills.domains.languagesData.title",
+    defaultTitle: "Languages & Data Systems",
+    taglineKey: "skills.domains.languagesData.tagline",
+    defaultTagline:
+      "Backend microservices, async brokers, caching layers, and systems scripting.",
+    items: [
+      "Python",
+      "Django",
+      "Rust",
+      "Bash",
+      "Docker",
+      "RabbitMQ",
+      "Redis / Valkey",
+      "PostgreSQL",
+    ],
   },
-};
+];
 
-const CATEGORY_ORDER = Object.keys(CATEGORY_MAP);
+function isSkillDomain(value: unknown): value is SkillDomain {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "id" in value &&
+    "items" in value &&
+    Array.isArray((value as SkillDomain).items)
+  );
+}
+
+function resolveDomains(raw: unknown): SkillDomain[] {
+  if (
+    typeof raw === "object" &&
+    raw !== null &&
+    "domains" in raw &&
+    Array.isArray((raw as { domains: unknown }).domains)
+  ) {
+    const domains = (raw as { domains: unknown[] }).domains.filter(
+      isSkillDomain,
+    );
+    if (domains.length > 0) return domains;
+  }
+
+  if (Array.isArray(raw)) {
+    const domains = raw.filter(isSkillDomain);
+    if (domains.length > 0) return domains;
+  }
+
+  return FALLBACK_DOMAINS;
+}
 
 /**
- * Skills section.
- * Features:
- * - A tech highlights strip (cloud providers + Linux)
- * - Grouped skill badge columns per category, fully localized.
+ * 5-Domain Stack Matrix section.
+ * Architectural 1px hairline grid with zero fake proficiency meters or decorative clutter.
  */
 const Skills: React.FC = () => {
   const { t } = useTranslation();
-  const skills: Skill[] = skillsData;
+  const domains = resolveDomains(skillsData as unknown);
 
-  /** Group skills by category, preserving defined order. */
-  const grouped = CATEGORY_ORDER.reduce<Record<string, Skill[]>>((acc, cat) => {
-    acc[cat] = skills.filter((s) => s.category === cat);
-    return acc;
-  }, {});
-
-  const visibleCategories = CATEGORY_ORDER.filter(
-    (category) => (grouped[category]?.length ?? 0) > 0,
-  );
+  const safeText = (key: string, fallback: string): string => {
+    const value = t(key, fallback);
+    return typeof value === "string" ? value : fallback;
+  };
 
   return (
     <section
-      className="py-16 md:py-24 border-y border-border bg-transparent relative z-20 overflow-hidden"
       id="skills"
       aria-labelledby="skills-heading"
+      className="py-20 md:py-28 border-t border-[var(--border-subtle,var(--border-muted))] bg-background relative"
     >
-      {/* Background Decorative Element */}
-      <div
-        className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] bg-primary/5 rounded-full blur-[120px] pointer-events-none"
-        aria-hidden="true"
-      />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section header */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
-          <div className="max-w-2xl">
-            <h2
-              id="skills-heading"
-              className="text-3xl md:text-4xl font-display font-bold text-foreground mb-4 tracking-tight"
-            >
-              {t("skills.title", "Technology Stack")}
-            </h2>
-            <p className="text-muted text-base leading-relaxed">
-              {t(
-                "skills.intro",
-                "A comprehensive overview of the tools and platforms I leverage to build secure, scalable, and automated infrastructure.",
-              )}
-            </p>
-          </div>
-
-          {/* Tech highlights strip */}
-          <div
-            className="flex items-center gap-6 bg-surface/50 backdrop-blur-md border border-border-muted px-6 py-4 rounded-2xl shadow-card overflow-x-auto no-scrollbar"
-            role="list"
-            aria-label={t("skills.catCloud", "Cloud Platforms")}
+        <div className="max-w-2xl mb-12 md:mb-16">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-primary mb-2.5">
+            {t("skills.eyebrow", "03 · Technical Stack")}
+          </p>
+          <h2
+            id="skills-heading"
+            className="text-3xl sm:text-4xl font-display font-bold tracking-[-0.02em] text-foreground normal-case"
           >
-            <div
-              className="flex items-center gap-3 text-sm font-semibold text-foreground flex-shrink-0"
-              role="listitem"
-            >
-              <FaAws className="text-2xl text-[#FF9900]" aria-hidden="true" />
-              <span>AWS</span>
-            </div>
-            <div className="h-4 w-px bg-border-muted" aria-hidden="true" />
-            <div
-              className="flex items-center gap-3 text-sm font-semibold text-foreground flex-shrink-0"
-              role="listitem"
-            >
-              <VscAzure
-                className="text-2xl text-[#0089D6]"
-                aria-hidden="true"
-              />
-              <span>Azure</span>
-            </div>
-            <div className="h-4 w-px bg-border-muted" aria-hidden="true" />
-            <div
-              className="flex items-center gap-3 text-sm font-semibold text-foreground flex-shrink-0"
-              role="listitem"
-            >
-              <SiLinux className="text-2xl text-muted" aria-hidden="true" />
-              <span>Linux</span>
-            </div>
-          </div>
+            {t("skills.title", "Systems & Tooling")}
+          </h2>
+          <p className="mt-3 text-base text-muted leading-relaxed max-w-[60ch]">
+            {t(
+              "skills.subtitle",
+              "Core technologies operated across cloud infrastructure, supply-chain security, self-hosted LLM inference, and security operations.",
+            )}
+          </p>
         </div>
 
-        {/* Bento Grid layout */}
-        <div className="grid grid-cols-1 md:grid-cols-6 lg:grid-cols-12 gap-6">
-          {visibleCategories.map((category, index) => {
-            const config = CATEGORY_MAP[category];
-            const categorySkills = grouped[category];
+        {/* 1px Architectural Hairline 5-Domain Matrix */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-px bg-[var(--border-subtle,var(--border-muted))] border border-[var(--border-subtle,var(--border-muted))] rounded-lg overflow-hidden">
+          {domains.map((domain, index) => {
+            const indexLabel = String(index + 1).padStart(2, "0");
+            const isTopRow = index < 2;
+            const isLastOddOnMedium =
+              domains.length % 2 === 1 && index === domains.length - 1;
 
-            // Balanced 2x2 grid if consolidated to 4 categories; 6+6 / 4+4+4 for 5 categories
-            const isWide =
-              visibleCategories.length === 4 ||
-              category === "SRE & DevSecOps" ||
-              category === "Cloud Platforms";
-            const gridClass = isWide
-              ? "md:col-span-3 lg:col-span-6"
-              : "md:col-span-2 lg:col-span-4";
+            const spanClass = isTopRow
+              ? "lg:col-span-3"
+              : isLastOddOnMedium
+                ? "md:col-span-2 lg:col-span-2"
+                : "lg:col-span-2";
+
+            const title = safeText(
+              domain.titleKey || `skills.domains.${domain.id}.title`,
+              domain.defaultTitle || domain.id,
+            );
+            const tagline = safeText(
+              domain.taglineKey || `skills.domains.${domain.id}.tagline`,
+              domain.defaultTagline || "",
+            );
 
             return (
               <div
-                key={category}
-                className={`bento-card ${gridClass} group animate-enter relative overflow-hidden`}
-                style={{ animationDelay: `${index * 100}ms` }}
+                key={domain.id}
+                className={`${spanClass} bg-surface p-6 sm:p-7 flex flex-col justify-between transition-colors hover:bg-surface-raised/60`}
               >
-                {/* Subtle Carbon Texture on hover */}
-                <div
-                  className="absolute inset-0 bg-carbon opacity-0 group-hover:opacity-[0.03] transition-opacity pointer-events-none"
-                  aria-hidden="true"
-                />
                 <div>
-                  {/* Category header */}
-                  <div className="flex items-center gap-3 mb-6">
-                    <div className="w-10 h-10 rounded-xl bg-surface-raised border border-border-muted flex items-center justify-center group-hover:scale-110 transition-transform duration-300">
-                      <span
-                        className={`material-symbols-outlined text-xl ${config.color}`}
-                        aria-hidden="true"
-                      >
-                        {config.icon}
-                      </span>
-                    </div>
-                    <h3 className="text-[10px] font-mono font-bold text-foreground uppercase tracking-widest">
-                      {t(config.key, category)}
-                    </h3>
+                  <div className="flex items-center justify-between gap-2 font-mono text-[11px] tabular-nums">
+                    <span className="text-primary font-semibold tracking-wider">
+                      {indexLabel}
+                    </span>
+                    <span className="text-muted">
+                      {String(domain.items.length).padStart(2, "0")}
+                    </span>
                   </div>
 
-                  {/* Skill list */}
-                  <div className="flex flex-wrap gap-2 mt-auto">
-                    {categorySkills.map((skill) => (
-                      <div
-                        key={skill.id}
-                        className="flex items-center gap-2 px-3 py-2 bg-background/50 border border-border-muted rounded-lg text-xs font-sans text-muted font-medium hover:border-primary/40 hover:bg-primary/5 hover:text-foreground transition-all cursor-default group"
-                        title={`${skill.label} - ${skill.proficiency}%`}
-                      >
-                        <SkillIcon
-                          id={skill.id}
-                          className={`text-sm flex-shrink-0 text-muted ${getIconColorClass(skill.id)}`}
-                        />
-                        <span>{skill.label}</span>
-                      </div>
-                    ))}
-                  </div>
+                  <h3 className="mt-3 text-lg font-display font-semibold text-foreground tracking-tight normal-case">
+                    {title}
+                  </h3>
+
+                  {tagline && (
+                    <p className="mt-1.5 text-sm text-muted leading-relaxed">
+                      {tagline}
+                    </p>
+                  )}
                 </div>
 
-                {/* Progress-like decorative bar at bottom */}
-                <div
-                  className="mt-6 w-full h-1 bg-border-muted rounded-full overflow-hidden"
-                  aria-hidden="true"
+                <ul
+                  className="mt-6 flex flex-wrap gap-1.5 list-none"
+                  aria-label={title}
                 >
-                  <div
-                    className={`h-full opacity-20 ${config.color.replace("text-", "bg-")}`}
-                    style={{ width: "100%" }}
-                  />
-                </div>
+                  {domain.items.map((item) => (
+                    <li
+                      key={item}
+                      className="px-2.5 py-1 text-xs font-mono text-foreground/90 bg-background/75 border border-[var(--border-subtle,var(--border-muted))] rounded hover:border-primary/60 hover:text-primary transition-colors cursor-default"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
               </div>
             );
           })}

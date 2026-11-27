@@ -1,129 +1,230 @@
-import React from "react";
+import React, { useEffect, useState, useCallback } from "react";
 import { useTranslation } from "react-i18next";
 
+interface LorenzTelemetryDetail {
+  divergence?: number;
+  sigma?: number;
+  rho?: number;
+  beta?: number;
+  reducedMotion?: boolean;
+}
+
 /**
- * Hero section.
- * Targeted at SRE/Cloud/DevSecOps roles.
+ * Asymmetric Editorial Hero section.
+ * Left editorial column leaves the right canvas open for the live 3D Dual-Trajectory
+ * RK4 Lorenz Butterfly Effect, paired with a compact live telemetry micro-HUD.
  */
 const Hero: React.FC = () => {
   const { t } = useTranslation();
+  const publicUrl = import.meta.env.BASE_URL;
 
-  const roles = [
-    t("hero.roleSre"),
-    t("hero.roleK8s"),
-    t("hero.roleIron"),
-  ];
+  const [telemetry, setTelemetry] = useState({
+    divergence: 0,
+    sigma: 10,
+    rho: 28,
+    beta: 2.667,
+    reducedMotion: false,
+  });
+
+  useEffect(() => {
+    const handleTelemetry = (event: Event) => {
+      const customEvent = event as CustomEvent<LorenzTelemetryDetail>;
+      const detail = customEvent.detail;
+      if (!detail) return;
+      setTelemetry((prev) => ({
+        divergence:
+          typeof detail.divergence === "number" &&
+          Number.isFinite(detail.divergence)
+            ? detail.divergence
+            : prev.divergence,
+        sigma:
+          typeof detail.sigma === "number" ? detail.sigma : prev.sigma,
+        rho: typeof detail.rho === "number" ? detail.rho : prev.rho,
+        beta: typeof detail.beta === "number" ? detail.beta : prev.beta,
+        reducedMotion:
+          typeof detail.reducedMotion === "boolean"
+            ? detail.reducedMotion
+            : prev.reducedMotion,
+      }));
+    };
+
+    window.addEventListener("lorenz:telemetry", handleTelemetry);
+    return () => {
+      window.removeEventListener("lorenz:telemetry", handleTelemetry);
+    };
+  }, []);
+
+  const handleResetAttractor = useCallback(() => {
+    setTelemetry((prev) => ({ ...prev, divergence: 0 }));
+    window.dispatchEvent(new CustomEvent("lorenz:reset"));
+  }, []);
+
+  const handlePlatformJump = useCallback(
+    (e: React.MouseEvent<HTMLAnchorElement>) => {
+      const target =
+        document.getElementById("vanroey") ??
+        document.getElementById("internship");
+      if (!target) return;
+      e.preventDefault();
+      const prefersReducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      target.scrollIntoView({
+        behavior: prefersReducedMotion ? "auto" : "smooth",
+      });
+    },
+    [],
+  );
 
   return (
     <section
-      className="relative pt-24 pb-12 sm:pt-28 sm:pb-16 overflow-hidden bg-transparent min-h-[min(100svh,860px)] flex items-center"
-      aria-labelledby="hero-title"
       id="home"
+      aria-labelledby="hero-title"
+      className="relative min-h-[min(100svh,880px)] pt-24 pb-12 sm:pt-28 sm:pb-16 lg:pt-32 lg:pb-20 flex flex-col justify-center overflow-hidden bg-transparent"
     >
-      {/* Grid Overlay */}
-      <div
-        className="absolute inset-0 bg-grid-white bg-blueprints pointer-events-none opacity-[0.03] dark:opacity-[0.05]"
-        aria-hidden="true"
-      />
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
-        <div className="max-w-3xl">
-          {/* Eyebrow pill */}
-          <div className="inline-flex items-start sm:items-center gap-3 px-4 py-2 rounded-2xl sm:rounded-full bg-surface-raised/50 backdrop-blur-md border border-border-muted text-primary text-[10px] font-mono font-bold uppercase tracking-[0.15em] mb-5 sm:mb-6 animate-fadeIn max-w-full">
+        {/* Asymmetric left editorial column leaving right canvas open for the 3D attractor */}
+        <div className="lg:max-w-[60%]">
+          {/* Live status eyebrow */}
+          <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-surface/70 backdrop-blur-sm border border-[var(--border-subtle,var(--border-muted))] mb-6 max-w-full">
             <span
-              className="relative flex h-2 w-2 mt-1 sm:mt-0 shrink-0"
+              className="relative flex h-2 w-2 shrink-0"
               aria-hidden="true"
             >
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-primary" />
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
             </span>
-            <span className="text-foreground">{t("hero.eyebrow")}</span>
+            <span className="font-mono text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.12em] text-muted leading-snug">
+              {t(
+                "hero.eyebrow",
+                "DEVSECOPS & AI INFRASTRUCTURE ENGINEER @ VANROEY · MSC CYBERSECURITY @ UNIVERSITY WEST",
+              )}
+            </span>
           </div>
 
-          {/* Main heading */}
+          {/* Monumental display headline */}
           <h1
             id="hero-title"
-            className="mb-5 sm:mb-6 text-5xl sm:text-7xl lg:text-8xl text-foreground font-display font-bold tracking-tighter uppercase leading-[0.88] relative break-words"
+            className="font-display font-bold uppercase tracking-[-0.03em] leading-[0.95] text-foreground text-[clamp(3rem,8vw,6.25rem)]"
           >
-            MAXIMUS
-            <br />
-            MUKIZA
-            <span
-              className="text-primary animate-pulse opacity-50"
-              aria-hidden="true"
-            >
-              _
-            </span>
+            <span className="block">{t("hero.headlineFirst", "MAXIMUS")}</span>
+            <span className="block">{t("hero.headlineLast", "MUKIZA")}</span>
           </h1>
 
-          {/* Role chips */}
-          <div className="flex flex-wrap gap-2.5 sm:gap-3 mb-6 sm:mb-7">
-            {roles.map((role, i) => (
-              <div
-                key={role}
-                className="px-3.5 py-1.5 sm:px-4 sm:py-2 bg-primary/5 border border-primary/15 rounded-lg text-primary text-xs font-mono font-bold uppercase tracking-widest animate-fadeIn"
-                style={{ animationDelay: `${200 + i * 100}ms` }}
-              >
-                {role}
-              </div>
-            ))}
-          </div>
-
-          <p className="text-muted text-base sm:text-lg md:text-xl max-w-2xl leading-relaxed mb-7 sm:mb-8 font-mono">
-            <span className="text-primary">{t("hero.quote")}</span>
-            <br />
-            <br />
-            {t("hero.bio")}
+          {/* Iconic quote in refined mono accent (no side-tab border-l-4) */}
+          <p className="mt-5 sm:mt-6 font-mono text-xs sm:text-sm tracking-tight text-muted flex flex-wrap items-baseline gap-x-2 gap-y-1">
+            <span className="text-primary font-medium">
+              {t("hero.quote", '"Hesitation is defeat."')}
+            </span>
+            <span aria-hidden="true" className="text-border-muted">
+              —
+            </span>
+            <span className="text-foreground/80">
+              {t("hero.quoteAuthor", "Isshin")}
+            </span>
           </p>
 
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-3 sm:gap-4">
+          {/* Work-first engineering lead */}
+          <p className="mt-4 sm:mt-5 font-sans text-base sm:text-lg text-muted leading-relaxed max-w-[58ch]">
+            {t(
+              "hero.lead",
+              "Building secure Azure platforms, shift-left supply-chain CI/CD, and self-hosted vLLM inference on NVIDIA DGX Spark for Security Operations.",
+            )}
+          </p>
+
+          {/* Three crisp CTAs comfortably above the fold */}
+          <div className="mt-7 sm:mt-8 flex flex-wrap items-center gap-3">
             <a
-              href="#projects"
-              className="min-h-[44px] px-6 sm:px-7 py-3.5 bg-primary text-white dark:text-black font-mono font-bold text-xs sm:text-sm uppercase tracking-widest hover:bg-primary-dark transition-all flex items-center justify-center gap-3 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              href="#vanroey"
+              onClick={handlePlatformJump}
+              className="min-h-[44px] px-5 sm:px-6 py-2.5 rounded-md bg-primary text-white dark:text-black font-sans font-medium text-sm hover:bg-primary-dark transition-colors inline-flex items-center justify-center gap-2 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
             >
-              {t("hero.btnDeepDive")}
+              <span>{t("hero.ctaPlatform", "VanRoey Platform")}</span>
               <span
-                className="material-symbols-outlined text-sm group-hover:translate-x-1 transition-transform"
+                className="material-symbols-outlined text-base transition-transform group-hover:translate-x-0.5"
                 aria-hidden="true"
               >
                 arrow_forward
               </span>
             </a>
-            <div className="grid grid-cols-2 sm:flex gap-3 sm:gap-4">
-              <a
-                href="#internship"
-                className="min-h-[44px] px-4 sm:px-6 py-3.5 bg-transparent border border-primary/20 text-foreground font-mono font-bold text-xs sm:text-sm uppercase tracking-widest hover:border-primary/50 hover:text-primary transition-all flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+
+            <a
+              href="#projects"
+              className="min-h-[44px] px-5 py-2.5 rounded-md bg-surface/80 backdrop-blur-sm border border-[var(--border-subtle,var(--border-muted))] text-foreground font-sans font-medium text-sm hover:border-primary/60 hover:text-primary transition-colors inline-flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span>{t("hero.ctaProjects", "Selected Projects")}</span>
+            </a>
+
+            <a
+              href={`${publicUrl}CV_Maximus.pdf`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="min-h-[44px] px-4 py-2.5 rounded-md bg-transparent border border-transparent hover:border-[var(--border-subtle,var(--border-muted))] hover:bg-surface/60 text-muted hover:text-foreground font-sans font-medium text-sm transition-colors inline-flex items-center justify-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span>{t("hero.ctaCV", "View CV (PDF)")}</span>
+              <span
+                className="material-symbols-outlined text-base"
+                aria-hidden="true"
               >
-                {t("hero.ctaInternship", "Internship")}
+                arrow_outward
+              </span>
+            </a>
+          </div>
+        </div>
+
+        {/* Live Lorenz Butterfly Effect Micro-Telemetry HUD */}
+        <div className="mt-8 md:mt-10 lg:mt-0 lg:absolute lg:bottom-0 lg:right-8">
+          <div
+            className="inline-flex flex-col gap-2 w-full sm:w-auto px-3.5 py-2.5 rounded-md bg-surface/75 backdrop-blur-md border border-[var(--border-subtle,var(--border-muted))] font-mono text-[11px] tabular-nums text-muted"
+            aria-label={t("hero.chaosLabel", "Lorenz Attractor Telemetry")}
+          >
+            {/* Legend & initial perturbation */}
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <span
+                    className="h-2 w-2 rounded-full bg-primary"
+                    aria-hidden="true"
+                  />
+                  <span>A</span>
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-foreground">
+                  <span
+                    className="h-2 w-2 rounded-full bg-accent"
+                    aria-hidden="true"
+                  />
+                  <span>B</span>
+                </span>
+                <span className="text-muted">Δ₀ = 1e-5</span>
+              </div>
+
+              <button
+                type="button"
+                onClick={handleResetAttractor}
+                className="min-h-[44px] min-w-[44px] md:min-h-[30px] md:min-w-0 -my-2 md:my-0 px-2.5 py-1 rounded border border-[var(--border-subtle,var(--border-muted))] bg-background/60 text-foreground hover:border-primary/60 hover:text-primary transition-colors inline-flex items-center justify-center gap-1 text-[11px] font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              >
                 <span
-                  className="material-symbols-outlined text-sm"
+                  className="material-symbols-outlined text-xs"
                   aria-hidden="true"
                 >
-                  work
+                  restart_alt
                 </span>
-              </a>
-              <a
-                href="#cv"
-                className="min-h-[44px] px-4 sm:px-6 py-3.5 bg-transparent border border-primary/20 text-foreground font-mono font-bold text-xs sm:text-sm uppercase tracking-widest hover:border-primary/50 hover:text-primary transition-all flex items-center justify-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                {t("hero.btnDossier")}
-                <span
-                  className="material-symbols-outlined text-sm"
-                  aria-hidden="true"
-                >
-                  download
-                </span>
-              </a>
+                <span>{t("hero.chaosReset", "Reset Δ₀")}</span>
+              </button>
+            </div>
+
+            {/* Parameters & live divergence */}
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-[var(--border-subtle,var(--border-muted))]">
+              <span>
+                σ {telemetry.sigma.toFixed(1)} · ρ {telemetry.rho.toFixed(1)} ·
+                β {telemetry.beta.toFixed(3)}
+              </span>
+              <span className="text-foreground font-medium">
+                ‖A − B‖ = {telemetry.divergence.toFixed(2)}
+              </span>
             </div>
           </div>
         </div>
-      </div>
-
-      {/* ── Scroll cue ───────────────────────────────── */}
-      <div
-        className="hidden sm:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-4 text-muted animate-bounce opacity-40"
-        aria-hidden="true"
-      >
-        <div className="w-px h-10 bg-gradient-to-b from-transparent via-muted to-transparent" />
       </div>
     </section>
   );
