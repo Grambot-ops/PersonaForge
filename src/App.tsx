@@ -11,12 +11,20 @@ import ChaosBackground from "./components/ChaosBackground";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
+const DEFAULT_TITLE =
+  "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer";
+const DEFAULT_DESCRIPTION =
+  "DevSecOps & AI Infrastructure Engineer at VanRoey & MSc Cybersecurity student at University West. Azure OpenTofu, GitHub Actions supply-chain security, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR.";
+
 function isHomePath(pathname: string): boolean {
   const base = (import.meta.env.BASE_URL || "/").replace(/\/+$/, "");
   const normalizedPath = pathname.replace(/\/+$/, "");
 
   let relativePath = normalizedPath;
-  if (base && (normalizedPath === base || normalizedPath.startsWith(`${base}/`))) {
+  if (
+    base &&
+    (normalizedPath === base || normalizedPath.startsWith(`${base}/`))
+  ) {
     relativePath = normalizedPath.slice(base.length);
   }
 
@@ -42,6 +50,10 @@ const App: React.FC = () => {
   }, []);
 
   const showHome = isHomePath(pathname);
+  const siteTitle = t("app.defaultTitle", DEFAULT_TITLE);
+  const siteDescription = t("app.metaDescription", DEFAULT_DESCRIPTION);
+  const ogTitle = t("app.ogTitle", DEFAULT_TITLE);
+  const ogDescription = t("app.ogDescription", DEFAULT_DESCRIPTION);
 
   return (
     <ErrorBoundary>
@@ -49,24 +61,24 @@ const App: React.FC = () => {
         <MotionConfig reducedMotion="user">
           <HelmetProvider>
             <Helmet
-              defaultTitle={t("app.defaultTitle")}
-              titleTemplate={`%s - ${t("app.defaultTitle")}`}
+              defaultTitle={siteTitle}
+              titleTemplate={`%s — ${siteTitle}`}
             >
               <html lang={i18n.language} />
-              <meta name="description" content={t("app.metaDescription")} />
-              <meta name="keywords" content={t("app.metaKeywords")} />
-              <meta property="og:title" content={t("app.ogTitle")} />
+              <meta name="description" content={siteDescription} />
               <meta
-                property="og:description"
-                content={t("app.ogDescription")}
+                name="keywords"
+                content={t(
+                  "app.metaKeywords",
+                  "DevSecOps, AI Infrastructure, vLLM, NVIDIA DGX Spark, Azure, OpenTofu, Terragrunt, SOC SOAR, SentinelOne, GitHub Actions, Cybersecurity, Maximus Mukiza, VanRoey",
+                )}
               />
-              <meta property="twitter:title" content={t("app.ogTitle")} />
-              <meta
-                property="twitter:description"
-                content={t("app.ogDescription")}
-              />
+              <meta property="og:title" content={ogTitle} />
+              <meta property="og:description" content={ogDescription} />
+              <meta property="twitter:title" content={ogTitle} />
+              <meta property="twitter:description" content={ogDescription} />
             </Helmet>
-            <div className="min-h-screen bg-background text-foreground selection:bg-primary selection:text-black transition-colors duration-300 relative overflow-x-hidden flex flex-col">
+            <div className="min-h-screen bg-background text-foreground selection:bg-primary/25 selection:text-foreground transition-colors duration-200 relative overflow-x-hidden flex flex-col">
               <div className="fixed inset-0 z-0 pointer-events-none">
                 <ChaosBackground />
               </div>

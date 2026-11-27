@@ -2,19 +2,22 @@ import React, { Suspense, lazy } from "react";
 import { Helmet } from "react-helmet-async";
 import { useTranslation } from "react-i18next";
 import Hero from "../components/Hero";
-import Skills from "../components/Skills";
-import About from "./About";
 import Internship from "../components/Internship";
+import About from "./About";
+import Skills from "../components/Skills";
 
-// Lazy load components that contain heavy libraries (like React Flow in Projects)
+// Lazy load heavy downstream sections (e.g. ReactFlow blueprints in Projects)
 const Projects = lazy(() => import("./Projects"));
-const Contact = lazy(() => import("./Contact"));
 const CV = lazy(() => import("./CV"));
+const Contact = lazy(() => import("./Contact"));
 
-// Loading fallback component
-const SectionLoader = () => (
-  <div className="py-20 flex items-center justify-center">
-    <div className="w-8 h-8 border-4 border-primary/20 border-t-primary rounded-full animate-spin" />
+const SectionLoader: React.FC = () => (
+  <div
+    className="py-24 flex items-center justify-center"
+    role="status"
+    aria-label="Loading section"
+  >
+    <div className="w-7 h-7 border-2 border-border-subtle border-t-primary rounded-full animate-spin" />
   </div>
 );
 
@@ -25,50 +28,39 @@ const Home: React.FC = () => {
     <div className="home-page bg-transparent">
       <Helmet>
         <title>
-          {t("home.pageTitle", "Maximus Mukiza | Cloud & Cybersecurity Portfolio")}
+          {t(
+            "home.pageTitle",
+            "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
+          )}
         </title>
         <meta
           name="description"
           content={t(
             "home.pageDescription",
-            "Portfolio of Maximus Mukiza, showcasing cybersecurity and cloud projects.",
+            "DevSecOps & AI Infrastructure Engineer at VanRoey & MSc Cybersecurity student at University West. Azure OpenTofu, GitHub Actions supply-chain security, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR.",
           )}
         />
       </Helmet>
 
-      <div>
-        <Hero />
-      </div>
+      <Hero />
 
-      <div>
-        <About />
-      </div>
+      <Internship />
 
-      <div>
-        <Internship />
-      </div>
+      <About />
 
-      <div>
-        <Skills />
-      </div>
+      <Skills />
 
-      <div>
-        <Suspense fallback={<SectionLoader />}>
-          <Projects />
-        </Suspense>
-      </div>
+      <Suspense fallback={<SectionLoader />}>
+        <Projects />
+      </Suspense>
 
-      <div>
-        <Suspense fallback={<SectionLoader />}>
-          <CV />
-        </Suspense>
-      </div>
+      <Suspense fallback={<SectionLoader />}>
+        <CV />
+      </Suspense>
 
-      <div>
-        <Suspense fallback={<SectionLoader />}>
-          <Contact />
-        </Suspense>
-      </div>
+      <Suspense fallback={<SectionLoader />}>
+        <Contact />
+      </Suspense>
     </div>
   );
 };

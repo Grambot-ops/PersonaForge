@@ -1,27 +1,87 @@
-[
-  {"id": "aws", "label": "AWS", "proficiency": 85, "category": "Cloud Platforms"},
-  {"id": "azure", "label": "Azure", "proficiency": 80, "category": "Cloud Platforms"},
-  {"id": "proxmox", "label": "Proxmox", "proficiency": 75, "category": "Cloud Platforms"},
-  {"id": "linux", "label": "Linux", "proficiency": 90, "category": "Cloud Platforms"},
-  {"id": "docker", "label": "Docker", "proficiency": 88, "category": "SRE & DevSecOps"},
-  {"id": "fastapi", "label": "FastAPI", "proficiency": 82, "category": "SRE & DevSecOps"},
-  {"id": "rabbitmq", "label": "RabbitMQ", "proficiency": 78, "category": "SRE & DevSecOps"},
-  {"id": "redis", "label": "Redis", "proficiency": 76, "category": "SRE & DevSecOps"},
-  {"id": "sentinelone", "label": "SentinelOne", "proficiency": 85, "category": "SRE & DevSecOps"},
-  {"id": "misp", "label": "MISP", "proficiency": 80, "category": "SRE & DevSecOps"},
-  {"id": "haproxy", "label": "HAProxy", "proficiency": 72, "category": "SRE & DevSecOps"},
-  {"id": "network", "label": "Networking", "proficiency": 90, "category": "Security & Monitoring"},
-  {"id": "siem", "label": "Wazuh / Graylog", "proficiency": 80, "category": "Security & Monitoring"},
-  {"id": "thehive", "label": "TheHive / Cortex", "proficiency": 78, "category": "Security & Monitoring"},
-  {"id": "threat", "label": "Threat Intelligence", "proficiency": 78, "category": "Security & Monitoring"},
-  {"id": "stix", "label": "STIX / TAXII", "proficiency": 74, "category": "Security & Monitoring"},
-  {"id": "zerotrust", "label": "Zero Trust", "proficiency": 76, "category": "Security & Monitoring"},
-  {"id": "python", "label": "Python", "proficiency": 88, "category": "Programming & Automation"},
-  {"id": "bash", "label": "Bash", "proficiency": 85, "category": "Programming & Automation"},
-  {"id": "jenkins", "label": "Jenkins / CI-CD", "proficiency": 75, "category": "Programming & Automation"},
-  {"id": "rust", "label": "Rust", "proficiency": 60, "category": "Programming & Automation"},
-  {"id": "iac", "label": "Terraform / Bicep", "proficiency": 85, "category": "SRE & Infrastructure"},
-  {"id": "gitops", "label": "GitOps", "proficiency": 80, "category": "SRE & Infrastructure"},
-  {"id": "githubactions", "label": "GitHub Actions", "proficiency": 85, "category": "SRE & Infrastructure"},
-  {"id": "container", "label": "Kubernetes", "proficiency": 72, "category": "SRE & Infrastructure"}
-]
+{
+  "domains": [
+    {
+      "id": "cloudIac",
+      "titleKey": "skills.domains.cloudIac.title",
+      "defaultTitle": "Cloud & Infrastructure as Code",
+      "taglineKey": "skills.domains.cloudIac.tagline",
+      "defaultTagline": "Multi-repo Azure infrastructure, OIDC workload identity, and immutable Kubernetes foundations.",
+      "items": [
+        "Microsoft Azure",
+        "Container Apps",
+        "Key Vault",
+        "Entra ID",
+        "OIDC Workload Identity",
+        "Terraform / OpenTofu",
+        "Terragrunt",
+        "Kubernetes / Talos"
+      ]
+    },
+    {
+      "id": "devsecops",
+      "titleKey": "skills.domains.devsecops.title",
+      "defaultTitle": "DevSecOps & Supply Chain Security",
+      "taglineKey": "skills.domains.devsecops.tagline",
+      "defaultTagline": "Shift-left CI/CD gates, pinned dependencies, automated secret rotation, and identity hardening.",
+      "items": [
+        "GitHub Actions",
+        "Trivy",
+        "Checkov",
+        "Gitleaks",
+        "pip-audit",
+        "Dependency Pinning",
+        "Secrets Rotation",
+        "SSO Hardening"
+      ]
+    },
+    {
+      "id": "aiInfra",
+      "titleKey": "skills.domains.aiInfra.title",
+      "defaultTitle": "AI Infrastructure & LLMOps",
+      "taglineKey": "skills.domains.aiInfra.tagline",
+      "defaultTagline": "Self-hosted quantized inference on NVIDIA DGX Spark with schema-constrained outputs and eval harnesses.",
+      "items": [
+        "vLLM",
+        "NVIDIA DGX Spark",
+        "NVFP4 / FP8 Quantization",
+        "Speculative Decoding",
+        "Structured Outputs",
+        "RAG",
+        "Model Eval Harness"
+      ]
+    },
+    {
+      "id": "soarSre",
+      "titleKey": "skills.domains.soarSre.title",
+      "defaultTitle": "SOAR, SRE & Security Operations",
+      "taglineKey": "skills.domains.soarSre.tagline",
+      "defaultTagline": "Event-driven alert enrichment, safe rollouts with smoke tests and rollback, and incident resilience.",
+      "items": [
+        "SentinelOne Singularity",
+        "SOAR",
+        "Threat-Intel Enrichment",
+        "Automated Rollback",
+        "Smoke Tests",
+        "Monitoring",
+        "Incident Debriefs"
+      ]
+    },
+    {
+      "id": "languagesData",
+      "titleKey": "skills.domains.languagesData.title",
+      "defaultTitle": "Languages & Data Systems",
+      "taglineKey": "skills.domains.languagesData.tagline",
+      "defaultTagline": "Event-driven backend services, resilient message brokers, durable state stores, and systems tooling.",
+      "items": [
+        "Python",
+        "Django",
+        "Rust",
+        "Bash",
+        "Docker",
+        "RabbitMQ",
+        "Redis / Valkey",
+        "PostgreSQL"
+      ]
+    }
+  ]
+}

@@ -11,31 +11,31 @@ const LinkedinIcon = FaLinkedin as React.ComponentType<{
   "aria-hidden"?: boolean;
 }>;
 
-/** Footer navigation links. Labels use translation keys. */
 const NAV_LINKS = [
-  { key: "header.home", fallback: "Home", id: "home" },
-  { key: "header.about", fallback: "About", id: "about" },
-  { key: "header.internship", fallback: "Internship", id: "internship" },
-  { key: "header.nav.skills", fallback: "Skills", id: "skills" },
-  { key: "header.projects", fallback: "Projects", id: "projects" },
-  { key: "header.cv", fallback: "CV", id: "cv" },
-  { key: "header.contact", fallback: "Contact", id: "contact" },
+  { key: "nav.home", fallback: "Home", id: "home" },
+  { key: "nav.vanroey", fallback: "VanRoey", id: "vanroey" },
+  { key: "nav.about", fallback: "About", id: "about" },
+  { key: "nav.skills", fallback: "Stack", id: "skills" },
+  { key: "nav.projects", fallback: "Projects", id: "projects" },
+  { key: "nav.cv", fallback: "Credentials", id: "cv" },
+  { key: "nav.contact", fallback: "Contact", id: "contact" },
 ] as const;
 
 /**
- * Site footer.
- * Clean logotype, short nav row, social links, and localized credit.
+ * Hairline site footer with updated JSON-LD Person schema synced to Maximus's Nov 2026 profile.
  */
 const Footer: React.FC = () => {
   const { t } = useTranslation();
   const currentYear = new Date().getFullYear();
 
-  /** Scroll helper respecting prefers-reduced-motion. */
   const scrollTo = (id: string) => {
     const prefersReducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
     ).matches;
-    document.getElementById(id)?.scrollIntoView({
+    const element =
+      document.getElementById(id) ??
+      (id === "vanroey" ? document.getElementById("internship") : null);
+    element?.scrollIntoView({
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
   };
@@ -45,45 +45,73 @@ const Footer: React.FC = () => {
     "@type": "Person",
     name: "Maximus Mukiza",
     url: "https://mmt-labs.be/",
-    jobTitle: "SRE & DevSecOps Engineer",
+    jobTitle: "DevSecOps & AI Infrastructure Engineer",
+    worksFor: {
+      "@type": "Organization",
+      name: "VanRoey",
+    },
+    alumniOf: [
+      {
+        "@type": "CollegeOrUniversity",
+        name: "University West",
+      },
+      {
+        "@type": "CollegeOrUniversity",
+        name: "Thomas More University of Applied Sciences",
+      },
+    ],
+    address: {
+      "@type": "PostalAddress",
+      addressLocality: "Vorselaar",
+      addressRegion: "Flemish Region",
+      addressCountry: "BE",
+    },
     knowsAbout: [
-      "Cloud Engineering",
       "DevSecOps",
-      "SRE",
-      "Automation",
-      "Security Orchestration",
+      "AI Infrastructure",
+      "vLLM",
+      "Microsoft Azure",
+      "OpenTofu",
+      "Terragrunt",
+      "SOAR",
+      "Cybersecurity",
     ],
     sameAs: [
       "https://github.com/Grambot-ops",
-      "https://linkedin.com/in/maximus-mukiza-1523a5297",
+      "https://www.linkedin.com/in/maximus-mukiza/",
     ],
   };
 
   return (
-    <footer className="py-10 md:py-12 border-t border-border-muted bg-background text-muted">
+    <footer className="py-12 border-t border-[var(--border-subtle,var(--border-muted))] bg-background text-muted">
       <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top row — stacks on mobile */}
-        <div className="flex flex-col gap-8 md:flex-row md:justify-between md:items-start mb-8 md:mb-10">
-          {/* Brand + tagline */}
-          <div>
-            <p className="font-display font-bold text-xl text-foreground mb-1">
-              Maximus <span className="text-primary">Mukiza</span>
+        <div className="flex flex-col gap-8 lg:flex-row lg:justify-between lg:items-start mb-10">
+          {/* Brand + role + location */}
+          <div className="max-w-md">
+            <p className="font-display font-bold text-lg tracking-tight text-foreground">
+              Maximus Mukiza<span className="text-primary">.</span>
             </p>
-            <p className="text-sm text-muted">
-              {t("footer.tagline", "SRE · DevSecOps · Cloud Automation")}
+            <p className="mt-1.5 text-sm text-muted leading-relaxed">
+              {t(
+                "footer.roleLine",
+                "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
+              )}
+            </p>
+            <p className="mt-1 font-mono text-xs text-muted/80">
+              {t("about.locationValue", "Vorselaar, Belgium")}
             </p>
           </div>
 
-          {/* Footer navigation */}
+          {/* Navigation */}
           <nav aria-label={t("footer.quickLinks", "Footer navigation")}>
-            <ul className="flex flex-wrap gap-x-2 gap-y-1 list-none">
+            <ul className="flex flex-wrap gap-x-1 gap-y-1 list-none">
               {NAV_LINKS.map((link) => (
                 <li key={link.id}>
                   <button
                     type="button"
                     onClick={() => scrollTo(link.id)}
-                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 text-sm text-muted hover:text-primary transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center px-2.5 text-sm text-muted hover:text-foreground transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                   >
                     {t(link.key, link.fallback)}
                   </button>
@@ -94,39 +122,39 @@ const Footer: React.FC = () => {
 
           {/* Social links */}
           <nav
-            className="flex items-center gap-2"
+            className="flex items-center gap-1"
             aria-label={t("footer.connect", "Social links")}
           >
             <a
               href="https://github.com/Grambot-ops"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-primary transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-primary transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="GitHub"
             >
-              <GithubIcon size={20} aria-hidden={true} />
+              <GithubIcon size={18} aria-hidden={true} />
             </a>
             <a
-              href="https://linkedin.com/in/maximus-mukiza-1523a5297"
+              href="https://www.linkedin.com/in/maximus-mukiza/"
               target="_blank"
               rel="noopener noreferrer"
-              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-primary transition-colors rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center text-muted hover:text-primary transition-colors rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               aria-label="LinkedIn"
             >
-              <LinkedinIcon size={20} aria-hidden={true} />
+              <LinkedinIcon size={18} aria-hidden={true} />
             </a>
           </nav>
         </div>
 
-        {/* Bottom row */}
-        <div className="pt-5 md:pt-6 border-t border-border-muted flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center text-xs text-muted">
+        {/* Bottom hairline bar */}
+        <div className="pt-6 border-t border-[var(--border-subtle,var(--border-muted))] flex flex-col gap-2 sm:flex-row sm:justify-between sm:items-center text-xs font-mono text-muted">
           <p>
             {t("footer.copyright", {
               year: currentYear,
               defaultValue: `© ${currentYear} Maximus Mukiza. ${t("footer.rights", "All rights reserved.")}`,
             })}
           </p>
-          <p>{t("footer.builtWith", "Handcrafted in Belgium 🇧🇪")}</p>
+          <p>{t("footer.builtWith", "Engineered in Belgium")}</p>
         </div>
       </div>
     </footer>

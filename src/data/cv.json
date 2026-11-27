@@ -1,104 +1,216 @@
 {
-  "name": "Maximus Mukiza",
-  "roleKey": "cv.role",
-  "phone": "",
-  "email": "mukizamaximus08@gmail.com",
-  "locationKey": "cv.location",
-  "linkedinUrl": "https://linkedin.com/in/maximus-mukiza-1523a5297",
-  "linkedinKey": "cv.linkedin",
-  "githubUrl": "https://github.com/Grambot-ops",
-  "githubKey": "cv.github",
-  "portfolioUrl": "https://mmt-labs.be/",
-  "portfolioKey": "cv.portfolio",
-  "profile": ["cv.profileBio1", "cv.profileBio2", "cv.profileBio3"],
+  "personal": {
+    "name": "Maximus Mukiza",
+    "title": "DevSecOps & AI Infrastructure Engineer",
+    "email": "mukizamaximus08@gmail.com",
+    "location": "Vorselaar, Flemish Region, Belgium",
+    "website": "https://mmt-labs.be/",
+    "linkedin": "https://www.linkedin.com/in/maximus-mukiza/",
+    "github": "https://github.com/Grambot-ops"
+  },
+  "experience": [
+    {
+      "role": "DevSecOps & AI Infrastructure Engineer",
+      "company": "VanRoey",
+      "location": "Turnhout, Belgium · Hybrid",
+      "period": "Feb 2026 – Present",
+      "type": "Full-time",
+      "summary": "Building and running the automation platform behind VanRoey's Security Operations Center — from the SOAR pipeline enriching SentinelOne alerts, to the 4-repo Azure IaC platform it runs on, to a self-hosted vLLM stack on NVIDIA DGX Spark that helps triage alerts.",
+      "highlights": [
+        "Architected and operate a self-hosted vLLM inference stack on NVIDIA DGX Spark using NVFP4 and FP8 quantized models, speculative decoding, majority voting, schema-constrained outputs, RAG, an evaluation harness benchmarking models/prompts against analyst verdicts, and recipe-based rollouts with smoke tests and automatic rollback.",
+        "Built and maintain a 4-repository Microsoft Azure Infrastructure as Code platform using OpenTofu and Terragrunt covering Azure Container Apps, Key Vault, Entra ID, OIDC workload identity, and automated secret rotation.",
+        "Implemented shift-left GitHub Actions supply-chain security gates (Trivy, Checkov, Gitleaks, pip-audit), strict dependency pinning, and lint/type ratchets across platform repositories.",
+        "Hardened the internal SOC management portal with SSO account-takeover prevention, safe cache serialization, and least-privilege API token scoping.",
+        "Engineered a resilient event-driven SOC SOAR microservice pipeline (Python, Django, RabbitMQ, Redis/Valkey, PostgreSQL, Docker) enriching live SentinelOne alerts with threat intelligence and creating deduplicated Autotask tickets and Microsoft Teams notifications.",
+        "Built production reliability into the SOAR runtime with AMQP heartbeats, automatic database reconnection, smoke tests, monitoring, and structured incident debriefs."
+      ]
+    },
+    {
+      "role": "IT Support",
+      "company": "TSG Group",
+      "location": "Turnhout, Belgium · On-site",
+      "period": "Jun 2025 – Aug 2025",
+      "type": "Student",
+      "summary": "Supported operational logistics and technical customer service, streamlining weekly order tracking and data structure.",
+      "highlights": [
+        "Processed and tracked 800+ delivery orders per week, improving operational data organization and reducing manual errors.",
+        "Resolved technical client inquiries via email and collaborated across logistics and sales teams."
+      ]
+    },
+    {
+      "role": "Fitness Instructor / Assistant",
+      "company": "OmniMove",
+      "location": "Belgium · On-site",
+      "period": "May 2024 – Aug 2025",
+      "type": "Part-time",
+      "summary": "Coached clients on structured training programs while managing front-desk communication and membership retention.",
+      "highlights": [
+        "Designed 20+ individualized training plans focused on biomechanics, safety, and measurable progress.",
+        "Handled client onboarding, sales support, and day-to-day member communication."
+      ]
+    },
+    {
+      "role": "IT Assistant (Student)",
+      "company": "B-PAC BV",
+      "location": "Grobbendonk, Belgium · On-site",
+      "period": "Jul 2024 – Aug 2024",
+      "type": "Student",
+      "summary": "Improved the company's digital storefront UX and collaborated across multidisciplinary teams.",
+      "highlights": [
+        "Redesigned the e-commerce site navigation and layout to improve customer clarity.",
+        "Produced and edited product imagery for a cohesive online catalog."
+      ]
+    },
+    {
+      "role": "ICT Intern",
+      "company": "Campus Vesta",
+      "location": "Antwerp, Belgium · On-site",
+      "period": "Mar 2023",
+      "type": "Internship",
+      "summary": "Supported IT infrastructure, workstation provisioning, and network troubleshooting for emergency services training facilities.",
+      "highlights": [
+        "Assisted with hardware setup, network diagnostics, and daily IT operations support."
+      ]
+    }
+  ],
   "education": [
     {
+      "degree": "Master's Degree, Cybersecurity",
+      "institution": "University West",
+      "period": "Aug 2026 – Present",
+      "location": "Trollhättan, Sweden · Remote",
+      "status": "In Progress",
+      "focus": "Cybersecurity, Distributed Systems & Applied Security Research",
       "degreeKey": "cv.educationDegree1",
       "universityKey": "cv.educationUniversity1",
       "dateKey": "cv.educationDate1"
     },
     {
+      "degree": "Bachelor's Degree, Computer Science (Cloud & Cybersecurity)",
+      "institution": "Thomas More University of Applied Sciences",
+      "period": "2023 – 2026",
+      "location": "Geel, Belgium",
+      "status": "Graduated 2026",
+      "focus": "Cloud Automation & Defence Track",
       "degreeKey": "cv.educationDegree2",
       "universityKey": "cv.educationUniversity2",
       "dateKey": "cv.educationDate2"
     }
   ],
-  "workExperience": [
+  "honors": [
     {
-      "titleKey": "cv.work4Title",
-      "dateKey": "cv.work4Date",
-      "companyKey": "cv.work4Company",
-      "details": ["cv.work4Detail1", "cv.work4Detail2", "cv.work4Detail3"]
-    },
-    {
-      "titleKey": "cv.work3Title",
-      "dateKey": "cv.work3Date",
-      "companyKey": "cv.work3Company",
-      "details": ["cv.work3Detail1", "cv.work3Detail2", "cv.work3Detail3"]
-    },
-    {
-      "titleKey": "cv.work2Title",
-      "dateKey": "cv.work2Date",
-      "companyKey": "cv.work2Company",
-      "details": ["cv.work2Detail1", "cv.work2Detail2", "cv.work2Detail3"]
-    },
-    {
-      "titleKey": "cv.work1Title",
-      "dateKey": "cv.work1Date",
-      "companyKey": "cv.work1Company",
-      "details": ["cv.work1Detail1", "cv.work1Detail2", "cv.work1Detail3"]
+      "title": "Winner — Case Van Havermaet (NVDOS 2025)",
+      "organization": "Nacht van de Ondernemende Student · Thomas More",
+      "year": "2025",
+      "description": "Awarded first place for the Case Van Havermaet challenge during Nacht van de Ondernemende Student (NVDOS 2025), delivering a structured technical and business strategy under tight time constraints."
     }
   ],
-  "skills": {
-    "cloudInfrastructure": [
-      "Microsoft Azure",
-      "Amazon AWS",
-      "Kubernetes",
-      "Terraform",
-      "Azure Bicep"
-    ],
-    "securityMonitoring": [
-      "SentinelOne",
-      "MISP",
-      "Wazuh",
-      "Graylog",
-      "TheHive/Cortex",
-      "SOC Principles",
-      "Incident Response"
-    ],
-    "scriptingAutomation": ["Python", "FastAPI", "Bash", "GitHub Actions", "Jenkins"],
-    "toolsPlatforms": [
-      "Docker",
-      "RabbitMQ",
-      "Redis",
-      "Virtualization",
-      "Linux (LPI Certified)",
-      "Git"
-    ]
-  },
-  "languages": [
-    "cv.langDutch",
-    "cv.langEnglish",
-    "cv.langFrench",
-    "cv.langKinyarwanda"
-  ],
-  "hobbies": ["cv.hobbyFitness", "cv.hobbyMotorcycling"],
   "certifications": [
     {
+      "name": "Cisco DevNet Associate",
+      "issuer": "Cisco",
+      "year": "2026",
+      "issued": "2026",
+      "credentialUrl": "https://www.credly.com/badges/9cee57b1-81ea-4c72-b29e-fb78455ce47b",
+      "tags": ["DevNet", "Network Automation", "APIs"],
+      "nameKey": "cv.certDevNet",
+      "dateKey": "cv.certDevNetDate"
+    },
+    {
+      "name": "Singularity AI SIEM Foundations",
+      "issuer": "SentinelOne",
+      "year": "2026",
+      "issued": "Mar 2026",
+      "expires": "Mar 2027",
+      "credentialId": "s1-ygjdu5g",
+      "credentialUrl": "https://university.sentinelone.com/c/xbkA94MmS3WO2wK09hLaIQ",
+      "tags": ["AI SIEM", "SOC", "SentinelOne"],
+      "nameKey": "cv.certS1Siem",
+      "dateKey": "cv.certS1SiemDate"
+    },
+    {
+      "name": "Singularity Cloud Security Foundations",
+      "issuer": "SentinelOne",
+      "year": "2026",
+      "issued": "Mar 2026",
+      "expires": "Mar 2027",
+      "credentialId": "s1-ktc5jb4",
+      "credentialUrl": "https://university.sentinelone.com/c/4px8ynuPQcCOT_E1j5dmVQ",
+      "tags": ["CNAPP", "Cloud Security", "SentinelOne"],
+      "nameKey": "cv.certS1Cloud",
+      "dateKey": "cv.certS1CloudDate"
+    },
+    {
+      "name": "LPI Linux Essentials",
+      "issuer": "Linux Professional Institute",
+      "year": "2025",
+      "issued": "2025",
+      "tags": ["Linux", "Systems"],
+      "nameKey": "cv.certLPI",
+      "dateKey": "cv.certLPIDate"
+    },
+    {
+      "name": "Chainguard AI/ML Guardian",
+      "issuer": "Chainguard",
+      "year": "2025",
+      "issued": "2025",
+      "tags": ["AI Security", "Supply Chain"],
       "nameKey": "cv.certChainguardML",
       "dateKey": "cv.certChainguardMLDate"
     },
     {
+      "name": "Chainguard Vulnslayer",
+      "issuer": "Chainguard",
+      "year": "2025",
+      "issued": "2025",
+      "tags": ["Container Security", "Vulnerability Management"],
       "nameKey": "cv.certChainguardVuln",
       "dateKey": "cv.certChainguardVulnDate"
     },
     {
+      "name": "Introduction to Platform Engineering",
+      "issuer": "The Linux Foundation",
+      "year": "2025",
+      "issued": "2025",
+      "tags": ["Platform Engineering", "Internal Developer Platforms"],
       "nameKey": "cv.certPlatformEng",
       "dateKey": "cv.certPlatformEngDate"
-    },
-    {
-      "nameKey": "cv.certLPI",
-      "dateKey": "cv.certLPIDate"
     }
-  ]
+  ],
+  "languages": [
+    { "language": "Dutch", "proficiency": "Native" },
+    { "language": "English", "proficiency": "Full Professional" },
+    { "language": "French", "proficiency": "Working Proficiency" }
+  ],
+  "skills": {
+    "cloudInfrastructure": [
+      "Microsoft Azure",
+      "OpenTofu / Terragrunt",
+      "Azure Container Apps",
+      "Key Vault & Entra ID",
+      "Kubernetes / Talos"
+    ],
+    "securityMonitoring": [
+      "SentinelOne Singularity",
+      "SOAR",
+      "Trivy & Checkov",
+      "Gitleaks & pip-audit",
+      "OIDC Workload Identity",
+      "SSO Hardening"
+    ],
+    "scriptingAutomation": [
+      "Python",
+      "Django",
+      "Rust",
+      "Bash",
+      "GitHub Actions"
+    ],
+    "toolsPlatforms": [
+      "vLLM (NVIDIA DGX Spark)",
+      "Docker",
+      "RabbitMQ",
+      "Redis / Valkey",
+      "PostgreSQL"
+    ]
+  }
 }

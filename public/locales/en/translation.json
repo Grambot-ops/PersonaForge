@@ -1,12 +1,21 @@
 {
+  "nav": {
+    "home": "Home",
+    "vanroey": "VanRoey",
+    "about": "About",
+    "skills": "Stack",
+    "projects": "Projects",
+    "cv": "Credentials",
+    "contact": "Contact"
+  },
   "header": {
     "home": "Home",
+    "vanroey": "VanRoey",
     "about": "About",
+    "skills": "Stack",
     "projects": "Projects",
-    "cv": "CV",
-    "internship": "Internship",
+    "cv": "Credentials",
     "contact": "Contact",
-    "student": "Infrastructure",
     "langEnShort": "EN",
     "langNlShort": "NL",
     "switchToEn": "Switch to English",
@@ -23,175 +32,242 @@
     "mobileNav": "Mobile Navigation",
     "nav": {
       "home": "Home",
+      "vanroey": "VanRoey",
       "about": "About",
-      "internship": "Internship",
-      "skills": "Skills",
+      "skills": "Stack",
       "projects": "Projects",
-      "cv": "CV",
+      "cv": "Credentials",
       "contact": "Contact"
     }
   },
-  "footer": {
-    "quickLinks": "Quick Links",
-    "connect": "Connect",
-    "aboutMe": "About Me",
-    "projects": "Projects",
-    "contact": "Contact",
-    "tagline": "SRE · DevSecOps · Cloud Automation",
-    "copyright": "© {{year}} Maximus Mukiza. All rights reserved.",
-    "rights": "All rights reserved.",
-    "builtWith": "Handcrafted in Belgium"
-  },
   "hero": {
-    "title": "Maximus",
-    "subtitle": "Cloud Engineering | SRE | DevSecOps",
-    "description": "Building automated, secure, and resilient cloud infrastructure — from event-driven SOAR pipelines and SRE observability stacks to GitOps-driven Kubernetes platforms.",
-    "viewProjects": "Explore Engineering Projects",
+    "eyebrow": "DEVSECOPS & AI INFRASTRUCTURE ENGINEER @ VANROEY · MSC CYBERSECURITY @ UNIVERSITY WEST",
+    "headlineFirst": "Maximus",
+    "headlineLast": "Mukiza",
+    "quote": "\"Hesitation is defeat.\"",
+    "quoteAuthor": "Isshin",
+    "lead": "Building secure Azure platforms, shift-left supply-chain CI/CD, and self-hosted vLLM inference on NVIDIA DGX Spark for Security Operations.",
+    "ctaPlatform": "VanRoey Platform",
+    "ctaProjects": "Selected Projects",
+    "ctaCV": "View CV (PDF)",
+    "chaosLabel": "LORENZ ATTRACTOR // BUTTERFLY EFFECT",
+    "chaosDivergence": "Divergence",
+    "chaosReset": "Reset Δ₀",
+    "chaosCaption": "Dual RK4 trajectories seeded Δ₀ = 1e-5 apart",
+    "title": "Maximus Mukiza",
+    "subtitle": "DevSecOps & AI Infrastructure Engineer",
+    "description": "Building secure Azure platforms, shift-left supply-chain CI/CD, and self-hosted vLLM inference on NVIDIA DGX Spark for Security Operations.",
+    "viewProjects": "Selected Projects",
     "getInTouch": "Get in Touch",
-    "eyebrow": "BACHELOR IT GRADUATION PORTFOLIO · CLOUD & CYBERSECURITY // 2026",
-    "roleSre": "SRE & DEVSECOPS",
-    "roleK8s": "KUBERNETES ENTHUSIAST",
-    "roleIron": "IRON & CODE",
-    "quote": "\"I want to be the strongest and most intelligent person I know.\"",
-    "bio": "Graduating Bachelor IT student (Cloud & Cybersecurity, Thomas More) architecting Kubernetes clusters in my homelab, pushing my limits in the gym, and riding motorcycles. I bring that same discipline to building resilient cloud systems and automated security pipelines.",
-    "btnDeepDive": "Explore Case Studies",
-    "btnDossier": "View CV (PDF)",
-    "ctaInternship": "Internship"
+    "btnDeepDive": "Selected Projects",
+    "btnDossier": "View CV (PDF)"
   },
-  "about": {
-    "bio": "I am Maximus — a graduating Bachelor IT student in Cloud & Cybersecurity at Thomas More (Cloud Automation & Defence track). My philosophy is simple: forge discipline in the gym, stay sharp on the motorcycle, and architect self-healing systems in my Kubernetes homelab. I bring that same relentless focus to engineering secure cloud infrastructure and automated threat response pipelines.",
-    "hobbiesTitle": "Core Interests",
-    "hobbies": {
-      "gym": "Fitness & Biomechanics",
-      "homelabbing": "Homelabbing & Distributed Systems",
-      "rust": "Systems Programming",
-      "cloud": "Cloud Security & Automation"
-    },
-    "educationTitle": "Education",
-    "educationText": "Bachelor of Applied Information Technology specializing in Cloud & Cybersecurity, focused on network defense, IaC automation, and enterprise compliance.",
-    "ambitionsTitle": "Career Trajectory",
-    "ambitionsText": "Aiming to grow into a Lead DevSecOps / SRE Engineer helping organizations build automated, secure, and resilient cloud ecosystems from the ground up.",
-    "viewCvButton": "View Technical CV",
-    "downloadCvButton": "Download CV (PDF)",
-    "viewCV": "View CV (PDF)",
-    "downloadCV": "Download CV (PDF)",
-    "statusReady": "Ready",
-    "statusOperational": "Status: Operational",
-    "philosophy_1": "During my internship at VanRoey (Dynamate), I shipped a production SOAR pipeline using FastAPI, RabbitMQ, Redis, and Docker — replacing minutes of manual SOC triage with sub-30-second automated enrichment. I work across the security toolchain: Wazuh, Graylog, TheHive/Cortex, MISP, and SentinelOne.",
-    "philosophy_2": "My engineering work follows the ",
-    "philosophy_3": " principle — designing systems that preserve availability and integrity even under degraded conditions.",
-    "trajectory": "Currently deepening my work in GitOps for eBPF-powered Kubernetes clusters and secure Infrastructure as Code patterns.",
-    "pageTitle": "Maximus Mukiza | SRE & DevSecOps Engineer Portfolio",
-    "pageDescription": "Technical profile of Maximus Mukiza, a Bachelor IT graduate specializing in Cloud Engineering, DevSecOps, and Cloud Automation across AWS, Azure, and SOC operations.",
-    "pageKeywords": "DevSecOps, Cloud Engineer, Cloud Automation, Cybersecurity, SOC, Wazuh, Graylog, Kubernetes, AWS, Azure, Maximus Mukiza",
-    "mainTitle": "System Profile",
-    "availability": "Available for Cloud Engineering / SRE roles · June 2026",
-    "competencies": {
-      "cloud": "Cloud Infrastructure (AWS · Azure)",
-      "security": "DevSecOps · SOC Tooling",
-      "arch": "Event-Driven Architecture",
-      "automation": "Python · Bash · GitHub Actions",
-      "threat": "Threat Intelligence (MISP · OTX)",
-      "incident": "Zero Trust · Incident Response"
-    },
-    "directive": "Discipline under pressure — build systems that stay resilient when everything else degrades.",
-    "philosophyTitle": "Engineering Principle",
-    "specs": {
-      "fitness": "Fitness & Biomechanics",
-      "k8s": "Kubernetes Homelab",
-      "motorcycle": "Motorcycle Riding"
-    },
-    "downloadCv": "View Technical CV (PDF)",
-    "traitsTitle": "Operational Mindset",
-    "traits": {
-      "communication": "Technical Communication",
-      "communicationDesc": "Bridging the gap between complex engineering requirements and stakeholder expectations.",
-      "collaboration": "Interdisciplinary Collaboration",
-      "collaborationDesc": "Experienced in working with R&D and cross-functional teams to diagnose and solve system-wide bottlenecks.",
-      "rigor": "Operational Rigor",
-      "rigorDesc": "Built on a foundation of discipline and high-performance physical training; translated to zero-compromise system reliability."
-    },
-    "experience": {
-      "tsg": {
-        "title": "IT Support (Student)",
-        "desc": "Managed 800+ orders/week via Excel, improved data organization, and handled customer service requests."
+  "vanroey": {
+    "eyebrow": "PRODUCTION SYSTEMS // VANROEY · FEB 2026 – PRESENT · TURNHOUT, BELGIUM (HYBRID)",
+    "heading": "SOC Automation & Self-Hosted AI Infrastructure",
+    "summary": "Building and running the automation platform behind VanRoey's Security Operations Center: from the SOAR pipeline enriching SentinelOne alerts, to the 4-repo Azure IaC platform it runs on, to a self-hosted vLLM stack on NVIDIA DGX Spark that helps triage alerts.",
+    "pillarsLabel": "VanRoey Production Platform Pillars",
+    "pillarIndex": "PILLAR {{index}} / {{total}}",
+    "architectureLabel": "Architecture",
+    "securityLabel": "Security & Reliability",
+    "stackLabel": "Stack",
+    "blueprintEyebrow": "SYSTEM ARCHITECTURE BLUEPRINT // 4-PILLAR TOPOLOGY",
+    "architectureTitle": "VanRoey SOC SOAR, vLLM & Azure IaC Architecture",
+    "inspectArchitecture": "Inspect Architecture",
+    "tapToInspect": "Tap to inspect diagram",
+    "clickToInteract": "Click or tap to pan & zoom full architecture",
+    "modalSubtitle": "Interactive System Architecture Blueprint",
+    "closeModal": "Close",
+    "pillars": {
+      "aiTriage": {
+        "tabMeta": "vLLM · DGX Spark",
+        "tabTitle": "AI Alert Triage",
+        "title": "Self-Hosted AI Alert Triage on NVIDIA DGX Spark",
+        "scope": "Inference · Evaluation · Safe Rollouts",
+        "architecture": "Self-hosted vLLM inference stack running on NVIDIA DGX Spark with NVFP4 and FP8 quantized models, speculative decoding, majority voting across inference passes, schema-constrained structured outputs, and RAG context retrieval to assist SOC analysts during alert triage.",
+        "security": "An automated evaluation harness benchmarks candidate models and prompt revisions directly against historical analyst verdicts before promotion. Recipe-based model rollouts gate every change behind smoke tests with automatic rollback on regression."
       },
-      "bpac": {
-        "title": "IT-Assistant (Student)",
-        "desc": "Redesigned sales website (UX), managed product photography, and collaborated in multidisciplinary teams."
+      "azureIac": {
+        "tabMeta": "OpenTofu · Terragrunt",
+        "tabTitle": "4-Repo Azure IaC Platform",
+        "title": "End-to-End 4-Repository Microsoft Azure IaC Platform",
+        "scope": "Cloud Foundation · Identity · Secrets",
+        "architecture": "Declarative Microsoft Azure platform managed across four dedicated OpenTofu and Terragrunt repositories — cleanly separating networking, identity, shared data services, and Azure Container Apps workloads for predictable environment promotion.",
+        "security": "Built around Entra ID, Azure Key Vault, and passwordless OIDC workload identity federation so CI/CD pipelines never rely on long-lived static credentials, paired with automated secret rotation across runtime services."
       },
-      "omnimove": {
-        "title": "Fitness Instructor / Assistant",
-        "desc": "Developed 20+ personalized training plans and handled sales and client communication."
+      "shiftLeft": {
+        "tabMeta": "CI/CD Gates · Portal",
+        "tabTitle": "Shift-Left CI/CD & Hardening",
+        "title": "Supply-Chain CI/CD Gates & SOC Management Portal Hardening",
+        "scope": "AppSec · Supply Chain · Access Control",
+        "architecture": "GitHub Actions workflows enforce automated security and quality gates on every pull request — combining Trivy container/IaC scanning, Checkov policy checks, Gitleaks secret detection, pip-audit vulnerability checks, dependency pinning, and lint/type ratchets.",
+        "security": "Hardened the internal SOC management portal end to end: closed SSO account-takeover vectors, enforced safe cache serialization, and scoped service-to-service API tokens strictly to least privilege."
+      },
+      "soarPipeline": {
+        "tabMeta": "SentinelOne · RabbitMQ",
+        "tabTitle": "Resilient SOC SOAR Pipeline",
+        "title": "Event-Driven SentinelOne SOAR Microservice Pipeline",
+        "scope": "Threat Enrichment · Deduplication · Resilience",
+        "architecture": "Containerized Python and Django microservices orchestrated via RabbitMQ, Redis/Valkey, PostgreSQL, and Docker — ingesting live SentinelOne Singularity alerts, enriching indicators with threat intelligence, and dispatching deduplicated Autotask PSA tickets and Microsoft Teams alerts.",
+        "security": "Engineered to survive transient network drops and broker restarts without dropping alerts, using tuned AMQP heartbeats, automatic PostgreSQL reconnection, health probes, monitoring, and structured incident debriefs."
       }
     }
   },
-  "backToTop": {
-    "label": "Back to Top"
-  },
-  "contact": {
-    "title": "Get In Touch",
-    "formTitle": "Send a Message",
-    "nameLabel": "Your Name",
-    "namePlaceholder": "Jane Smith",
-    "emailLabel": "Email Address",
-    "emailPlaceholder": "jane@company.com",
-    "messageLabel": "Message",
-    "messagePlaceholder": "Tell me about the role, project, or opportunity...",
-    "sendButton": "Send Message",
-    "submitError": "An error occurred. Please try again.",
-    "submitErrorFallback": "There was an error submitting your message. Please try again.",
-    "errorName": "Name is required.",
-    "errorEmailRequired": "Email is required.",
-    "errorEmailInvalid": "Please enter a valid email address.",
-    "errorMessageRequired": "Message is required.",
-    "errors": {
-      "nameRequired": "Name is required.",
-      "emailRequired": "Email is required.",
-      "emailInvalid": "Please enter a valid email address.",
-      "messageRequired": "Message is required.",
-      "submitFailed": "Could not send your message. Please email me directly instead."
-    },
-    "sending": "Sending...",
-    "sendMessageButton": "Send Message",
-    "successTitle": "Ready to Send",
-    "successMessage": "Thanks for reaching out. I'll get back to you soon.",
-    "successDesc": "Your email client has been opened with your message pre-filled — or copy my email address directly below.",
-    "mailtoNote": "No backend form trap: messages open directly in your email client so nothing is ever lost.",
-    "copyEmail": "Copy Email",
-    "copied": "Copied!",
-    "openEmailClient": "Open Email Client",
-    "findMeOnline": "Find Me Online",
-    "availabilityBadge": "Available · June 2026",
-    "availabilityTitle": "OPEN TO CLOUD ENGINEERING, SRE & DEVSECOPS ROLES",
-    "openToRoles": "Open to Cloud Engineering, SRE & DevSecOps roles",
-    "availabilityNote": "Based in Belgium — open to hybrid and remote positions across Europe. Graduating Bachelor IT (Cloud & Cybersecurity) at Thomas More.",
+  "about": {
+    "eyebrow": "ENGINEER PROFILE // BACKGROUND & TRAJECTORY",
+    "title": "Discipline in systems, security, and operations.",
+    "bio1": "I'm Maximus Mukiza — a DevSecOps & AI Infrastructure Engineer at VanRoey in Turnhout, Belgium, while pursuing a Master's Degree in Cybersecurity at University West. I design and operate the infrastructure behind Security Operations: Azure platforms in OpenTofu and Terragrunt, hardened supply-chain CI/CD, resilient SOAR pipelines, and self-hosted vLLM inference on NVIDIA DGX Spark.",
+    "bio2": "My approach is grounded in operational rigor: eliminate manual fragility, verify changes with automated gates and evaluation harnesses, and design systems that degrade gracefully under failure.",
     "locationLabel": "Location",
-    "locationValue": "Belgium · Hybrid / Remote",
-    "locationSub": "Belgium · Hybrid / Remote",
-    "availabilityLabel": "Availability",
-    "availabilitySub": "Open to roles · June 2026",
-    "orEmailDirectly": "Or email me directly at",
-    "sendAnother": "Send another message",
-    "preferEmail": "Prefer to email directly?",
-    "emailAddress": "mukizamaximus08@gmail.com",
-    "pageTitle": "Contact Maximus Mukiza | Get In Touch",
-    "pageDescription": "Contact Maximus Mukiza to discuss cloud automation, DevSecOps, or potential collaborations.",
-    "heading": "Contact Me",
-    "intro": "Interested in discussing DevSecOps, cloud automation, or Cloud/SRE opportunities? Reach out below.",
-    "mainTitle": "Contact Me",
-    "mainDescription": "Interested in discussing DevSecOps, cloud automation, or potential collaborations? Fill out the form below.",
-    "availability": "Based in Belgium — open to hybrid and remote positions across Europe. Graduating Bachelor IT · Thomas More."
+    "locationValue": "Vorselaar, Flemish Region, Belgium",
+    "currentRoleLabel": "Current Role",
+    "currentRoleValue": "DevSecOps & AI Infrastructure Engineer · VanRoey (Feb 2026 – Present)",
+    "educationLabel": "Graduate Study",
+    "educationValue": "MSc Cybersecurity · University West (Aug 2026 – Present)",
+    "bachelorLabel": "Undergraduate",
+    "bachelorValue": "BSc Computer Science (Cloud & Cybersecurity) · Thomas More (2026)",
+    "timelineTitle": "Experience & Education",
+    "honorsTitle": "Honors & Recognition",
+    "honorsNvdosTitle": "Winner — Case Van Havermaet (NVDOS 2025)",
+    "honorsNvdosOrg": "Nacht van de Ondernemende Student · Thomas More · 2025",
+    "honorsNvdosDesc": "First place in the Case Van Havermaet multidisciplinary business and technology challenge during NVDOS 2025.",
+    "viewCV": "View CV (PDF)",
+    "downloadCV": "Download PDF",
+    "languagesTitle": "Languages",
+    "languages": [
+      {
+        "language": "Dutch",
+        "proficiency": "Native"
+      },
+      {
+        "language": "English",
+        "proficiency": "Full Professional"
+      },
+      {
+        "language": "French",
+        "proficiency": "Working Proficiency"
+      }
+    ],
+    "experienceItems": [
+      {
+        "role": "DevSecOps & AI Infrastructure Engineer",
+        "company": "VanRoey",
+        "location": "Turnhout, Belgium · Hybrid",
+        "period": "Feb 2026 – Present",
+        "summary": "Building and running the automation platform behind VanRoey's Security Operations Center — from the SOAR pipeline enriching SentinelOne alerts, to the 4-repo Azure IaC platform it runs on, to a self-hosted vLLM stack on NVIDIA DGX Spark that helps triage alerts.",
+        "highlights": [
+          "Architected and operate a self-hosted vLLM inference stack on NVIDIA DGX Spark using NVFP4 and FP8 quantized models, speculative decoding, majority voting, schema-constrained outputs, RAG, an evaluation harness benchmarking models/prompts against analyst verdicts, and recipe-based rollouts with smoke tests and automatic rollback.",
+          "Built and maintain a 4-repository Microsoft Azure Infrastructure as Code platform using OpenTofu and Terragrunt covering Azure Container Apps, Key Vault, Entra ID, OIDC workload identity, and automated secret rotation.",
+          "Implemented shift-left GitHub Actions supply-chain security gates (Trivy, Checkov, Gitleaks, pip-audit), strict dependency pinning, and lint/type ratchets across platform repositories.",
+          "Hardened the internal SOC management portal with SSO account-takeover prevention, safe cache serialization, and least-privilege API token scoping.",
+          "Engineered a resilient event-driven SOC SOAR microservice pipeline (Python, Django, RabbitMQ, Redis/Valkey, PostgreSQL, Docker) enriching live SentinelOne alerts with threat intelligence and creating deduplicated Autotask tickets and Microsoft Teams notifications.",
+          "Built production reliability into the SOAR runtime with AMQP heartbeats, automatic database reconnection, smoke tests, monitoring, and structured incident debriefs."
+        ]
+      },
+      {
+        "role": "IT Support",
+        "company": "TSG Group",
+        "location": "Turnhout, Belgium · On-site",
+        "period": "Jun 2025 – Aug 2025",
+        "summary": "Supported operational logistics and technical customer service, streamlining weekly order tracking and data structure.",
+        "highlights": [
+          "Processed and tracked 800+ delivery orders per week, improving operational data organization and reducing manual errors.",
+          "Resolved technical client inquiries via email and collaborated across logistics and sales teams."
+        ]
+      },
+      {
+        "role": "Fitness Instructor / Assistant",
+        "company": "OmniMove",
+        "location": "Belgium · On-site",
+        "period": "May 2024 – Aug 2025",
+        "summary": "Coached clients on structured training programs while managing front-desk communication and membership retention.",
+        "highlights": [
+          "Designed 20+ individualized training plans focused on biomechanics, safety, and measurable progress.",
+          "Handled client onboarding, sales support, and day-to-day member communication."
+        ]
+      },
+      {
+        "role": "IT Assistant (Student)",
+        "company": "B-PAC BV",
+        "location": "Grobbendonk, Belgium · On-site",
+        "period": "Jul 2024 – Aug 2024",
+        "summary": "Improved the company's digital storefront UX and collaborated across multidisciplinary teams.",
+        "highlights": [
+          "Redesigned the e-commerce site navigation and layout to improve customer clarity.",
+          "Produced and edited product imagery for a cohesive online catalog."
+        ]
+      },
+      {
+        "role": "ICT Intern",
+        "company": "Campus Vesta",
+        "location": "Antwerp, Belgium · On-site",
+        "period": "Mar 2023",
+        "summary": "Supported IT infrastructure, workstation provisioning, and network troubleshooting for emergency services training facilities.",
+        "highlights": [
+          "Assisted with hardware setup, network diagnostics, and daily IT operations support."
+        ]
+      }
+    ],
+    "educationItems": [
+      {
+        "degree": "Master's Degree, Cybersecurity",
+        "institution": "University West",
+        "period": "Aug 2026 – Present",
+        "location": "Trollhättan, Sweden · Remote",
+        "status": "In Progress",
+        "focus": "Cybersecurity, Distributed Systems & Applied Security Research"
+      },
+      {
+        "degree": "Bachelor's Degree, Computer Science (Cloud & Cybersecurity)",
+        "institution": "Thomas More University of Applied Sciences",
+        "period": "Graduated 2026",
+        "location": "Geel, Belgium",
+        "status": "Graduated 2026",
+        "focus": "Cloud Automation & Defence Track"
+      }
+    ],
+    "honorsItems": [
+      {
+        "title": "Winner — Case Van Havermaet (NVDOS 2025)",
+        "organization": "Nacht van de Ondernemende Student · Thomas More",
+        "year": "2025",
+        "description": "Awarded first place for the Case Van Havermaet challenge during Nacht van de Ondernemende Student (NVDOS 2025), delivering a structured technical and business strategy under tight time constraints."
+      }
+    ]
+  },
+  "skills": {
+    "eyebrow": "TECHNICAL CAPABILITIES // PRODUCTION STACK",
+    "title": "Stack Matrix",
+    "subtitle": "Production technologies spanning cloud infrastructure, supply-chain security, self-hosted LLM inference, and security operations.",
+    "domains": {
+      "cloudIac": {
+        "title": "Cloud & Infrastructure as Code",
+        "tagline": "Multi-repo Azure infrastructure, OIDC workload identity, and immutable Kubernetes clusters."
+      },
+      "devsecops": {
+        "title": "DevSecOps & Supply Chain Security",
+        "tagline": "Shift-left CI/CD gates, pinned dependencies, automated secret rotation, and identity hardening."
+      },
+      "aiInfra": {
+        "title": "AI Infrastructure & LLMOps",
+        "tagline": "Self-hosted quantized inference on NVIDIA DGX Spark with constrained outputs and eval harnesses."
+      },
+      "soarSre": {
+        "title": "SOAR, SRE & Security Operations",
+        "tagline": "Event-driven alert enrichment, safe rollouts with smoke tests and rollback, and operational resilience."
+      },
+      "languagesData": {
+        "title": "Languages & Data Systems",
+        "tagline": "Event-driven backend services, resilient message brokers, durable state stores, and systems tooling."
+      }
+    }
   },
   "projects": {
-    "badge": "Featured Work",
+    "badge": "SELECTED ENGINEERING WORK // CASE STUDIES",
+    "heading": "Engineering Case Studies",
+    "subheading": "AI workflow platforms, multi-cloud infrastructure, immutable GitOps clusters, and hardened DevSecOps architectures.",
     "closeLightbox": "Close",
     "filterAria": "Filter projects",
-    "pageTitle": "Projects - Maximus Mukiza | SRE Portfolio",
-    "pageDescription": "Explore Maximus Mukiza's engineering projects, including SOAR pipelines, SIEM stacks, Azure Bicep configurations, and AWS hosting.",
-    "heading": "Engineering Case Studies",
-    "subheading": "Cloud architecture, security orchestration, and automation pipelines built for resilient enterprise environments.",
-    "intro": "A collection of scalable cloud environments and automated security frameworks developed for enterprise-grade compliance and operational efficiency.",
     "technicalOutcome": "Technical Outcome",
     "viewRepository": "View Repository",
     "caseStudy": "Case Study",
@@ -200,11 +276,16 @@
     "tabDiagram": "Architecture",
     "tabMockup": "Preview",
     "tabVideo": "Video",
-    "modalSubtitleCaseStudy": "Context, Realizations & Personal Learnings",
+    "modalSubtitleCaseStudy": "Architecture Decision Record · Context, Realizations & Learnings",
     "modalSubtitleDiagram": "Interactive System Architecture Blueprint",
     "modalSubtitleVideo": "Project Showcase Video",
     "modalSubtitleMockup": "Project Preview",
-    "teamContribution": "Role & Personal Contribution",
+    "context": "Context",
+    "background": "Architecture & Constraints",
+    "architectureConstraints": "Architecture & Constraints",
+    "keyRealizations": "Key Realizations",
+    "learnings": "Personal Learnings",
+    "teamContribution": "Role & Contribution",
     "teamBadge": "Team Project",
     "soloBadge": "Individual Project",
     "internalArch": "Internal Architecture",
@@ -213,70 +294,38 @@
     "viewDiagramAria": "View architecture diagram for {{title}}",
     "viewRepoAria": "View source repository for {{title}}",
     "openDetailsAria": "Open case study for {{title}}",
-    "lightboxNav": "Use arrow keys to navigate between projects, ESC to close",
-    "closeImageLightbox": "Close image lightbox",
-    "closeVideoLightbox": "Close video lightbox",
-    "imageAlt": "Project Detail View",
-    "videoTitle": "Project Video",
+    "viewVideoAria": "View video for {{title}}",
     "thumbnailAlt": "{{title}} - Video Thumbnail",
     "screenshotAlt": "{{title}} - Screenshot",
-    "viewVideoAria": "View video for {{title}}",
-    "keyRealizations": "Key Realizations",
-    "context": "Context",
-    "background": "Background",
-    "learnings": "Personal Learnings",
-    "imageLightboxLabel": "Image lightbox",
-    "videoLightboxLabel": "Video lightbox",
     "all": "All",
+    "aiMlops": "AI / MLOps",
     "sre": "SRE",
     "cloud": "Cloud",
     "security": "Security",
     "gitops": "GitOps / IaC",
     "automation": "Automation",
     "noMatch": "No projects found for this category.",
-    "p1": {
-      "title": "Secure Edge Node: Smart Parcel Ecosystem",
-      "description": "Distributed IoT architecture featuring secure inter-node communication, centralized state management, and containerized locker controllers.",
-      "context": "Distributed edge IoT devices handling physical parcel access require tamper-resistant authentication and reliable state synchronization across nodes.",
-      "background": "Developed in a student project team to design a resilient smart locker ecosystem applying zero-trust principles between distributed edge controllers and central management.",
-      "realizations": "Implemented a custom event-driven locker synchronization flow with containerized edge controllers, mutual TLS handshakes, and hardware-level encryption.",
-      "metrics": "Zero security breaches in penetration testing, reduced state sync latency by 40%",
-      "learnings": "Gained first-hand insight into certificate lifecycle management for mutual TLS on constrained edge hardware and debugging race conditions in distributed locker state synchronization.",
-      "teamRole": "Team Project — Security & Edge Systems Engineer",
-      "personalContribution": "Designed and implemented mutual TLS authentication between edge nodes, containerized the locker controller services, and built the state synchronization layer."
+    "p9": {
+      "title": "Cloudway AI Workflow Integration Platform",
+      "description": "Architected a dynamic, config-driven AI workflow and cloud integration platform with Cloudway (Team Icarus-M2), engineered for enterprise reliability, auditability, security, and policy compliance.",
+      "context": "Enterprise teams adopting AI-assisted automation need a scalable cloud integration layer that enforces security policies, maintains full execution audit trails, and adapts to new connectors without risky code redeployments.",
+      "background": "Built in collaboration with Cloudway as Team Icarus-M2, designing a decoupled configuration plane and dynamic AI workflow orchestrator where routing rules, model policies, and compliance checks are declaratively governed.",
+      "realizations": "Delivered a scalable cloud integration gateway, policy-compliant configuration plane, dynamic AI workflow orchestrator with traceable state persistence, and real-time security and SLA telemetry.",
+      "metrics": "Policy-compliant config-driven AI orchestration with end-to-end execution auditability",
+      "learnings": "Deepened hands-on expertise in policy-first cloud integration architectures — balancing dynamic AI workflow flexibility with strict access boundaries, deterministic compliance validation, and transparent operational telemetry.",
+      "teamRole": "Team Icarus-M2 · Built with Cloudway",
+      "personalContribution": "Co-architected the scalable cloud integration layer, policy-compliant configuration plane, security guardrails, and observability telemetry pipeline."
     },
-    "p2": {
-      "title": "React-Sec-Ops: Automated 3-Tier DevSecOps",
-      "description": "High-availability 3-tier web platform on AWS emphasizing DevSecOps integration, automated CI/CD security scanning, and managed cloud infrastructure.",
-      "context": "Balancing fast continuous application delivery with zero-trust network segmentation, automated secret rotation, and least-privilege IAM on AWS.",
-      "background": "Designed a resilient 3-tier architecture separating CloudFront/S3 presentation, ECS Fargate application containers behind an SSL-offloading ALB, and a Multi-AZ Aurora PostgreSQL data tier.",
-      "realizations": "Delivered a reproducible OpenTofu template with GitHub Actions DevSecOps gates, strict security group isolation, and automated credential rotation via AWS Secrets Manager.",
-      "metrics": "Achieved 99.9% application availability, reduced security vulnerabilities by 60%",
-      "learnings": "Learned how to embed security checks directly into CI/CD without slowing release velocity, and how to design least-privilege VPC boundaries where database credentials never touch source control.",
+    "p7": {
+      "title": "Hybrid Cloud Platform: GitOps & Talos Linux",
+      "description": "Enterprise-grade Kubernetes foundation built on immutable Talos Linux and managed via ArgoCD, featuring eBPF-powered networking and replicated NVMe storage.",
+      "context": "Scaling on-premise infrastructure while maintaining security parity with public cloud environments across immutable compute nodes and hybrid cloud services.",
+      "background": "Designed a self-healing, immutable Kubernetes foundation using Talos Linux, automating the entire platform lifecycle through ArgoCD 'App of Apps' patterns, Crossplane AWS provisioning, and Vault-backed External Secrets.",
+      "realizations": "Architected an immutable, API-driven platform with Cilium eBPF networking, Garage S3 storage, Deepfence CNAPP scanning, Litmus chaos experiments, and Prometheus/OpenTelemetry observability.",
+      "metrics": "Reduced infrastructure provisioning time by 70%, achieved 99.95% platform uptime",
+      "learnings": "Gained deep hands-on experience designing immutable OS clusters without SSH access, troubleshooting eBPF network policies, reconciling drift across hybrid on-prem/AWS boundaries with Crossplane, and validating resilience through chaos engineering.",
       "teamRole": "Individual Project",
-      "personalContribution": "Independently engineered the OpenTofu IaC stack, 3-tier AWS network isolation, frontend/backend GitHub Actions pipelines, and automated security scanning gates."
-    },
-    "p3": {
-      "title": "Azure Platform: Modular Bicep-Flex",
-      "description": "Modular Infrastructure as Code (IaC) framework for Azure featuring automated compliance checks and standardized security benchmarks.",
-      "context": "Cloud automation project demonstrating repeatable, compliant deployment of a containerized Python Flask CRUD application onto Microsoft Azure.",
-      "background": "Focused on replacing manual Azure setups with modular Azure Bicep templates enforcing private/public subnet separation, Network Security Groups, and centralized logging.",
-      "realizations": "Delivered a fully automated Bicep deployment workflow with template validation and Azure Policy compliance checks enforcing Azure Security Benchmark v3.",
-      "metrics": "Reduced deployment time by 65%, ensured 100% compliance with Azure Security Benchmark v3",
-      "learnings": "Developed a disciplined approach to modular Bicep parameterization, automated pre-deployment what-if validation, and encoding security compliance directly into infrastructure templates.",
-      "teamRole": "Individual Project",
-      "personalContribution": "Solely authored the modular Azure Bicep templates, network security topology, containerized Flask deployment pipeline, and Azure Policy validation rules."
-    },
-    "p5": {
-      "title": "Edge MLOps: AI-Driven Smart Bridge Control",
-      "description": "Enterprise-grade IoT infrastructure automating maritime traffic via edge-deployed ML models, sound classification, and computer vision.",
-      "context": "Maritime bridge operations require low-latency, dependable vessel detection even when cloud connectivity fluctuates — demanding local edge inference with continuous monitoring.",
-      "background": "Built as a multidisciplinary team project combining 4K optical video streams and acoustic sensor arrays to automate bridge actuation decisions safely at the edge.",
-      "realizations": "Architected a multi-modal inference pipeline pairing YOLOv8 vision and acoustic classification with DVC/MLflow model versioning and Prometheus/Grafana edge telemetry.",
-      "metrics": "Achieved 95% accuracy in real-time detection, reduced false positives by 70%",
-      "learnings": "Learned the practical trade-offs of quantising ML models for constrained edge hardware, structuring reproducible model registries with MLflow/DVC, and instrumenting real-time sensor pipelines with Prometheus.",
-      "teamRole": "Team Project — Edge Infrastructure & MLOps Engineer",
-      "personalContribution": "Engineered the containerized edge deployment pipeline, DVC/MLflow model registry integration, and Prometheus/Grafana telemetry dashboards while collaborating with teammates on model training."
+      "personalContribution": "Solely architected, deployed, and validated the entire Talos Linux cluster, GitOps control plane, secret injection flow, hybrid AWS extensions, and observability/security stack."
     },
     "p6": {
       "title": "Terra-Multi-Cloud: AWS & Azure Orchestration",
@@ -289,16 +338,16 @@
       "teamRole": "Individual Project",
       "personalContribution": "Independently authored all Terraform modules, multi-cloud networking topologies, Docker build workflows, and automated validation tests."
     },
-    "p7": {
-      "title": "Hybrid Cloud Platform: GitOps & Talos Linux",
-      "description": "Enterprise-grade Kubernetes foundation built on immutable Talos Linux and managed via ArgoCD, featuring eBPF-powered networking and replicated NVMe storage.",
-      "context": "Scaling on-premise infrastructure while maintaining security parity with public cloud environments for the Cloud Automation & Defence track at Thomas More.",
-      "background": "Designed a self-healing, immutable Kubernetes foundation using Talos Linux, automating the entire platform lifecycle through ArgoCD 'App of Apps' patterns, Crossplane AWS provisioning, and Vault-backed External Secrets.",
-      "realizations": "Architected an immutable, API-driven platform with Cilium eBPF networking, Garage S3 storage, Deepfence CNAPP scanning, Litmus chaos experiments, and Prometheus/OpenTelemetry observability.",
-      "metrics": "Reduced infrastructure provisioning time by 70%, achieved 99.95% platform uptime",
-      "learnings": "Gained deep hands-on experience designing immutable OS clusters without SSH access, troubleshooting eBPF network policies, reconciling drift across hybrid on-prem/AWS boundaries with Crossplane, and validating resilience through chaos engineering.",
+    "p2": {
+      "title": "React-Sec-Ops: Automated 3-Tier DevSecOps",
+      "description": "High-availability 3-tier web platform on AWS emphasizing DevSecOps integration, automated CI/CD security scanning, and managed cloud infrastructure.",
+      "context": "Balancing fast continuous application delivery with zero-trust network segmentation, automated secret rotation, and least-privilege IAM on AWS.",
+      "background": "Designed a resilient 3-tier architecture separating CloudFront/S3 presentation, ECS Fargate application containers behind an SSL-offloading ALB, and a Multi-AZ Aurora PostgreSQL data tier.",
+      "realizations": "Delivered a reproducible OpenTofu template with GitHub Actions DevSecOps gates, strict security group isolation, and automated credential rotation via AWS Secrets Manager.",
+      "metrics": "Achieved 99.9% application availability, reduced security vulnerabilities by 60%",
+      "learnings": "Learned how to embed security checks directly into CI/CD without slowing release velocity, and how to design least-privilege VPC boundaries where database credentials never touch source control.",
       "teamRole": "Individual Project",
-      "personalContribution": "Solely architected, deployed, and validated the entire Talos Linux cluster, GitOps control plane, secret injection flow, hybrid AWS extensions, and observability/security stack."
+      "personalContribution": "Independently engineered the OpenTofu IaC stack, 3-tier AWS network isolation, frontend/backend GitHub Actions pipelines, and automated security scanning gates."
     },
     "p8": {
       "title": "High-Availability Infrastructure Hardening",
@@ -310,255 +359,190 @@
       "learnings": "Strengthened collaborative IaC practices — managing shared Pulumi stacks cleanly across team members, reviewing infrastructure merge requests, and verifying failover behavior before cutover.",
       "teamRole": "Team Project (3 members) — Cloud & IaC Lead",
       "personalContribution": "Led the Pulumi (Python) VPC and subnet architecture, ECS Fargate auto-recovery configuration, AWS Secrets Manager integration, and failover testing."
+    },
+    "p5": {
+      "title": "Edge MLOps: AI-Driven Smart Bridge Control",
+      "description": "Enterprise-grade IoT infrastructure automating maritime traffic via edge-deployed ML models, sound classification, and computer vision.",
+      "context": "Maritime bridge operations require low-latency, dependable vessel detection even when cloud connectivity fluctuates — demanding local edge inference with continuous monitoring.",
+      "background": "Built as a multidisciplinary team project combining 4K optical video streams and acoustic sensor arrays to automate bridge actuation decisions safely at the edge.",
+      "realizations": "Architected a multi-modal inference pipeline pairing YOLOv8 vision and acoustic classification with DVC/MLflow model versioning and Prometheus/Grafana edge telemetry.",
+      "metrics": "Achieved 95% accuracy in real-time detection, reduced false positives by 70%",
+      "learnings": "Learned the practical trade-offs of quantizing ML models for constrained edge hardware, structuring reproducible model registries with MLflow/DVC, and instrumenting real-time sensor pipelines with Prometheus.",
+      "teamRole": "Team Project — Edge Infrastructure & MLOps Engineer",
+      "personalContribution": "Engineered the containerized edge deployment pipeline, DVC/MLflow model registry integration, and Prometheus/Grafana telemetry dashboards while collaborating with teammates on model training."
+    },
+    "p3": {
+      "title": "Azure Platform: Modular Bicep-Flex",
+      "description": "Modular Infrastructure as Code (IaC) framework for Azure featuring automated compliance checks and standardized security benchmarks.",
+      "context": "Cloud automation project demonstrating repeatable, compliant deployment of a containerized Python Flask CRUD application onto Microsoft Azure.",
+      "background": "Focused on replacing manual Azure setups with modular Azure Bicep templates enforcing private/public subnet separation, Network Security Groups, and centralized logging.",
+      "realizations": "Delivered a fully automated Bicep deployment workflow with template validation and Azure Policy compliance checks enforcing Azure Security Benchmark v3.",
+      "metrics": "Reduced deployment time by 65%, ensured 100% compliance with Azure Security Benchmark v3",
+      "learnings": "Developed a disciplined approach to modular Bicep parameterization, automated pre-deployment what-if validation, and encoding security compliance directly into infrastructure templates.",
+      "teamRole": "Individual Project",
+      "personalContribution": "Solely authored the modular Azure Bicep templates, network security topology, containerized Flask deployment pipeline, and Azure Policy validation rules."
+    },
+    "p1": {
+      "title": "Secure Edge Node: Smart Parcel Ecosystem",
+      "description": "Distributed IoT architecture featuring secure inter-node communication, centralized state management, and containerized locker controllers.",
+      "context": "Distributed edge IoT devices handling physical parcel access require tamper-resistant authentication and reliable state synchronization across nodes.",
+      "background": "Developed in a multidisciplinary engineering team to design a resilient smart locker ecosystem applying zero-trust principles between distributed edge controllers and central management.",
+      "realizations": "Implemented a custom event-driven locker synchronization flow with containerized edge controllers, mutual TLS handshakes, and hardware-level encryption.",
+      "metrics": "Zero security breaches in penetration testing, reduced state sync latency by 40%",
+      "learnings": "Gained first-hand insight into certificate lifecycle management for mutual TLS on constrained edge hardware and debugging race conditions in distributed locker state synchronization.",
+      "teamRole": "Team Project — Security & Edge Systems Engineer",
+      "personalContribution": "Designed and implemented mutual TLS authentication between edge nodes, containerized the locker controller services, and built the state synchronization layer."
     }
+  },
+  "cv": {
+    "eyebrow": "CREDENTIALS & CURRICULUM VITAE // VERIFIED",
+    "title": "Verified Credentials & CV",
+    "subtitle": "Industry certifications across networking, SentinelOne SIEM & Cloud Security, Linux systems, container supply-chain security, and platform engineering.",
+    "heading": "Verified Credentials & CV",
+    "dossier_ready": "Complete Curriculum Vitae covering DevSecOps & AI Infrastructure at VanRoey, MSc Cybersecurity at University West, and verified certifications.",
+    "certificationsTitle": "Verified Certifications",
+    "verifiedBadge": "Verified",
+    "verifyCredential": "Verify",
+    "viewPDF": "View CV (PDF)",
+    "downloadPDF": "Download PDF",
+    "educationTitle": "Education",
+    "experienceTitle": "Experience",
+    "skillsTitle": "Core Stack",
+    "issuedLabel": "Issued",
+    "expiresLabel": "Expires",
+    "credentialIdLabel": "ID",
+    "github": "GitHub",
+    "linkedin": "LinkedIn",
+    "portfolio": "Website",
+    "educationDegree1": "Master's Degree, Cybersecurity",
+    "educationUniversity1": "University West",
+    "educationDate1": "Aug 2026 – Present",
+    "educationDegree2": "Bachelor's Degree, Computer Science (Cloud & Cybersecurity)",
+    "educationUniversity2": "Thomas More University of Applied Sciences",
+    "educationDate2": "Graduated 2026",
+    "certDevNet": "Cisco DevNet Associate",
+    "certDevNetDate": "2026",
+    "certS1Siem": "Singularity AI SIEM Foundations",
+    "certS1SiemDate": "Mar 2026",
+    "certS1Cloud": "Singularity Cloud Security Foundations",
+    "certS1CloudDate": "Mar 2026",
+    "certLPI": "LPI Linux Essentials",
+    "certLPIDate": "2025",
+    "certChainguardML": "Chainguard AI/ML Guardian",
+    "certChainguardMLDate": "2025",
+    "certChainguardVuln": "Chainguard Vulnslayer",
+    "certChainguardVulnDate": "2025",
+    "certPlatformEng": "Introduction to Platform Engineering",
+    "certPlatformEngDate": "2025"
+  },
+  "contact": {
+    "eyebrow": "CONTACT // DIRECT CHANNEL",
+    "title": "Start a Conversation",
+    "subtitle": "Interested in DevSecOps, Azure IaC, self-hosted AI infrastructure, or SOC automation? Reach out directly below.",
+    "heading": "Start a Conversation",
+    "intro": "Interested in DevSecOps, Azure IaC, self-hosted AI infrastructure, or SOC automation? Reach out directly below.",
+    "statusBadge": "VanRoey · University West",
+    "statusTitle": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
+    "statusNote": "Open to technical collaborations, architecture discussions, and engineering networking across Belgium and Europe.",
+    "availabilityBadge": "Active · Turnhout / Remote",
+    "availabilityTitle": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
+    "availabilityNote": "Based in Vorselaar, Belgium — open to technical collaborations, security architecture discussions, and peer networking.",
+    "locationLabel": "Location",
+    "locationValue": "Vorselaar, Flemish Region, Belgium",
+    "emailLabel": "Email",
+    "emailAddress": "mukizamaximus08@gmail.com",
+    "formTitle": "Send a Message",
+    "nameLabel": "Your Name",
+    "namePlaceholder": "Alex Peeters",
+    "emailPlaceholder": "alex@company.com",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Share what you're building or what you'd like to discuss...",
+    "sendButton": "Send Message",
+    "sending": "Sending...",
+    "successTitle": "Ready to Send",
+    "successDesc": "Your message has been delivered — thanks for reaching out.",
+    "mailtoNote": "Your email client has been opened with a pre-filled draft — or copy my email address directly below.",
+    "openEmailClient": "Open Email Client",
+    "copyEmail": "Copy Email",
+    "copied": "Copied",
+    "findMeOnline": "Find Me Online",
+    "sendAnother": "Send another message",
+    "preferEmail": "Prefer to email directly?",
+    "errors": {
+      "nameRequired": "Name is required.",
+      "emailRequired": "Email is required.",
+      "emailInvalid": "Please enter a valid email address.",
+      "messageRequired": "Message is required.",
+      "submitFailed": "Could not send your message right now. Please email me directly instead."
+    }
+  },
+  "footer": {
+    "roleLine": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
+    "tagline": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
+    "builtWith": "Vorselaar, Belgium",
+    "rights": "All rights reserved.",
+    "copyright": "© {{year}} Maximus Mukiza. All rights reserved.",
+    "backToTop": "Back to top",
+    "quickLinks": "Navigation",
+    "connect": "Connect"
+  },
+  "notFound": {
+    "code": "404",
+    "title": "Page Not Found",
+    "description": "The route you requested does not exist or has moved.",
+    "backHome": "Return Home",
+    "pageTitle": "404 — Page Not Found | Maximus Mukiza",
+    "heading": "Page Not Found",
+    "message": "The route you requested does not exist or has moved.",
+    "goHome": "Return Home"
   },
   "languageSwitcher": {
     "changeLanguage": "Change Language"
   },
-  "loading": "Loading...",
   "themeToggle": {
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme"
-  },
-  "aestheticToggle": {
-    "enable": "Enable CRT Effects",
-    "disable": "Disable CRT Effects"
-  },
-  "home": {
-    "aboutSectionTitle": "About Me",
-    "projectsSectionTitle": "Featured Projects",
-    "viewAllProjectsButton": "View All Projects",
-    "contactSectionTitle": "Get In Touch",
-    "pageTitle": "Maximus Mukiza | SRE & DevSecOps Engineering",
-    "pageDescription": "Welcome to the technical portfolio of Maximus Mukiza. Explore specialized projects in cloud security, automated infrastructure, and DevSecOps."
-  },
-  "notFound": {
-    "pageTitle": "Page Not Found",
-    "heading": "404 - Page Not Found",
-    "message": "Sorry, the page you are looking for does not exist.",
-    "goHome": "Go Back Home",
-    "title": "404 - Page Not Found",
-    "goHomeButton": "Go Back Home"
-  },
-  "skills": {
-    "title": "Technology Stack",
-    "intro": "Tools and platforms used in production and internship work.",
-    "keyCloudPlatforms": "Key cloud platforms",
-    "certsTitle": "Professional Certifications",
-    "certsPursuing": "Currently pursuing:",
-    "certsCompleted": "Completed {{date}}",
-    "drivingLicenseCat": "Category {{category}}",
-    "catCloud": "Cloud Platforms",
-    "catSreDevSecOps": "DevSecOps & SOAR",
-    "catSecurity": "Security & Monitoring",
-    "catAutomation": "Programming & Automation",
-    "catSreInfra": "SRE, IaC & GitOps",
-    "aws": "AWS Cloud Services",
-    "azure": "Azure Security & Bicep",
-    "network": "Network Security & VPN",
-    "siem": "Wazuh / Graylog / TheHive",
-    "threat": "Threat Intelligence (MISP)",
-    "python": "Python / FastAPI",
-    "rust": "Rust",
-    "iac": "Terraform / OpenTofu",
-    "container": "Kubernetes / Docker",
-    "incident": "Incident Response",
-    "certLpi": "LPI Linux Essentials",
-    "certLpiDate": "Completed December 2023",
-    "certAws": "AWS Cloud Practitioner",
-    "certDriving": "Driving License",
-    "certDrivingCat": "Category A2 (Motorcycle)"
-  },
-  "cv": {
-    "pageTitle": "CV - Maximus Mukiza | SRE & DevSecOps",
-    "pageDescription": "View the Curriculum Vitae of Maximus Mukiza, detailing education, work experience, skills, and certifications in Cloud & Cybersecurity.",
-    "heading": "Curriculum Vitae",
-    "downloadButton": "View Full CV (PDF)",
-    "viewPDF": "View CV (PDF)",
-    "downloadPDF": "Download PDF",
-    "dossier_ready": "Complete Curriculum Vitae is ready to view in a new tab or download — covering my VanRoey SOC internship, education, skills, and certifications.",
-    "downloadAria": "Open CV PDF",
-    "mainTitle": "Curriculum Vitae",
-    "downloadAriaLabel": "Open CV PDF",
-    "name": "Maximus Mukiza",
-    "role": "Cloud Engineering | SRE | DevSecOps",
-    "phone": "",
-    "location": "Vorselaar, Flemish Region",
-    "linkedin": "LinkedIn Profile",
-    "github": "GitHub",
-    "portfolio": "Portfolio",
-    "profileTitle": "Summary",
-    "profileBio1": "Focused Cloud & Cybersecurity professional specializing in Infrastructure as Code, security automation, and resilient cloud architecture.",
-    "profileBio2": "Combines hands-on experience with Azure, AWS, and SOC tools (SentinelOne, MISP, Wazuh, Graylog) with a passion for building secure, automated cloud infrastructure.",
-    "profileBio3": "Dedicated to operational excellence and proactive security, implementing real-world solutions in distributed cloud environments.",
-    "educationTitle": "Education",
-    "educationDegree1": "Professional Bachelor, Cloud & Cybersecurity",
-    "educationUniversity1": "Thomas More University of Applied Sciences",
-    "educationDate1": "2023 - 2026",
-    "educationDegree2": "Secondary School Diploma, ICT (TSO)",
-    "educationUniversity2": "KOSH Herentals",
-    "educationDate2": "2018 - 2022",
-    "workExperienceTitle": "Experience",
-    "experienceTitle": "Experience",
-    "work4Title": "SOC Automation & Security Engineering Intern",
-    "work4Date": "Feb 2026 – May 2026",
-    "work4Company": "VanRoey (Dynamate)",
-    "work4Detail1": "Built a production Python SOAR microservice pipeline (FastAPI, RabbitMQ, Redis, Docker) cutting SOC triage time from minutes to under 30 seconds.",
-    "work4Detail2": "Integrated MISP with CCB and CIRCL threat intelligence feeds via PGP/GPG and engineered SentinelOne GraphQL automation workflows.",
-    "work4Detail3": "Executed end-to-end UAT with SOC analysts using EICAR and simulated PowerShell telemetry on Hyper-V environments.",
-    "work3Title": "IT Support (Student)",
-    "work3Date": "Jun 2025 – Aug 2025",
-    "work3Company": "TSG Group",
-    "work3Detail1": "Processed and tracked ~800 delivery orders per week via Excel, improving data structure and lowering error rates.",
-    "work3Detail2": "Supported clients via email and resolved technical service requests with strong customer satisfaction.",
-    "work3Detail3": "Collaborated across logistics and sales to streamline operational data flows.",
-    "work2Title": "Fitness Instructor / Assistant",
-    "work2Date": "Apr 2024 – Nov 2025",
-    "work2Company": "OmniMove",
-    "work2Detail1": "Designed 20+ personalized training plans coaching clients with a focus on safety and measurable progress.",
-    "work2Detail2": "Supported membership sales and client retention initiatives.",
-    "work2Detail3": "Acted as first point of contact for client inquiries with clear, solution-oriented communication.",
-    "work1Title": "IT-Assistant (Student)",
-    "work1Date": "Jul 2024 – Aug 2024",
-    "work1Company": "B-PAC BV",
-    "work1Detail1": "Redesigned the e-commerce website to improve navigation clarity and user experience.",
-    "work1Detail2": "Produced and edited product photography for a consistent digital storefront.",
-    "work1Detail3": "Collaborated within a multidisciplinary team, strengthening communication and adaptability.",
-    "skillsTitle": "Skills",
-    "languagesTitle": "Languages",
-    "langDutch": "Dutch",
-    "langEnglish": "English",
-    "langFrench": "French",
-    "langKinyarwanda": "Kinyarwanda",
-    "hobbiesTitle": "Interests",
-    "hobbyFitness": "Fitness",
-    "hobbyMotorcycling": "Motorcycling",
-    "certificationsTitle": "Certifications",
-    "certLPI": "LPI Linux Essentials",
-    "certLPIDate": "Dec 2023",
-    "certChainguardML": "Chainguard AI/ML Guardian",
-    "certChainguardMLDate": "Oct 2025",
-    "certChainguardVuln": "Chainguard Vulnslayer",
-    "certChainguardVulnDate": "Oct 2025",
-    "certPlatformEng": "Introduction to Platform Engineering",
-    "certPlatformEngDate": "Sept 2025",
-    "skillsCloudInfrastructure": "Cloud & Infrastructure",
-    "skillsSecurityMonitoring": "Security & Monitoring",
-    "skillsScriptingAutomation": "Scripting & Automation",
-    "skillsToolsPlatforms": "Tools & Platforms"
-  },
-  "internship": {
-    "pageTitle": "Internship - Maximus Mukiza",
-    "heading": "Professional Internship",
-    "subheading": "A 13-week R&D journey through SentinelOne Hyperautomation, MISP threat intelligence integration, and a final pivot to a production Python microservice pipeline — delivering sub-30-second SOC triage automation at VanRoey (Dynamate).",
-    "badge": "OPERATION: VANROEY_SOC_AUTOMATION // 2026",
-    "projectEvolution": "Execution Timeline",
-    "architectureTitle": "SOAR & Threat Intelligence Architecture",
-    "inspectArchitecture": "Inspect Architecture",
-    "tapToInspect": "Tap to inspect diagram",
-    "clickToInteract": "Click or tap to inspect in full screen",
-    "modalSubtitle": "Interactive System Architecture Blueprint",
-    "closeModal": "Close",
-    "keyResults": "Key Results",
-    "synopsisTitle": "Technical Realization Breakdown",
-    "title": "Automating SOC Incident Triage — VanRoey (Dynamate)",
-    "context": "VanRoey (Dynamate) is a Belgian ICT-services provider running a Security Operations Center (SOC) delivering Managed Detection & Response (MDR). SentinelOne Singularity is the core EDR/XDR and identity posture platform — integrated with Microsoft environments, Fortinet firewalls, and OT security systems. Despite these capabilities, analysts were still manually enriching every alert by pivoting between VirusTotal, AbuseIPDB, and internal databases, creating a critical MTTR bottleneck.",
-    "objectivesTitle": "Objectives",
-    "objectives": "Automate incident triage by developing ≥3 functional SOAR playbooks, integrate independent Threat Intelligence feeds (MISP / CCB / CIRCL) to eliminate vendor lock-in, reduce MTTR to under 30 seconds per alert, and ensure the architecture scales with VanRoey's growing client base without linear headcount growth.",
-    "businessCaseTitle": "Business Case",
-    "businessCase": "Every second of manual triage increases exposure in ransomware incidents. Vendor-only TI creates blind spots when the EDR vendor misses a threat actor. Replacing third-party SOAR licensing (Rewst) with a custom open-source Python stack eliminated recurring costs. Automation decouples alert volume growth from analyst headcount growth.",
-    "methodologyTitle": "Methodology & Reporting",
-    "methodology": "Agile-inspired 13-week sprint structure with 2–3 week iterations and a living backlog. A 'Fail Fast' approach tackled the hardest integration first (S1 Marketplace + MISP in Sprint 2), which surfaced a critical STIX 2.1 parser bug and forced an early architectural pivot — enabling course correction without losing the core objective.",
-    "phases": {
-      "phase1Tab": "01 · TI Selection",
-      "phase1Title": "Phase 1 — Threat Intelligence Platform Selection",
-      "phase1Body": "Evaluated OpenCTI vs. MISP by running both via Docker. OpenCTI suffered from excessive resource consumption and swap memory exhaustion on the host server. MISP won on API-driven automation speed and operational stability, and was integrated with CCB and CIRCL feeds using PGP/GPG encryption.",
-      "phase2Tab": "02 · S1 Hyperautomation",
-      "phase2Title": "Phase 2 — SentinelOne Hyperautomation & API Pivot",
-      "phase2Body": "The native S1 Marketplace MISP app failed with persistent HTTP 40000100 and 502 Bad Gateway errors. Root-cause analysis uncovered an HTTPS requirement (resolved via HAProxy reverse proxy + Let's Encrypt) and a confirmed STIX 2.1 parser defect acknowledged by SentinelOne R&D with no patch timeline. I pivoted to custom HTTP API calls using GraphQL (85% payload reduction vs. REST), pagination for bulk IoC handling, JQ transformations, and OCSF normalization — delivering 4 baseline workflows: auto alert enrichment, compromised credential detection, agent health monitoring, and MS Teams alerts.",
-      "phase3Tab": "03 · Rewst Evaluation",
-      "phase3Title": "Phase 3 — Rewst Low-Code Evaluation",
-      "phase3Body": "Evaluated Rewst (low-code IT automation) for downstream ticketing workflows. Datto Autotask API blockers, opaque Jinja template debugging, and a lack of Git version control ruled it out for SOC-grade production automation.",
-      "phase4Tab": "04 · Python Pipeline & UAT",
-      "phase4Title": "Phase 4 — Python Microservices & SOC Validation",
-      "phase4Body": "Architected a production Dockerized Python pipeline: FastAPI for webhook ingestion, RabbitMQ for async message brokering, and Redis for deduplication and state management. Built four specialized workers (MISP hash/IP enrichment, credential audit, agent attention monitor, and Datto Autotask ticketing engine). UAT ran with EICAR test files and simulated PowerShell executions on Hyper-V client VMs alongside SOC analysts, cutting MTTR from minutes to under 30 seconds."
-    },
-    "synopsis": "During my internship at VanRoey (Dynamate), I was tasked with eliminating the slow Mean Time to Respond (MTTR) caused by manual SOC triage. Analysts were manually pivoting between SentinelOne, VirusTotal, AbuseIPDB and internal databases for every incoming alert.\n\nPhase 1 — TI Platform Selection: I evaluated OpenCTI vs MISP by running both via Docker. OpenCTI suffered from excessive resource consumption and swap memory exhaustion on the server. MISP won on API-driven automation performance and stability. I integrated MISP with CCB and CIRCL feeds via PGP/GPG encryption.\n\nPhase 2 — SentinelOne Hyperautomation: The native S1 Marketplace MISP app failed with persistent HTTP 40000100 and 502 Bad Gateway errors. A deep-dive revealed two root causes: HTTPS was required (fixed via HAProxy reverse proxy + Let's Encrypt), and a confirmed STIX 2.1 parser defect in the Marketplace app. SentinelOne R&D acknowledged the bug with no patch timeline. I pivoted to building custom HTTP API calls directly in Hyperautomation, using GraphQL (85% payload reduction vs REST), pagination for bulk IoC handling, JQ for JSON transformation, and OCSF normalization. Four baseline workflows were delivered: auto alert enrichment, compromised credential detection, agent health monitoring, and MS Teams notifications.\n\nPhase 3 — Rewst Evaluation: Rewst (low-code IT automation) was explored for ticketing workflows. Datto Autotask API blockers, opaque Jinja template debugging, and lack of version control ruled it out for SOC use.\n\nPhase 4 — Python Microservices: With low-code platforms exhausted, I architected a production Python pipeline: FastAPI for webhook ingestion, RabbitMQ for async message brokering, Redis for deduplication and state management, all containerized in Docker. Four workers were built: an enrichment worker (MISP hash/IP lookups), a credential audit script, an agent attention monitor, and a ticketing engine that auto-generates Datto Autotask tickets with enriched context.\n\nUAT was conducted using EICAR test files and simulated PowerShell executions on Hyper-V client VMs alongside SOC analysts. The final result: a fully tested, documented pipeline reducing MTTR from minutes to under 30 seconds.",
-    "documentsTitle": "Mandatory Documents",
-    "projectPlan": "Project Plan",
-    "projectPlanDesc": "Objectives, business case, 13-week sprint planning, risk analysis, and RACI matrix.",
-    "pdfMetaPlan": "PDF · 16p",
-    "thesis": "Realization Document",
-    "thesisDesc": "Full realization thesis — TI platform evaluation, S1 Hyperautomation workflows, Rewst pivot, Python microservice architecture, and UAT outcomes.",
-    "pdfMetaThesis": "PDF · 77p",
-    "reflection": "Reflection",
-    "reflectionDesc": "Personal learning outcomes, growth, and critical reflection on the internship experience.",
-    "pdfMetaReflection": "PDF · 4p",
-    "downloadAria": "Open document in new tab",
-    "openPdfHint": "Opens in new tab",
-    "result1": "Automated triage time",
-    "result1Sub": "Previously minutes",
-    "result2": "SOAR licensing cost",
-    "result2Sub": "Rewst replaced by Python",
-    "result3": "IoC Coverage",
-    "result3Sub": "MISP + CCB + CIRCL feeds",
-    "timeline": {
-      "step1": "TI Platform Evaluation",
-      "step1Desc": "Deployed OpenCTI & MISP via Docker; OpenCTI rejected due to swap exhaustion. MISP integrated with CCB & CIRCL via PGP/GPG.",
-      "step2": "S1 Marketplace Bug Discovered",
-      "step2Desc": "HTTP 40000100 & 502 errors traced to HTTPS requirement and a confirmed STIX 2.1 parser defect — escalated to S1 R&D, no patch timeline.",
-      "step3": "Hyperautomation Workflows Built",
-      "step3Desc": "4 workflows delivered: alert enrichment via GraphQL + JQ, credential alerts, agent health monitor, MS Teams notifications.",
-      "step4": "Rewst Evaluated & Ruled Out",
-      "step4Desc": "Autotask API blockers, opaque Jinja debugging, and no version control made low-code unsuitable for SOC-grade automation.",
-      "step5": "Python Microservice Pipeline Shipped",
-      "step5Desc": "FastAPI · RabbitMQ · Redis · Docker — 4 workers in production: enrichment, credential audit, attention monitor, ticketing engine."
-    }
-  },
-  "app": {
-    "htmlLang": "en",
-    "defaultTitle": "Maximus | SRE & DevSecOps Engineering",
-    "metaDescription": "E-Portfolio of Maximus Mukiza, a Cloud & Cybersecurity graduate showcasing enterprise cloud projects, security automation, and technical expertise.",
-    "metaKeywords": "DevSecOps, cloud automation, cybersecurity, infrastructure, Maximus Mukiza, SOC, Wazuh, Graylog, AWS, Azure",
-    "ogTitle": "Maximus Mukiza | SRE & DevSecOps Engineering Portfolio",
-    "ogDescription": "Portfolio of Maximus Mukiza, showcasing cybersecurity and cloud infrastructure projects and expertise."
   },
   "theme": {
     "switchToLight": "Switch to light theme",
     "switchToDark": "Switch to dark theme"
   },
-  "projectsPage": {
-    "title": "Engineering Case Studies",
-    "description": "Exploration of scalable cloud environments and automated security frameworks developed for enterprise-grade compliance."
+  "backToTop": {
+    "label": "Back to top"
   },
-  "contactPage": {
-    "title": "Get in Touch",
-    "description": "Interested in discussing DevSecOps, cloud automation, or potential collaborations? Reach out below."
+  "loading": "Loading...",
+  "home": {
+    "pageTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
+    "pageDescription": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West. Azure OpenTofu IaC, shift-left CI/CD, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR."
   },
-  "aboutPage": {
-    "title": "Systems Overview"
+  "app": {
+    "htmlLang": "en",
+    "defaultTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
+    "metaDescription": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West. Azure OpenTofu IaC, shift-left CI/CD, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR.",
+    "metaKeywords": "DevSecOps, AI Infrastructure, vLLM, NVIDIA DGX Spark, Azure, OpenTofu, Terragrunt, SentinelOne, SOAR, Cybersecurity, Maximus Mukiza",
+    "ogTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
+    "ogDescription": "Building secure Azure platforms, shift-left supply-chain CI/CD, and self-hosted vLLM inference on NVIDIA DGX Spark for Security Operations."
   },
   "meta": {
     "home": {
-      "title": "Maximus Mukiza | SRE & DevSecOps Engineering",
-      "description": "Welcome to the technical portfolio of Maximus Mukiza. Explore specialized projects in cloud security, automated infrastructure, and DevSecOps."
+      "title": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
+      "description": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West."
     },
     "about": {
-      "title": "Engineering Profile | Maximus Mukiza",
-      "description": "Professional profile of Maximus Mukiza, a Cloud & Cybersecurity graduate specializing in resilient systems and security automation.",
-      "keywords": "Maximus Mukiza, cloud security, cybersecurity, infrastructure engineer, AWS, Azure, DevSecOps"
+      "title": "About | Maximus Mukiza",
+      "description": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West."
+    },
+    "projects": {
+      "title": "Case Studies | Maximus Mukiza",
+      "description": "Engineering case studies across AI workflow platforms, multi-cloud IaC, immutable Talos Kubernetes, and hardened DevSecOps."
+    },
+    "cv": {
+      "title": "Credentials & CV | Maximus Mukiza",
+      "description": "Verified certifications, experience, and education of Maximus Mukiza."
     },
     "contact": {
       "title": "Contact | Maximus Mukiza",
-      "description": "Contact Maximus Mukiza for Cloud Engineering, SRE, and DevSecOps collaboration."
-    },
-    "projects": {
-      "title": "Case Studies | Engineering Portfolio",
-      "description": "Enterprise-grade cloud security projects and automated infrastructure deployments."
-    },
-    "cv": {
-      "title": "CV | Maximus Mukiza",
-      "description": "Curriculum Vitae of Maximus Mukiza, detailing expertise in Cloud & Cybersecurity, Infrastructure as Code, and Security Operations."
+      "description": "Connect with Maximus Mukiza on DevSecOps, Azure infrastructure, self-hosted AI, and SOC automation."
     }
   }
 }

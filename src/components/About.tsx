@@ -1,470 +1,489 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
+import cvData from "../data/cv.json";
 
-/** Core competency icon pills shown in the About section. Labels use translation keys. */
-const COMPETENCIES = [
-  { icon: "cloud", id: "cloud" },
-  { icon: "security", id: "security" },
-  { icon: "hub", id: "arch" },
-  { icon: "terminal", id: "automation" },
-  { icon: "policy", id: "threat" },
-  { icon: "lock", id: "incident" },
-] as const;
+interface CvExperienceEntry {
+  role: string;
+  company: string;
+  location?: string;
+  period: string;
+  type?: string;
+  summary?: string;
+  highlights?: string[];
+}
 
-/** Languages spoken. Labels use translation keys. */
-const LANGUAGES = [
-  { lang: "cv.langDutch" },
-  { lang: "cv.langKinyarwanda" },
-  { lang: "cv.langEnglish" },
-  { lang: "cv.langFrench" },
-] as const;
+interface CvEducationEntry {
+  degree: string;
+  institution: string;
+  period: string;
+  location?: string;
+  status?: string;
+  focus?: string;
+}
 
-/** Performance metrics re-framing hobbies as engineering specs. */
-const PERFORMANCE_METRICS = [
+interface CvHonorEntry {
+  title: string;
+  organization: string;
+  year: string;
+  description?: string;
+}
+
+interface CvLanguageEntry {
+  language: string;
+  proficiency: string;
+}
+
+interface RawCvShape {
+  experience?: CvExperienceEntry[];
+  education?: Array<CvEducationEntry | Record<string, unknown>>;
+  honors?: CvHonorEntry[];
+  languages?: Array<CvLanguageEntry | string>;
+}
+
+const FALLBACK_EXPERIENCE: CvExperienceEntry[] = [
   {
-    id: "fitness",
-    icon: "fitness_center",
-    labelKey: "about.specs.fitness",
-    fallback: "Fitness & Biomechanics",
+    role: "DevSecOps & AI Infrastructure Engineer",
+    company: "VanRoey",
+    location: "Turnhout, Belgium · Hybrid",
+    period: "Feb 2026 – Present",
+    summary:
+      "Architecting and operating VanRoey's SOC automation platform, 4-repo Azure OpenTofu/Terragrunt infrastructure, GitHub Actions supply-chain security gates, and self-hosted vLLM alert triage on NVIDIA DGX Spark.",
   },
   {
-    id: "k8s",
-    icon: "hub",
-    labelKey: "about.specs.k8s",
-    fallback: "Kubernetes Homelab",
-  },
-  {
-    id: "motorcycle",
-    icon: "motorcycle",
-    labelKey: "cv.hobbyMotorcycling",
-    fallback: "Motorcycling",
-  },
-] as const;
-
-/** Operational traits (soft skills) for the professional field. */
-const TRAITS = [
-  { id: "communication", icon: "forum" },
-  { id: "collaboration", icon: "groups" },
-  { id: "rigor", icon: "verified_user" },
-] as const;
-
-/** Professional experience timeline. Content uses translation keys. */
-const TIMELINE = [
-  {
-    date: "Jun 2025 – Aug 2025",
-    key: "tsg",
+    role: "IT Support",
     company: "TSG Group",
+    location: "Turnhout, Belgium · On-site",
+    period: "Jun 2025 – Aug 2025",
+    summary:
+      "Streamlined high-volume delivery tracking (~800 orders/week), operational data quality, and client technical support.",
   },
   {
-    date: "Jul 2024 – Aug 2024",
-    key: "bpac",
-    company: "B-PAC BV",
-  },
-  {
-    date: "Apr 2024 – Nov 2025",
-    key: "omnimove",
+    role: "Fitness Instructor / Assistant",
     company: "OmniMove",
+    location: "Belgium · On-site",
+    period: "May 2024 – Aug 2025",
+    summary:
+      "Built 20+ individualized strength programs while handling client communication and membership onboarding.",
   },
-] as const;
+  {
+    role: "IT Assistant (Student)",
+    company: "B-PAC BV",
+    location: "Grobbendonk, Belgium · On-site",
+    period: "Jul 2024 – Aug 2024",
+    summary:
+      "Redesigned the e-commerce storefront UX and product presentation in a multidisciplinary team.",
+  },
+  {
+    role: "ICT Intern",
+    company: "Campus Vesta",
+    location: "Antwerp, Belgium · On-site",
+    period: "Mar 2023",
+    summary:
+      "Hands-on IT infrastructure and systems support in a public-safety training campus environment.",
+  },
+];
+
+const FALLBACK_EDUCATION: CvEducationEntry[] = [
+  {
+    degree: "Master's Degree, Cybersecurity",
+    institution: "University West",
+    period: "Aug 2026 – Present",
+    status: "In Progress",
+  },
+  {
+    degree: "Bachelor's Degree, Computer Science (Cloud & Cybersecurity)",
+    institution: "Thomas More University of Applied Sciences",
+    period: "Graduated 2026",
+  },
+];
+
+const FALLBACK_LANGUAGES: CvLanguageEntry[] = [
+  { language: "Dutch", proficiency: "Native" },
+  { language: "English", proficiency: "Full Professional" },
+  { language: "French", proficiency: "Working Proficiency" },
+];
+
+function normalizeExperience(raw: RawCvShape): CvExperienceEntry[] {
+  if (
+    Array.isArray(raw.experience) &&
+    raw.experience.length > 0 &&
+    typeof raw.experience[0]?.role === "string"
+  ) {
+    return raw.experience;
+  }
+  return FALLBACK_EXPERIENCE;
+}
+
+function normalizeEducation(raw: RawCvShape): CvEducationEntry[] {
+  if (
+    Array.isArray(raw.education) &&
+    raw.education.length > 0 &&
+    "degree" in raw.education[0] &&
+    typeof raw.education[0].degree === "string"
+  ) {
+    return raw.education as CvEducationEntry[];
+  }
+  return FALLBACK_EDUCATION;
+}
+
+function normalizeLanguages(raw: RawCvShape): CvLanguageEntry[] {
+  if (
+    Array.isArray(raw.languages) &&
+    raw.languages.length > 0 &&
+    typeof raw.languages[0] === "object" &&
+    raw.languages[0] !== null &&
+    "language" in raw.languages[0]
+  ) {
+    return raw.languages as CvLanguageEntry[];
+  }
+  return FALLBACK_LANGUAGES;
+}
 
 /**
- * About section.
- * Features: photo card with glass name badge, availability status,
- * localized bio, competency grid, and professional timeline.
+ * Editorial About & Career Trajectory section.
+ * Pairs a naturally-proportioned portrait + tabular specs on the left with a concise
+ * engineering bio, 1px vertical experience/education timeline, and NVDOS 2025 honors on the right.
  */
 const About: React.FC = () => {
   const { t } = useTranslation();
   const publicUrl = import.meta.env.BASE_URL;
+  const rawCv = cvData as unknown as RawCvShape;
 
-  const scrollToContact = () => {
-    const prefersReducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    document
-      .getElementById("contact")
-      ?.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
-  };
+  const translatedExperience = t("about.experienceItems", {
+    returnObjects: true,
+  });
+  const experience: CvExperienceEntry[] =
+    Array.isArray(translatedExperience) &&
+    translatedExperience.length > 0 &&
+    typeof (translatedExperience[0] as CvExperienceEntry)?.role === "string"
+      ? (translatedExperience as CvExperienceEntry[])
+      : normalizeExperience(rawCv);
+
+  const translatedEducation = t("about.educationItems", {
+    returnObjects: true,
+  });
+  const education: CvEducationEntry[] =
+    Array.isArray(translatedEducation) &&
+    translatedEducation.length > 0 &&
+    typeof (translatedEducation[0] as CvEducationEntry)?.degree === "string"
+      ? (translatedEducation as CvEducationEntry[])
+      : normalizeEducation(rawCv);
+
+  const translatedLanguages = t("about.languages", {
+    returnObjects: true,
+  });
+  const languages: CvLanguageEntry[] =
+    Array.isArray(translatedLanguages) &&
+    translatedLanguages.length > 0 &&
+    typeof (translatedLanguages[0] as CvLanguageEntry)?.language === "string"
+      ? (translatedLanguages as CvLanguageEntry[])
+      : normalizeLanguages(rawCv);
+
+  const translatedHonors = t("about.honorsItems", {
+    returnObjects: true,
+  });
+  const honors: CvHonorEntry[] =
+    Array.isArray(translatedHonors) &&
+    translatedHonors.length > 0 &&
+    typeof (translatedHonors[0] as CvHonorEntry)?.title === "string"
+      ? (translatedHonors as CvHonorEntry[])
+      : Array.isArray(rawCv.honors) && rawCv.honors.length > 0
+        ? rawCv.honors
+        : [
+            {
+              title: t(
+                "about.honorsNvdosTitle",
+                "Winner — Case Van Havermaet (NVDOS 2025)",
+              ),
+              organization: t(
+                "about.honorsNvdosOrg",
+                "Nacht van de Ondernemende Student · Thomas More",
+              ),
+              year: "2025",
+              description: t(
+                "about.honorsNvdosDesc",
+                "First place in the entrepreneurial case challenge presented by Van Havermaet at Thomas More.",
+              ),
+            },
+          ];
 
   return (
     <section
-      className="py-16 md:py-32 bg-background relative overflow-hidden bg-dots"
       id="about"
       aria-labelledby="about-heading"
+      className="py-20 md:py-28 border-t border-[var(--border-subtle,var(--border-muted))] bg-background relative"
     >
-      {/* Subtle background accent */}
-      <div
-        className="absolute top-0 right-0 w-[600px] h-[600px] bg-primary/[0.05] rounded-full blur-[150px] pointer-events-none"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-0 left-0 w-full h-full bg-dots pointer-events-none opacity-[0.03] dark:opacity-[0.05]"
-        aria-hidden="true"
-      />
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section header */}
+        <div className="mb-12 md:mb-16">
+          <p className="font-mono text-xs uppercase tracking-[0.14em] text-primary mb-2.5">
+            {t("about.eyebrow", "02 · Profile & Trajectory")}
+          </p>
+          <h2
+            id="about-heading"
+            className="text-3xl sm:text-4xl font-display font-bold tracking-[-0.02em] text-foreground normal-case"
+          >
+            {t("about.title", "Engineering Profile")}
+          </h2>
+        </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-24 items-start">
-          {/* ── Photo card ─────────────────────────────────────── */}
-          <div className="relative group">
-            <div className="relative rounded-2xl overflow-hidden border border-border-muted shadow-card bg-surface">
-              <div className="max-h-[400px] sm:max-h-[500px] lg:max-h-[600px] overflow-hidden">
-                <img
-                  alt="Maximus Mukiza"
-                  className="w-full h-full object-cover object-top opacity-90 group-hover:opacity-100 transition-all duration-700 group-hover:scale-105"
-                  src={`${publicUrl}images/Profile.webp`}
-                  width={600}
-                  height={750}
-                  loading="lazy"
-                  decoding="async"
-                />
-                <div
-                  className="absolute bottom-0 left-0 w-full h-2/5 bg-gradient-to-t from-black/60 via-black/20 to-transparent dark:from-black/80 dark:via-black/40"
-                  aria-hidden="true"
-                />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left column — cleanly framed portrait + compact tabular specs */}
+          <div className="lg:col-span-4 space-y-6">
+            <figure className="max-w-[340px] rounded-lg overflow-hidden border border-[var(--border-subtle,var(--border-muted))] bg-surface">
+              <img
+                src={`${publicUrl}images/Profile.webp`}
+                alt="Maximus Mukiza"
+                width={340}
+                height={425}
+                loading="lazy"
+                decoding="async"
+                className="w-full h-auto aspect-[4/5] object-cover object-top block"
+              />
+            </figure>
+
+            {/* Compact tabular monospace profile specs */}
+            <dl className="max-w-[340px] border-t border-b border-[var(--border-subtle,var(--border-muted))] divide-y divide-[var(--border-subtle,var(--border-muted))] text-xs font-mono">
+              <div className="py-3 flex flex-col gap-1">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">
+                  {t("about.locationLabel", "Location")}
+                </dt>
+                <dd className="text-foreground">
+                  {t(
+                    "about.locationValue",
+                    "Vorselaar, Flemish Region, Belgium",
+                  )}
+                </dd>
               </div>
 
-              {/* Glass name badge */}
-              <div className="absolute bottom-6 left-6 right-6 p-5 rounded-xl border border-white/20 bg-black/50 backdrop-blur-md shadow-2xl">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <div className="text-xl font-display font-bold text-white tracking-tight drop-shadow-md">
-                      Maximus Mukiza
-                    </div>
-                    <p className="text-white/90 text-xs font-sans font-medium uppercase tracking-widest mt-0.5">
-                      {t("hero.subtitle", "Cloud Engineering | SRE | DevSecOps")}
-                    </p>
-                  </div>
-                  <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/10 shrink-0">
-                    <span
-                      className="w-2 h-2 rounded-full bg-accent animate-pulse-soft shadow-[0_0_8px_rgba(129,140,248,0.4)]"
-                      aria-hidden="true"
-                    />
-                    <span className="text-white font-sans font-bold text-[10px] uppercase tracking-wider">
-                      {t("about.statusReady", "Ready")}
+              <div className="py-3 flex flex-col gap-1">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">
+                  {t("about.currentRoleLabel", "Current Role")}
+                </dt>
+                <dd className="text-foreground">
+                  {t("about.currentRoleValue", "VanRoey · Feb 2026 – Present")}
+                </dd>
+              </div>
+
+              <div className="py-3 flex flex-col gap-1">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">
+                  {t("about.educationLabel", "Education")}
+                </dt>
+                <dd className="text-foreground space-y-1">
+                  <span className="block">
+                    {t(
+                      "about.educationValue",
+                      "MSc Cybersecurity · University West",
+                    )}
+                  </span>
+                  <span className="block text-muted">
+                    {t(
+                      "about.bachelorValue",
+                      "BSc Computer Science · Thomas More",
+                    )}
+                  </span>
+                </dd>
+              </div>
+
+              <div className="py-3 flex flex-col gap-1.5">
+                <dt className="text-[11px] uppercase tracking-[0.12em] text-muted">
+                  {t("about.languagesTitle", "Languages")}
+                </dt>
+                <dd className="flex flex-wrap gap-x-3 gap-y-1 text-foreground">
+                  {languages.map((item) => (
+                    <span key={item.language} className="inline-flex gap-1">
+                      <span>{item.language}</span>
+                      <span className="text-muted">({item.proficiency})</span>
                     </span>
-                  </div>
-                </div>
+                  ))}
+                </dd>
               </div>
-            </div>
-
-            <div
-              className="absolute -top-4 -left-4 w-24 h-24 border-t-2 border-l-2 border-primary/20 rounded-tl-3xl pointer-events-none"
-              aria-hidden="true"
-            />
-            <div
-              className="absolute -bottom-4 -right-4 w-24 h-24 border-b-2 border-r-2 border-primary/20 rounded-br-3xl pointer-events-none"
-              aria-hidden="true"
-            />
+            </dl>
           </div>
 
-          {/* ── Content ────────────────────────────────────────── */}
-          <div className="space-y-10">
-            {/* Availability pill */}
-            <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-full bg-surface-raised border border-border-muted text-muted text-xs font-medium shadow-sm">
-              <span
-                className="w-2 h-2 bg-accent rounded-full"
-                aria-hidden="true"
-              />
-              {t("about.availability")}
-            </div>
-
+          {/* Right column — LinkedIn-aligned bio, 1px vertical timeline, Honors */}
+          <div className="lg:col-span-8 space-y-12">
             {/* Bio */}
-            <div>
-              <h2
-                className="text-2xl md:text-3xl lg:text-4xl font-display font-bold mb-4 text-foreground"
-                id="about-heading"
-              >
-                {t("about.mainTitle")}
-              </h2>
-              <p className="text-muted leading-relaxed text-base mb-4">
-                {t("about.bio")}
+            <div className="space-y-4 max-w-[62ch]">
+              <p className="text-base sm:text-lg text-foreground/95 leading-relaxed font-sans">
+                {t(
+                  "about.bio1",
+                  "I'm a DevSecOps & AI Infrastructure Engineer at VanRoey, where I build and operate the automation platform behind the Security Operations Center — from event-driven SOAR microservices and multi-repository Azure OpenTofu infrastructure to self-hosted vLLM inference on NVIDIA DGX Spark.",
+                )}
               </p>
-              <div className="space-y-4">
-                <p className="text-muted leading-relaxed text-base">
-                  {t("about.philosophy_1")}
-                </p>
-                <p className="text-muted leading-relaxed text-base">
-                  {t("about.philosophy_2")}
-                  <span className="text-primary font-bold italic">
-                    “Graceful Degradation”
-                  </span>
-                  {t("about.philosophy_3")}
-                </p>
-              </div>
+              <p className="text-base text-muted leading-relaxed font-sans">
+                {t(
+                  "about.bio2",
+                  "Alongside production engineering, I am pursuing an MSc in Cybersecurity at University West after completing my BSc in Computer Science at Thomas More. My work focuses on shift-left supply-chain security, deterministic infrastructure as code, and reliable AI systems built for live operational pressure.",
+                )}
+              </p>
 
-              {/* View CV & Contact CTAs */}
-              <div className="pt-4 flex flex-wrap gap-4">
+              <div className="pt-3 flex flex-wrap gap-3">
                 <a
                   href={`${publicUrl}CV_Maximus.pdf`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center gap-3 px-8 py-4 bg-primary text-white dark:text-black font-display font-bold rounded-2xl hover:bg-primary-dark hover:shadow-glow hover:-translate-y-0.5 transition-all group/cv focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                  className="min-h-[44px] px-5 py-2.5 rounded-md bg-surface border border-[var(--border-subtle,var(--border-muted))] text-foreground text-sm font-medium hover:border-primary/60 hover:text-primary transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
+                  <span>{t("about.viewCV", "View CV (PDF)")}</span>
                   <span
-                    className="material-symbols-outlined text-xl group-hover/cv:scale-110 transition-transform"
+                    className="material-symbols-outlined text-base"
                     aria-hidden="true"
                   >
                     open_in_new
                   </span>
-                  {t("about.viewCV", t("about.viewCvButton", "View Technical CV"))}
                 </a>
-                <button
-                  type="button"
-                  onClick={scrollToContact}
-                  className="min-h-[44px] inline-flex items-center gap-3 px-8 py-4 bg-surface-raised border border-border-muted text-foreground font-display font-bold rounded-2xl hover:bg-surface hover:border-primary/40 transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                <a
+                  href={`${publicUrl}CV_Maximus.pdf`}
+                  download="CV_Maximus_Mukiza.pdf"
+                  className="min-h-[44px] px-5 py-2.5 rounded-md bg-transparent border border-transparent hover:border-[var(--border-subtle,var(--border-muted))] hover:bg-surface/60 text-muted hover:text-foreground text-sm font-medium transition-colors inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
-                  {t("hero.getInTouch")}
                   <span
-                    className="material-symbols-outlined text-sm"
+                    className="material-symbols-outlined text-base"
                     aria-hidden="true"
                   >
-                    arrow_forward
+                    download
                   </span>
-                </button>
+                  <span>{t("about.downloadCV", "Download PDF")}</span>
+                </a>
               </div>
             </div>
 
-            {/* Competency grid */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8">
-              {COMPETENCIES.map((comp) => (
-                <div
-                  key={comp.id}
-                  className="flex items-center gap-3 p-3 rounded-xl border border-border-muted bg-background hover:border-primary/40 transition-all group"
-                >
-                  <div className="w-8 h-8 flex items-center justify-center rounded-lg bg-surface-raised border border-border-muted group-hover:bg-primary/10 group-hover:border-primary/30 transition-all">
-                    <span
-                      className="material-symbols-outlined text-primary text-base"
-                      aria-hidden="true"
+            {/* 1px Vertical Experience & Education Trajectory */}
+            <div>
+              <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-muted mb-6">
+                {t("about.timelineTitle", "Experience & Education")}
+              </h3>
+
+              <ol className="relative border-l border-[var(--border-subtle,var(--border-muted))] ml-1.5 pl-6 space-y-7 list-none">
+                {experience.map((item, idx) => {
+                  const isCurrent =
+                    idx === 0 || /present|heden/i.test(item.period);
+                  return (
+                    <li key={`${item.company}-${item.period}`} className="relative">
+                      <span
+                        className={`absolute -left-[29px] top-1.5 h-2.5 w-2.5 rounded-full border ${
+                          isCurrent
+                            ? "bg-accent border-accent"
+                            : "bg-background border-border-muted"
+                        }`}
+                        aria-hidden="true"
+                      />
+                      <div className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1">
+                        <div>
+                          <p className="text-base font-display font-semibold text-foreground leading-snug">
+                            {item.role}
+                          </p>
+                          <p className="text-sm text-primary font-medium mt-0.5">
+                            {item.company}
+                            {item.location ? (
+                              <span className="text-muted font-normal">
+                                {" "}
+                                · {item.location}
+                              </span>
+                            ) : null}
+                          </p>
+                        </div>
+                        <span className="font-mono text-xs tabular-nums text-muted shrink-0">
+                          {item.period}
+                        </span>
+                      </div>
+
+                      {item.summary && (
+                        <p className="mt-2 text-sm text-muted leading-relaxed max-w-[60ch]">
+                          {item.summary}
+                        </p>
+                      )}
+
+                      {isCurrent &&
+                        Array.isArray(item.highlights) &&
+                        item.highlights.length > 0 && (
+                          <ul className="mt-2.5 space-y-1.5 text-sm text-muted max-w-[60ch] list-none">
+                            {item.highlights.slice(0, 3).map((hl) => (
+                              <li key={hl} className="flex items-start gap-2">
+                                <span
+                                  className="text-primary font-mono text-xs mt-1 shrink-0"
+                                  aria-hidden="true"
+                                >
+                                  —
+                                </span>
+                                <span className="leading-relaxed">{hl}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                    </li>
+                  );
+                })}
+              </ol>
+
+              {/* Education rows */}
+              <div className="mt-8 pt-7 border-t border-[var(--border-subtle,var(--border-muted))]">
+                <h4 className="font-mono text-xs uppercase tracking-[0.14em] text-muted mb-5">
+                  {t("cv.educationTitle", "Education")}
+                </h4>
+                <ul className="space-y-4 list-none">
+                  {education.map((edu) => (
+                    <li
+                      key={`${edu.institution}-${edu.degree}`}
+                      className="flex flex-col sm:flex-row sm:items-baseline sm:justify-between gap-1"
                     >
-                      {comp.icon}
-                    </span>
-                  </div>
-                  <span className="text-xs font-medium text-foreground">
-                    {t(`about.competencies.${comp.id}`)}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Core Directive (Quote) */}
-            <div className="mt-12 p-6 rounded-2xl border-l-4 border-primary bg-surface-raised/50 relative overflow-hidden group">
-              <div
-                className="absolute top-0 right-0 p-2 opacity-5 group-hover:opacity-10 transition-opacity pointer-events-none"
-                aria-hidden="true"
-              >
-                <span
-                  className="material-symbols-outlined text-6xl"
-                  aria-hidden="true"
-                >
-                  format_quote
-                </span>
-              </div>
-              <p className="text-sm font-sans font-medium text-muted uppercase tracking-[0.2em] mb-2">
-                {t("about.philosophyTitle", "Philosophy")}
-              </p>
-              <blockquote className="text-xl md:text-2xl font-display font-bold text-foreground italic leading-tight">
-                "{t("about.directive")}"
-              </blockquote>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Secondary Grid (Traits, Performance, Education, Languages, Timeline) ── */}
-        <div className="mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Professional Traits - Spans all 12 columns */}
-          <div className="lg:col-span-12 bento-card !p-8 md:!p-10 border-primary/20 bg-primary/[0.02] relative overflow-hidden group">
-            <div
-              className="absolute top-0 right-0 p-8 opacity-[0.03] group-hover:opacity-[0.07] transition-opacity pointer-events-none"
-              aria-hidden="true"
-            >
-              <span
-                className="material-symbols-outlined text-9xl"
-                aria-hidden="true"
-              >
-                analytics
-              </span>
-            </div>
-
-            <h3 className="text-sm font-semibold text-primary uppercase tracking-[0.2em] mb-10 flex items-center gap-3">
-              <span
-                className="w-10 h-px bg-primary/40"
-                aria-hidden="true"
-              />
-              {t("about.traitsTitle")}
-            </h3>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-16">
-              {TRAITS.map((trait) => (
-                <div key={trait.id} className="space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-primary/10 border border-primary/20 flex items-center justify-center text-primary mb-6 group-hover:scale-110 transition-transform duration-500">
-                    <span
-                      className="material-symbols-outlined text-2xl"
-                      aria-hidden="true"
-                    >
-                      {trait.icon}
-                    </span>
-                  </div>
-                  <h4 className="text-lg font-display font-bold text-foreground">
-                    {t(`about.traits.${trait.id}`)}
-                  </h4>
-                  <p className="text-muted text-sm leading-relaxed max-w-sm">
-                    {t(`about.traits.${trait.id}Desc`)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Performance Metrics - Spans 4 columns */}
-          <div className="lg:col-span-4 bento-card h-full relative overflow-hidden group">
-            <div
-              className="absolute top-0 right-0 w-32 h-32 bg-primary/5 rounded-full blur-3xl -mr-16 -mt-16 group-hover:bg-primary/10 transition-colors pointer-events-none"
-              aria-hidden="true"
-            />
-            <h3 className="text-sm font-semibold text-muted uppercase tracking-wider mb-8 flex items-center gap-3">
-              <span
-                className="material-symbols-outlined text-primary text-lg"
-                aria-hidden="true"
-              >
-                interests
-              </span>
-              {t("about.hobbiesTitle")}
-            </h3>
-            <div className="space-y-6">
-              {PERFORMANCE_METRICS.map((metric) => (
-                <div key={metric.id} className="flex items-center gap-3">
-                  <div className="w-8 h-8 rounded-lg bg-surface border border-border-muted flex items-center justify-center text-primary group-hover:border-primary/30 transition-colors">
-                    <span
-                      className="material-symbols-outlined text-base"
-                      aria-hidden="true"
-                    >
-                      {metric.icon}
-                    </span>
-                  </div>
-                  <span className="text-sm font-bold text-foreground">
-                    {t(metric.labelKey, metric.fallback)}
-                  </span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-8 pt-6 border-t border-border-muted flex items-center justify-between">
-              <span className="text-[10px] font-mono text-muted uppercase">
-                {t("about.statusOperational", "Status: Operational")}
-              </span>
-              <div className="flex gap-1" aria-hidden="true">
-                <div className="w-1 h-1 rounded-full bg-accent animate-pulse" />
-                <div className="w-1 h-1 rounded-full bg-accent animate-pulse [animation-delay:200ms]" />
-                <div className="w-1 h-1 rounded-full bg-accent animate-pulse [animation-delay:400ms]" />
+                      <div>
+                        <p className="text-sm sm:text-base font-display font-semibold text-foreground">
+                          {edu.degree}
+                        </p>
+                        <p className="text-sm text-muted">
+                          {edu.institution}
+                          {edu.focus ? ` · ${edu.focus}` : ""}
+                        </p>
+                      </div>
+                      <span className="font-mono text-xs tabular-nums text-primary shrink-0">
+                        {edu.period}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
-          </div>
 
-          {/* Timeline - Spans 8 columns */}
-          <div className="lg:col-span-8 bento-card h-full">
-            <h3 className="text-sm font-semibold text-muted uppercase tracking-wider mb-8 flex items-center gap-3">
-              <span
-                className="material-symbols-outlined text-primary text-lg"
-                aria-hidden="true"
-              >
-                history
-              </span>
-              {t("cv.workExperienceTitle", "Experience")}
-            </h3>
-            <div className="space-y-8">
-              {TIMELINE.map((item) => (
-                <div
-                  key={item.key}
-                  className="relative pl-6 border-l border-border-muted group"
-                >
-                  <div
-                    className="absolute left-[-5px] top-1.5 w-2.5 h-2.5 rounded-full bg-primary/20 border border-primary/40 group-hover:bg-primary transition-colors"
-                    aria-hidden="true"
-                  />
-                  <div className="flex flex-col sm:flex-row sm:justify-between sm:items-start gap-2">
-                    <div>
-                      <p className="text-foreground font-bold text-sm group-hover:text-primary transition-colors">
-                        {t(`about.experience.${item.key}.title`)}
-                      </p>
-                      <p className="text-primary text-xs font-medium">
-                        {item.company}
-                      </p>
+            {/* Subtle Honors row — NVDOS 2025 Winner */}
+            <div className="pt-7 border-t border-[var(--border-subtle,var(--border-muted))]">
+              <h3 className="font-mono text-xs uppercase tracking-[0.14em] text-muted mb-4">
+                {t("about.honorsTitle", "Honors & Recognition")}
+              </h3>
+              <ul className="space-y-3 list-none">
+                {honors.map((honor) => (
+                  <li
+                    key={`${honor.title}-${honor.year}`}
+                    className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 p-4 rounded-lg bg-surface border border-[var(--border-subtle,var(--border-muted))]"
+                  >
+                    <div className="flex items-start gap-3">
+                      <span
+                        className="material-symbols-outlined text-primary text-lg mt-0.5 shrink-0"
+                        aria-hidden="true"
+                      >
+                        emoji_events
+                      </span>
+                      <div>
+                        <p className="text-sm sm:text-base font-display font-semibold text-foreground">
+                          {honor.title}
+                        </p>
+                        <p className="text-xs sm:text-sm text-muted mt-0.5">
+                          {honor.organization}
+                        </p>
+                        {honor.description && (
+                          <p className="text-xs sm:text-sm text-muted mt-1.5 leading-relaxed max-w-[56ch]">
+                            {honor.description}
+                          </p>
+                        )}
+                      </div>
                     </div>
-                    <span className="text-muted text-[10px] font-mono whitespace-nowrap bg-surface-raised px-2 py-0.5 rounded border border-border-muted">
-                      {item.date}
+                    <span className="font-mono text-xs tabular-nums text-primary shrink-0 sm:pl-4">
+                      {honor.year}
                     </span>
-                  </div>
-                  <p className="text-muted text-xs mt-3 leading-relaxed">
-                    {t(`about.experience.${item.key}.desc`)}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Education & Languages - Spans 12 columns */}
-          <div className="lg:col-span-12 grid grid-cols-1 sm:grid-cols-2 gap-8">
-            {/* Education */}
-            <div className="bento-card !p-6 shadow-sm !justify-start gap-4">
-              <h3 className="text-foreground font-bold text-sm mb-6 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                  <span
-                    className="material-symbols-outlined text-base"
-                    aria-hidden="true"
-                  >
-                    school
-                  </span>
-                </div>
-                {t("cv.educationTitle", "Education")}
-              </h3>
-              <div className="space-y-6">
-                <div className="group">
-                  <p className="text-foreground font-bold text-sm group-hover:text-primary transition-colors">
-                    {t(
-                      "cv.educationUniversity1",
-                      "Thomas More University of Applied Sciences",
-                    )}
-                  </p>
-                  <p className="text-muted text-[11px] font-medium mt-1">
-                    {t("cv.educationDegree1")} ·{" "}
-                    {t("cv.educationDate1", "2023 - 2026")}
-                  </p>
-                </div>
-                <div className="group">
-                  <p className="text-foreground font-bold text-sm group-hover:text-primary transition-colors">
-                    {t("cv.educationUniversity2", "KOSH Herentals")}
-                  </p>
-                  <p className="text-muted text-[11px] font-medium mt-1">
-                    {t("cv.educationDegree2")} ·{" "}
-                    {t("cv.educationDate2", "2018 - 2022")}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            {/* Languages */}
-            <div className="bento-card !p-6 shadow-sm !justify-start gap-4">
-              <h3 className="text-foreground font-bold text-sm mb-6 flex items-center gap-3">
-                <div className="w-8 h-8 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
-                  <span
-                    className="material-symbols-outlined text-base"
-                    aria-hidden="true"
-                  >
-                    language
-                  </span>
-                </div>
-                {t("cv.languagesTitle", "Languages")}
-              </h3>
-              <div className="flex flex-wrap gap-3">
-                {LANGUAGES.map((item) => (
-                  <div
-                    key={item.lang}
-                    className="px-3 py-2 bg-surface border border-border-muted rounded-lg transition-all hover:border-primary hover:bg-primary/5 group min-w-[120px]"
-                  >
-                    <p className="text-foreground font-bold text-xs mb-0.5 group-hover:text-primary transition-colors">
-                      {t(item.lang)}
-                    </p>
-                  </div>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           </div>
         </div>

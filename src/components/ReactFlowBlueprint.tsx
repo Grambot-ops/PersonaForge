@@ -3,7 +3,6 @@ import {
   ReactFlow,
   Controls,
   Background,
-  MiniMap,
   Handle,
   Position,
   Node,
@@ -15,123 +14,151 @@ import "@xyflow/react/dist/style.css";
 
 // ── CUSTOM NODE COMPONENTS ───────────────────────────────────────
 
+export type CloudNodeCategory =
+  | "ai"
+  | "k8s"
+  | "aws"
+  | "azure"
+  | "storage"
+  | "security"
+  | "monitor"
+  | "external"
+  | "edge"
+  | "app";
+
 export interface CloudNodeData {
   label: string;
   subLabel?: string;
-  category:
-    | "k8s"
-    | "aws"
-    | "azure"
-    | "storage"
-    | "security"
-    | "monitor"
-    | "external"
-    | "edge"
-    | "app";
+  category: CloudNodeCategory;
   status?: boolean;
   reducedMotion?: boolean;
 }
 
-const getCategoryColor = (category: string) => {
-  switch (category) {
-    case "k8s":
-      return "border-[#326ce5] text-[#326ce5] shadow-[0_0_12px_rgba(50,108,229,0.15)]";
-    case "aws":
-      return "border-[#ff9900] text-[#ff9900] shadow-[0_0_12px_rgba(255,153,0,0.15)]";
-    case "azure":
-      return "border-[#0089d6] text-[#0089d6] shadow-[0_0_12px_rgba(0,137,214,0.15)]";
-    case "storage":
-      return "border-[#10b981] text-[#10b981] shadow-[0_0_12px_rgba(16,185,129,0.15)]";
-    case "security":
-      return "border-[#ff3e3e] text-[#ff3e3e] shadow-[0_0_12px_rgba(255,62,62,0.15)]";
-    case "monitor":
-      return "border-[#6366f1] text-[#6366f1] shadow-[0_0_12px_rgba(99,102,241,0.15)]";
-    case "external":
-      return "border-[#00f0ff] text-[#00f0ff] shadow-[0_0_12px_rgba(0,240,255,0.15)]";
-    case "edge":
-      return "border-[#f59e0b] text-[#f59e0b] shadow-[0_0_12px_rgba(245,158,11,0.15)]";
-    case "app":
-      return "border-[#bf94ff] text-[#bf94ff] shadow-[0_0_12px_rgba(191,148,255,0.15)]";
-    default:
-      return "border-border text-foreground";
-  }
-};
-
-const getIcon = (category: string) => {
-  switch (category) {
-    case "k8s":
-      return "☸️";
-    case "aws":
-      return "☁️";
-    case "azure":
-      return "💠";
-    case "storage":
-      return "💾";
-    case "security":
-      return "🛡️";
-    case "monitor":
-      return "📊";
-    case "external":
-      return "👤";
-    case "edge":
-      return "📡";
-    case "app":
-      return "🚀";
-    default:
-      return "⚙️";
-  }
+const CATEGORY_STYLES: Record<
+  CloudNodeCategory,
+  { border: string; badge: string; tag: string }
+> = {
+  ai: {
+    border: "border-primary/45 dark:border-primary/40",
+    badge:
+      "bg-primary/10 text-primary border border-primary/25 dark:bg-primary/15 dark:border-primary/30",
+    tag: "AI",
+  },
+  azure: {
+    border: "border-sky-600/40 dark:border-sky-400/35",
+    badge:
+      "bg-sky-600/10 text-sky-700 border border-sky-600/25 dark:bg-sky-400/10 dark:text-sky-300 dark:border-sky-400/30",
+    tag: "AZ",
+  },
+  k8s: {
+    border: "border-indigo-600/40 dark:border-indigo-400/35",
+    badge:
+      "bg-indigo-600/10 text-indigo-700 border border-indigo-600/25 dark:bg-indigo-400/10 dark:text-indigo-300 dark:border-indigo-400/30",
+    tag: "OPS",
+  },
+  aws: {
+    border: "border-amber-600/40 dark:border-amber-400/35",
+    badge:
+      "bg-amber-600/10 text-amber-800 border border-amber-600/25 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30",
+    tag: "AWS",
+  },
+  storage: {
+    border: "border-emerald-600/40 dark:border-emerald-400/35",
+    badge:
+      "bg-emerald-600/10 text-emerald-800 border border-emerald-600/25 dark:bg-emerald-400/10 dark:text-emerald-300 dark:border-emerald-400/30",
+    tag: "DATA",
+  },
+  security: {
+    border: "border-rose-600/40 dark:border-rose-400/35",
+    badge:
+      "bg-rose-600/10 text-rose-700 border border-rose-600/25 dark:bg-rose-400/10 dark:text-rose-300 dark:border-rose-400/30",
+    tag: "SEC",
+  },
+  monitor: {
+    border: "border-violet-600/40 dark:border-violet-400/35",
+    badge:
+      "bg-violet-600/10 text-violet-800 border border-violet-600/25 dark:bg-violet-400/10 dark:text-violet-300 dark:border-violet-400/30",
+    tag: "OBS",
+  },
+  external: {
+    border: "border-accent/45 dark:border-accent/40",
+    badge:
+      "bg-accent/10 text-accent border border-accent/25 dark:bg-accent/12 dark:border-accent/30",
+    tag: "EXT",
+  },
+  edge: {
+    border: "border-amber-600/40 dark:border-amber-400/35",
+    badge:
+      "bg-amber-600/10 text-amber-800 border border-amber-600/25 dark:bg-amber-400/10 dark:text-amber-300 dark:border-amber-400/30",
+    tag: "EDGE",
+  },
+  app: {
+    border: "border-primary/40 dark:border-primary/35",
+    badge:
+      "bg-primary/10 text-primary border border-primary/25 dark:bg-primary/12 dark:border-primary/30",
+    tag: "SVC",
+  },
 };
 
 export const CustomCloudNode: React.FC<{ data: CloudNodeData }> = ({ data }) => {
+  const style = CATEGORY_STYLES[data.category] ?? {
+    border: "border-[var(--border-subtle,var(--border-muted))]",
+    badge: "bg-surface-raised text-muted border border-border-muted/40",
+    tag: "SYS",
+  };
+
   return (
     <div
-      className={`px-4 py-3 bg-surface border rounded-xl flex items-center gap-3 min-w-[200px] relative transition-transform hover:scale-[1.02] ${getCategoryColor(data.category)}`}
+      className={`px-3.5 py-2.5 bg-surface border rounded-lg flex items-center gap-3 min-w-[220px] max-w-[330px] relative ${style.border}`}
     >
       <Handle
         type="target"
         position={Position.Left}
-        className="!bg-border-muted !w-1.5 !h-1.5"
+        className="!bg-border-muted !border-0 !w-1.5 !h-1.5"
       />
       <div
-        className="text-xl flex items-center justify-center w-8 h-8 rounded-lg bg-surface-raised"
+        className={`font-mono text-[9px] font-bold tracking-wider uppercase flex items-center justify-center w-9 h-7 rounded-md shrink-0 ${style.badge}`}
         aria-hidden="true"
       >
-        {getIcon(data.category)}
+        {style.tag}
       </div>
-      <div className="flex flex-col text-left">
-        <span className="font-mono text-xs font-semibold text-foreground leading-tight">
+      <div className="flex flex-col text-left min-w-0">
+        <span className="font-mono text-[11px] font-semibold text-foreground leading-snug break-words">
           {data.label}
         </span>
         {data.subLabel && (
-          <span className="font-sans text-[9px] text-muted font-medium mt-0.5">
+          <span className="font-sans text-[10px] text-muted font-normal mt-0.5 leading-snug break-words">
             {data.subLabel}
           </span>
         )}
       </div>
       {data.status && (
-        <span className="absolute top-2 right-2 flex h-1.5 w-1.5" aria-hidden="true">
+        <span
+          className="absolute top-2 right-2 flex h-1.5 w-1.5"
+          aria-hidden="true"
+        >
           {!data.reducedMotion && (
-            <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+            <span className="animate-ping motion-reduce:animate-none absolute inline-flex h-full w-full rounded-full bg-accent opacity-70" />
           )}
-          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
+          <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-accent" />
         </span>
       )}
       <Handle
         type="source"
         position={Position.Right}
-        className="!bg-border-muted !w-1.5 !h-1.5"
+        className="!bg-border-muted !border-0 !w-1.5 !h-1.5"
       />
     </div>
   );
 };
 
-// Custom group background component
+// Custom group background component (crisp 1px hairline architectural frame)
 export const CustomGroupNode: React.FC<{ data: { label: string } }> = ({
   data,
 }) => {
   return (
-    <div className="w-full h-full border border-dashed border-primary/25 bg-surface/10 rounded-2xl p-4 flex flex-col justify-start relative select-none">
-      <div className="font-display text-[9px] font-bold text-primary uppercase tracking-widest absolute -top-2.5 left-4 px-2 bg-background border border-primary/20 rounded-md">
+    <div className="w-full h-full border border-dashed border-primary/30 dark:border-primary/25 bg-surface/35 dark:bg-surface/25 rounded-xl p-4 flex flex-col justify-start relative select-none">
+      <div className="font-mono text-[10px] font-semibold text-foreground/90 uppercase tracking-[0.12em] absolute -top-3 left-4 px-2.5 py-0.5 bg-background border border-primary/30 dark:border-primary/25 rounded">
         {data.label}
       </div>
     </div>
@@ -208,16 +235,34 @@ const ReactFlowBlueprint: React.FC<ReactFlowBlueprintProps> = ({
 
   const computedEdges = useMemo(
     () =>
-      prefersReducedMotion
-        ? propEdges.map((edge) => ({ ...edge, animated: false }))
-        : propEdges,
-    [propEdges, prefersReducedMotion],
+      propEdges.map((edge) => ({
+        ...edge,
+        animated: prefersReducedMotion ? false : edge.animated,
+        labelStyle: {
+          fontFamily: "var(--font-mono)",
+          fontSize: 10,
+          fontWeight: 600,
+          fill: theme === "dark" ? "#e2e8f0" : "#1e1b2e",
+        },
+        labelBgStyle: {
+          fill: theme === "dark" ? "#12101a" : "#f8f7fc",
+          fillOpacity: 0.92,
+          stroke:
+            theme === "dark"
+              ? "rgba(191, 148, 255, 0.22)"
+              : "rgba(109, 40, 217, 0.2)",
+          strokeWidth: 1,
+        },
+        labelBgPadding: [6, 3] as [number, number],
+        labelBgBorderRadius: 4,
+      })),
+    [propEdges, prefersReducedMotion, theme],
   );
 
   const [nodes, setNodes] = useNodesState(computedNodes);
   const [edges, setEdges] = useEdgesState(computedEdges);
 
-  // Sync internal state when props or reduced-motion preference change
+  // Sync internal state when props, theme, or reduced-motion preference change
   useEffect(() => {
     setNodes(computedNodes);
     setEdges(computedEdges);
@@ -249,7 +294,7 @@ const ReactFlowBlueprint: React.FC<ReactFlowBlueprintProps> = ({
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: 0.15 }}
+        fitViewOptions={{ padding: preview ? 0.14 : 0.22 }}
         colorMode={theme}
         minZoom={preview ? 0.1 : 0.2}
         maxZoom={1.5}
@@ -264,28 +309,14 @@ const ReactFlowBlueprint: React.FC<ReactFlowBlueprintProps> = ({
         {!preview && (
           <Controls
             showInteractive={false}
-            className="bg-surface border border-border rounded-xl text-foreground font-mono"
-          />
-        )}
-        {!preview && (
-          <MiniMap
-            nodeColor={(n) => {
-              if (n.type === "customGroup") return "rgba(191, 148, 255, 0.05)";
-              return "#bf94ff";
-            }}
-            maskColor={
-              theme === "dark"
-                ? "rgba(0, 0, 0, 0.6)"
-                : "rgba(255, 255, 255, 0.6)"
-            }
-            className="border border-border rounded-xl bg-surface/80"
+            className="bg-surface border border-[var(--border-subtle,var(--border-muted))] rounded-lg text-foreground font-mono"
           />
         )}
         <Background
-          color="#bf94ff"
-          gap={20}
+          color={theme === "dark" ? "#a78bfa" : "#6d28d9"}
+          gap={24}
           size={1}
-          className={preview ? "opacity-[0.04]" : "opacity-10"}
+          className={preview ? "opacity-[0.07]" : "opacity-[0.12]"}
         />
       </ReactFlow>
     </div>

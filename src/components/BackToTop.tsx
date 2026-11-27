@@ -17,7 +17,7 @@ const BackToTop: React.FC = () => {
 
   useEffect(() => {
     const toggleVisibility = () => {
-      setIsVisible(window.scrollY > 300);
+      setIsVisible(window.scrollY > 360);
     };
 
     toggleVisibility();
@@ -30,12 +30,15 @@ const BackToTop: React.FC = () => {
   return (
     <button
       type="button"
-      className="fixed bottom-6 right-6 min-h-[44px] min-w-[44px] bg-surface-raised border border-border-muted shadow-lg text-foreground rounded-sm flex items-center justify-center hover:bg-primary hover:text-white dark:hover:text-black transition-all z-30 animate-fadeIn focus-visible:ring-2 focus-visible:ring-primary outline-none"
+      className="fixed bottom-6 right-6 z-30 min-h-[44px] min-w-[44px] rounded-md border border-border-subtle bg-surface/90 backdrop-blur-md text-foreground shadow-card hover:border-border-muted hover:bg-surface-raised hover:text-primary transition-colors flex items-center justify-center animate-fadeIn focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background outline-none cursor-pointer"
       onClick={scrollToTop}
-      aria-label={t("backToTop.label", "Back to top")}
+      aria-label={t("footer.backToTop", t("backToTop.label", "Back to top"))}
     >
-      <span className="material-symbols-outlined text-sm" aria-hidden="true">
-        keyboard_arrow_up
+      <span
+        className="material-symbols-outlined text-[18px] leading-none"
+        aria-hidden="true"
+      >
+        arrow_upward
       </span>
     </button>
   );
