@@ -1,5 +1,4 @@
-import React from "react";
-import { Helmet } from "react-helmet-async";
+import React, { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 const NotFound: React.FC = () => {
@@ -17,11 +16,19 @@ const NotFound: React.FC = () => {
   );
   const backLabel = t("notFound.backHome", t("notFound.goHome", "Back to Home"));
 
+  const pageTitle = t("notFound.pageTitle", title);
+  // Set the tab title directly: index.html owns the head tags, and adding a
+  // second <title> would not replace the first.
+  useEffect(() => {
+    const previous = document.title;
+    document.title = pageTitle;
+    return () => {
+      document.title = previous;
+    };
+  }, [pageTitle]);
+
   return (
     <>
-      <Helmet>
-        <title>{t("notFound.pageTitle", title)}</title>
-      </Helmet>
       <section className="flex items-center justify-center min-h-[75vh] px-6 py-24 bg-transparent">
         <div className="glass-card rounded-xl p-10 sm:p-12 max-w-lg w-full text-center">
           <p className="font-mono text-xs uppercase tracking-[0.2em] text-primary tabular-nums mb-3">

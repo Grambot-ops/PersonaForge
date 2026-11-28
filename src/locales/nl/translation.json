@@ -514,39 +514,5 @@
   "backToTop": {
     "label": "Terug naar boven"
   },
-  "loading": "Laden...",
-  "home": {
-    "pageTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-    "pageDescription": "DevSecOps & AI Infrastructure Engineer bij VanRoey en masterstudent Cybersecurity aan University West. Azure OpenTofu IaC, shift-left CI/CD, self-hosted vLLM op NVIDIA DGX Spark en SOC SOAR."
-  },
-  "app": {
-    "htmlLang": "nl",
-    "defaultTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-    "metaDescription": "DevSecOps & AI Infrastructure Engineer bij VanRoey en masterstudent Cybersecurity aan University West. Azure OpenTofu IaC, shift-left CI/CD, self-hosted vLLM op NVIDIA DGX Spark en SOC SOAR.",
-    "metaKeywords": "DevSecOps, AI-infrastructuur, vLLM, NVIDIA DGX Spark, Azure, OpenTofu, Terragrunt, SentinelOne, SOAR, Cybersecurity, Maximus Mukiza",
-    "ogTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-    "ogDescription": "Veilige Azure-platformen, shift-left supply-chain CI/CD en self-hosted vLLM-inferentie op NVIDIA DGX Spark voor Security Operations."
-  },
-  "meta": {
-    "home": {
-      "title": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-      "description": "DevSecOps & AI Infrastructure Engineer bij VanRoey en masterstudent Cybersecurity aan University West."
-    },
-    "about": {
-      "title": "Over mij | Maximus Mukiza",
-      "description": "DevSecOps & AI Infrastructure Engineer bij VanRoey en masterstudent Cybersecurity aan University West."
-    },
-    "projects": {
-      "title": "Case Studies | Maximus Mukiza",
-      "description": "Engineering case studies over AI-workflowplatformen, multi-cloud IaC, immutable Talos Kubernetes en verharde DevSecOps."
-    },
-    "cv": {
-      "title": "Certificaten & CV | Maximus Mukiza",
-      "description": "Geverifieerde certificaten, ervaring en opleiding van Maximus Mukiza."
-    },
-    "contact": {
-      "title": "Contact | Maximus Mukiza",
-      "description": "Neem contact op met Maximus Mukiza over DevSecOps, Azure-infrastructuur, self-hosted AI en SOC-automatisatie."
-    }
-  }
+  "loading": "Laden..."
 }
