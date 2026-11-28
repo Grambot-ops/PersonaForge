@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Helmet, HelmetProvider } from "react-helmet-async";
-import { MotionConfig } from "framer-motion";
+import { LazyMotion, MotionConfig } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { ThemeProvider } from "./context/ThemeContext";
 import ErrorBoundary from "./components/ErrorBoundary";
@@ -11,8 +11,10 @@ import ChaosBackground from "./components/ChaosBackground";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
 
-const DEFAULT_TITLE =
-  "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer";
+const loadMotionFeatures = () =>
+  import("./motionFeatures").then((mod) => mod.default);
+
+const DEFAULT_TITLE = "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer";
 const DEFAULT_DESCRIPTION =
   "DevSecOps & AI Infrastructure Engineer at VanRoey & MSc Cybersecurity student at University West. Azure OpenTofu, GitHub Actions supply-chain security, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR.";
 
@@ -58,45 +60,47 @@ const App: React.FC = () => {
   return (
     <ErrorBoundary>
       <ThemeProvider>
-        <MotionConfig reducedMotion="user">
-          <HelmetProvider>
-            <Helmet
-              defaultTitle={siteTitle}
-              titleTemplate={`%s — ${siteTitle}`}
-            >
-              <html lang={i18n.language} />
-              <meta name="description" content={siteDescription} />
-              <meta
-                name="keywords"
-                content={t(
-                  "app.metaKeywords",
-                  "DevSecOps, AI Infrastructure, vLLM, NVIDIA DGX Spark, Azure, OpenTofu, Terragrunt, SOC SOAR, SentinelOne, GitHub Actions, Cybersecurity, Maximus Mukiza, VanRoey",
-                )}
-              />
-              <meta property="og:title" content={ogTitle} />
-              <meta property="og:description" content={ogDescription} />
-              <meta property="twitter:title" content={ogTitle} />
-              <meta property="twitter:description" content={ogDescription} />
-            </Helmet>
-            <div className="min-h-screen bg-background text-foreground selection:bg-primary/25 selection:text-foreground transition-colors duration-200 relative overflow-x-hidden flex flex-col">
-              <div className="fixed inset-0 z-0 pointer-events-none">
-                <ChaosBackground />
+        <LazyMotion features={loadMotionFeatures} strict>
+          <MotionConfig reducedMotion="user">
+            <HelmetProvider>
+              <Helmet
+                defaultTitle={siteTitle}
+                titleTemplate={`%s — ${siteTitle}`}
+              >
+                <html lang={i18n.language} />
+                <meta name="description" content={siteDescription} />
+                <meta
+                  name="keywords"
+                  content={t(
+                    "app.metaKeywords",
+                    "DevSecOps, AI Infrastructure, vLLM, NVIDIA DGX Spark, Azure, OpenTofu, Terragrunt, SOC SOAR, SentinelOne, GitHub Actions, Cybersecurity, Maximus Mukiza, VanRoey",
+                  )}
+                />
+                <meta property="og:title" content={ogTitle} />
+                <meta property="og:description" content={ogDescription} />
+                <meta property="twitter:title" content={ogTitle} />
+                <meta property="twitter:description" content={ogDescription} />
+              </Helmet>
+              <div className="min-h-screen bg-background text-foreground selection:bg-primary/25 selection:text-foreground transition-colors duration-200 relative overflow-x-hidden flex flex-col">
+                <div className="fixed inset-0 z-0 pointer-events-none">
+                  <ChaosBackground />
+                </div>
+                <div className="flex flex-col min-h-screen relative z-10">
+                  <Header />
+                  <main
+                    className="flex-grow focus:outline-none"
+                    id="main-content"
+                    tabIndex={-1}
+                  >
+                    {showHome ? <Home /> : <NotFound />}
+                  </main>
+                  <BackToTop />
+                  <Footer />
+                </div>
               </div>
-              <div className="flex flex-col min-h-screen relative z-10">
-                <Header />
-                <main
-                  className="flex-grow focus:outline-none"
-                  id="main-content"
-                  tabIndex={-1}
-                >
-                  {showHome ? <Home /> : <NotFound />}
-                </main>
-                <BackToTop />
-                <Footer />
-              </div>
-            </div>
-          </HelmetProvider>
-        </MotionConfig>
+            </HelmetProvider>
+          </MotionConfig>
+        </LazyMotion>
       </ThemeProvider>
     </ErrorBoundary>
   );

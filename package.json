@@ -11,12 +11,14 @@
     "test": "bun x vitest"
   },
   "dependencies": {
+    "@fontsource/fira-code": "^5.3.0",
+    "@fontsource/inter": "^5.3.0",
+    "@fontsource/space-grotesk": "^5.3.0",
     "@xyflow/react": "^12.11.0",
     "esbuild": "^0.28.0",
     "framer-motion": "^12.38.0",
     "i18next": "^26.0.8",
     "i18next-browser-languagedetector": "^8.2.1",
-    "i18next-http-backend": "^3.0.6",
     "react": "19.2.5",
     "react-dom": "19.2.5",
     "react-helmet-async": "^3.0.0",

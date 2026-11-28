@@ -260,7 +260,7 @@ const Header: React.FC = () => {
                   type="button"
                   onClick={() => changeLanguage("en")}
                   aria-pressed={isEn}
-                  aria-label={t("header.switchToEn", "Switch to English")}
+                  aria-label={`EN — ${t("header.switchToEn", "Switch to English")}`}
                   className={`min-h-[34px] px-2.5 text-xs font-mono tracking-wider rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isEn
                       ? "bg-surface-raised text-foreground font-semibold"
@@ -273,7 +273,7 @@ const Header: React.FC = () => {
                   type="button"
                   onClick={() => changeLanguage("nl")}
                   aria-pressed={isNl}
-                  aria-label={t("header.switchToNl", "Switch to Dutch")}
+                  aria-label={`NL — ${t("header.switchToNl", "Switch to Dutch")}`}
                   className={`min-h-[34px] px-2.5 text-xs font-mono tracking-wider rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                     isNl
                       ? "bg-surface-raised text-foreground font-semibold"
@@ -377,11 +377,11 @@ const Header: React.FC = () => {
                         type="button"
                         onClick={() => changeLanguage(lng)}
                         aria-pressed={active}
-                        aria-label={
+                        aria-label={`${lng.toUpperCase()} — ${
                           lng === "en"
                             ? t("header.switchToEn", "Switch to English")
                             : t("header.switchToNl", "Switch to Dutch")
-                        }
+                        }`}
                         className={`min-h-[44px] min-w-[44px] px-3 text-xs font-mono rounded-md transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                           active
                             ? "bg-primary text-white dark:text-black font-semibold"

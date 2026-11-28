@@ -287,6 +287,8 @@ const ReactFlowBlueprint: React.FC<ReactFlowBlueprintProps> = ({
     <div
       className={`w-full h-full bg-background relative ${preview ? "pointer-events-none select-none" : ""}`}
       aria-hidden={preview ? true : undefined}
+      // Previews are decorative thumbnails: remove them from the tab order too.
+      inert={preview || undefined}
     >
       <ReactFlow
         id={flowId}
@@ -302,6 +304,8 @@ const ReactFlowBlueprint: React.FC<ReactFlowBlueprintProps> = ({
         zoomOnScroll={!preview}
         zoomOnPinch={!preview}
         nodesDraggable={false}
+        nodesFocusable={!preview}
+        edgesFocusable={!preview}
         nodesConnectable={false}
         elementsSelectable={false}
         proOptions={{ hideAttribution: true }}

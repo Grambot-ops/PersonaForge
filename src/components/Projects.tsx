@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { FaGithub } from "react-icons/fa";
-import { motion, AnimatePresence } from "framer-motion";
+import { m, AnimatePresence } from "framer-motion";
 import { Project } from "../types";
 import projectDataImport from "../data/projects.json";
-import ReactFlowBlueprint from "./ReactFlowBlueprint";
+import LazyBlueprint from "./LazyBlueprint";
 import { getDiagram } from "../data/diagrams";
 
 interface ProjectWithMeta extends Project {
@@ -206,7 +206,7 @@ const Projects: React.FC = () => {
       {/* ── Case Study / ADR & Media Lightbox modal ──────────────────── */}
       <AnimatePresence>
         {modalData && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -217,7 +217,7 @@ const Projects: React.FC = () => {
             aria-modal="true"
             aria-labelledby="project-modal-title"
           >
-            <motion.div
+            <m.div
               ref={modalRef}
               initial={{ opacity: 0, scale: 0.97, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -585,7 +585,7 @@ const Projects: React.FC = () => {
                     const diagram = getDiagram(modalData.project.id, false);
                     if (diagram && diagram.nodes.length > 0) {
                       return (
-                        <ReactFlowBlueprint
+                        <LazyBlueprint
                           nodes={diagram.nodes}
                           edges={diagram.edges}
                           preview={false}
@@ -604,8 +604,8 @@ const Projects: React.FC = () => {
                   })()}
                 </div>
               ) : null}
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
 
@@ -662,10 +662,10 @@ const Projects: React.FC = () => {
           </div>
         </div>
 
-        <motion.div layout className="relative">
+        <m.div layout className="relative">
           <AnimatePresence mode="popLayout">
             {filtered.length === 0 ? (
-              <motion.div
+              <m.div
                 key="empty"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
@@ -682,9 +682,9 @@ const Projects: React.FC = () => {
                 <p className="text-muted text-sm font-mono">
                   {t("projects.noMatch", "No projects found for this category.")}
                 </p>
-              </motion.div>
+              </m.div>
             ) : (
-              <motion.div
+              <m.div
                 key="grid"
                 layout
                 className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5 w-full"
@@ -709,10 +709,10 @@ const Projects: React.FC = () => {
                     />
                   );
                 })}
-              </motion.div>
+              </m.div>
             )}
           </AnimatePresence>
-        </motion.div>
+        </m.div>
       </div>
     </section>
   );
@@ -797,7 +797,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           });
 
   return (
-    <motion.article
+    <m.article
       layout
       initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
@@ -863,7 +863,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                   const diagram = getDiagram(project.id, !featured);
                   return (
                     <div className="w-full h-full">
-                      <ReactFlowBlueprint
+                      <LazyBlueprint
                         nodes={diagram.nodes}
                         edges={diagram.edges}
                         preview={true}
@@ -1071,10 +1071,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
               <button
                 type="button"
                 onClick={() => openTab("caseStudy")}
-                aria-label={t("projects.openDetailsAria", {
-                  title,
-                  defaultValue: `Open case study for ${title}`,
-                })}
+                aria-label={`${t("projects.openCaseStudy", "Read Case Study")}: ${title}`}
                 className={`inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg font-mono font-semibold text-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary ${
                   featured
                     ? "bg-primary text-white dark:text-black hover:bg-primary-dark"
@@ -1094,10 +1091,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
                 <button
                   type="button"
                   onClick={() => openTab("diagram")}
-                  aria-label={t("projects.viewDiagramAria", {
-                    title,
-                    defaultValue: `View architecture diagram for ${title}`,
-                  })}
+                  aria-label={`${t("projects.tabDiagram", "Architecture")}: ${title}`}
                   className="inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-lg bg-background border border-[var(--border-subtle,var(--border-muted))] text-foreground font-mono font-semibold text-xs hover:border-primary/60 hover:text-primary transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
                 >
                   <span
@@ -1125,7 +1119,7 @@ const ProjectCard: React.FC<ProjectCardProps> = ({
           </div>
         </div>
       </div>
-    </motion.article>
+    </m.article>
   );
 };
 
