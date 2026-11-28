@@ -25,6 +25,7 @@ const GROUPS: OptionGroup[] = [
     options: [
       { value: "hero", label: "Hero" },
       { value: "grow", label: "Grow" },
+      { value: "growrest", label: "Grow + rest" },
       { value: "morph", label: "Morph" },
     ],
   },
@@ -32,9 +33,10 @@ const GROUPS: OptionGroup[] = [
     label: "Logo",
     attr: "logo",
     options: [
-      { value: "current", label: "Now" },
+      { value: "wings", label: "Wings" },
+      { value: "diverge", label: "Diverge" },
+      { value: "grit", label: "Grit" },
       { value: "butterfly", label: "Butterfly" },
-      { value: "mm", label: "MM" },
       { value: "mdot", label: "m." },
     ],
   },

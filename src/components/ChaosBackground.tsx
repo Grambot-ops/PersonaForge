@@ -178,11 +178,13 @@ const SECTION_SYSTEM: [string, ChaosSystem["id"]][] = [
 
 // How the background behaves while scrolling, set by <html data-chaos>:
 // "hero" (default) fades out after the hero; "grow" keeps the butterfly as a
-// growing ambient background; "morph" switches attractor per section.
-type ChaosMode = "hero" | "grow" | "morph";
+// growing ambient background; "growrest" grows through the hero and VanRoey,
+// then rests (still and faint) behind the reading sections and comes back at
+// Contact; "morph" switches attractor per section.
+type ChaosMode = "hero" | "grow" | "growrest" | "morph";
 const readMode = (): ChaosMode => {
   const v = document.documentElement.dataset.chaos;
-  return v === "grow" || v === "morph" ? v : "hero";
+  return v === "grow" || v === "growrest" || v === "morph" ? v : "hero";
 };
 
 const k1 = new Float64Array(3);
@@ -194,8 +196,18 @@ function rk4Step(s: Vec3, sys: ChaosSystem): void {
   const { x, y, z } = s;
   const dt = sys.dt;
   sys.deriv(x, y, z, k1);
-  sys.deriv(x + 0.5 * dt * k1[0], y + 0.5 * dt * k1[1], z + 0.5 * dt * k1[2], k2);
-  sys.deriv(x + 0.5 * dt * k2[0], y + 0.5 * dt * k2[1], z + 0.5 * dt * k2[2], k3);
+  sys.deriv(
+    x + 0.5 * dt * k1[0],
+    y + 0.5 * dt * k1[1],
+    z + 0.5 * dt * k1[2],
+    k2,
+  );
+  sys.deriv(
+    x + 0.5 * dt * k2[0],
+    y + 0.5 * dt * k2[1],
+    z + 0.5 * dt * k2[2],
+    k3,
+  );
   sys.deriv(x + dt * k3[0], y + dt * k3[1], z + dt * k3[2], k4);
   s.x = x + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
   s.y = y + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
@@ -251,6 +263,7 @@ const ChaosBackground: React.FC = () => {
     let systemAlpha = 1; // crossfade between attractors in "morph" mode
     let scaleBoost = 1;
     let centerShift = 0; // fraction of the width the centre moves left
+    let resting = false; // "growrest": paused behind the reading sections
     let lastFrameTime = 0;
     let stepAccumulator = 0;
     let lastTelemetryTime = 0;
@@ -511,8 +524,7 @@ const ChaosBackground: React.FC = () => {
         stateA.z - stateB.z,
       );
       if (divergence > 0.35) {
-        const chordAlpha =
-          Math.min(0.45, (divergence - 0.35) / 14) * baseAlpha;
+        const chordAlpha = Math.min(0.45, (divergence - 0.35) / 14) * baseAlpha;
         ctx.save();
         ctx.setLineDash([3, 4]);
         ctx.lineWidth = 1;
@@ -557,13 +569,16 @@ const ChaosBackground: React.FC = () => {
       if (
         document.hidden ||
         prefersReducedMotion ||
+        resting ||
         (mode === "hero" && isScrolledPastHero)
       ) {
         animationFrameId = null;
         return;
       }
 
-      const elapsedMs = lastFrameTime ? Math.min(now - lastFrameTime, 50) : 16.67;
+      const elapsedMs = lastFrameTime
+        ? Math.min(now - lastFrameTime, 50)
+        : 16.67;
       lastFrameTime = now;
 
       // Smooth mouse parallax rotation (±0.22 rad)
@@ -604,6 +619,7 @@ const ChaosBackground: React.FC = () => {
         animationFrameId === null &&
         !document.hidden &&
         !prefersReducedMotion &&
+        !resting &&
         !(mode === "hero" && isScrolledPastHero)
       ) {
         lastFrameTime = performance.now();
@@ -627,8 +643,12 @@ const ChaosBackground: React.FC = () => {
       const wasPast = isScrolledPastHero;
 
       if (mode === "hero") {
+        resting = false;
         const fadeThreshold = Math.max(vh * 0.6, 1);
-        const progress = Math.min(1, Math.max(0, window.scrollY / fadeThreshold));
+        const progress = Math.min(
+          1,
+          Math.max(0, window.scrollY / fadeThreshold),
+        );
         scrollOpacity = 1 - progress;
         isScrolledPastHero = window.scrollY >= fadeThreshold;
         scaleBoost = 1;
@@ -639,10 +659,35 @@ const ChaosBackground: React.FC = () => {
         const p = Math.min(1, Math.max(0, window.scrollY / (vh * 0.9)));
         scrollOpacity = 1 - 0.62 * p;
         isScrolledPastHero = false;
-        if (mode === "grow") {
+        if (mode === "grow" || mode === "growrest") {
           scaleBoost = 1 + 1.3 * Math.min(1, window.scrollY / (vh * 1.4));
           centerShift = 0.14 * p;
+          if (mode === "growrest") {
+            // 0 -> 1 while About scrolls in; back to 0 while Contact does.
+            const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+            const about = document.getElementById("about");
+            const contact = document.getElementById("contact");
+            const restIn = about
+              ? clamp01(
+                  (vh * 0.75 - about.getBoundingClientRect().top) / (vh * 0.5),
+                )
+              : 0;
+            const wakeUp = contact
+              ? clamp01(
+                  (vh * 0.85 - contact.getBoundingClientRect().top) /
+                    (vh * 0.5),
+                )
+              : 0;
+            const rest = restIn * (1 - wakeUp);
+            scrollOpacity *= 1 - 0.72 * rest;
+            const wasResting = resting;
+            resting = rest > 0.97;
+            if (resting && !wasResting) drawFrame();
+          } else {
+            resting = false;
+          }
         } else {
+          resting = false;
           scaleBoost = 1 + 0.25 * p;
           centerShift = 0.08 * p;
           const target = sectionSystem();
@@ -662,7 +707,7 @@ const ChaosBackground: React.FC = () => {
 
       if (prefersReducedMotion) {
         drawFrame();
-      } else if (isScrolledPastHero && !wasPast) {
+      } else if ((isScrolledPastHero && !wasPast) || resting) {
         stopLoop();
       } else if (!isScrolledPastHero) {
         startLoop();
@@ -712,7 +757,7 @@ const ChaosBackground: React.FC = () => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopLoop();
-      } else if (!prefersReducedMotion && !isScrolledPastHero) {
+      } else if (!prefersReducedMotion && !isScrolledPastHero && !resting) {
         startLoop();
       }
     };
@@ -799,7 +844,11 @@ const ChaosBackground: React.FC = () => {
       aria-hidden="true"
       className="relative w-full h-full pointer-events-none transition-opacity duration-150 will-change-[opacity]"
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="w-full h-full block" />
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="w-full h-full block"
+      />
       {/* Subtle radial readability vignette over the left Hero typography zone on desktop */}
       <div
         aria-hidden="true"

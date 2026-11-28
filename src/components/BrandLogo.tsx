@@ -146,12 +146,78 @@ const MDotMark: React.FC<BrandLogoProps> = ({ size = 28, className = "" }) => (
   </svg>
 );
 
-type LogoVariant = "current" | "butterfly" | "mm" | "mdot";
+// "m" + Lorenz wings: the two arches are the butterfly's two wings.
+// Same start, different destination: the cyan path is the one that drifted.
+const WingsMark: React.FC<BrandLogoProps> = ({ size = 28, className = "" }) => (
+  <svg {...svgProps(size, className)}>
+    <path
+      d="M13.5 25 V14 C13.5 5.8 23 5.8 23 14 V25"
+      stroke="var(--accent)"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4.5 25 V14 C4.5 7.6 13.5 7.6 13.5 14 V25"
+      stroke="var(--primary)"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <circle cx="28" cy="23.2" r="2.05" fill="var(--accent)" />
+  </svg>
+);
+
+const divergingMark =
+  (
+    mWidth: number,
+    pathWidth: number,
+    dot: [number, number, number],
+    arc: string,
+  ) =>
+  ({ size = 28, className = "" }: BrandLogoProps) => (
+    <svg {...svgProps(size, className)}>
+      <path
+        d={arc}
+        stroke="var(--accent)"
+        strokeWidth={pathWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={dot[0]} cy={dot[1]} r={dot[2]} fill="var(--accent)" />
+      <path
+        d="M5 25 V14 C5 7.6 13.5 7.6 13.5 14 V25 M13.5 14 C13.5 7.6 22 7.6 22 14 V25"
+        stroke="var(--primary)"
+        strokeWidth={mWidth}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+
+const DivergeMark = divergingMark(
+  2.6,
+  2.2,
+  [27, 21.4, 2.05],
+  "M13.5 14 C13.5 5.4 26.6 4.4 27 17.2",
+);
+const GritMark = divergingMark(
+  3.2,
+  1.45,
+  [27.2, 21.3, 1.75],
+  "M13.5 14 C13.5 5 26.8 4 27.2 17.6",
+);
+
+type LogoVariant =
+  "current" | "butterfly" | "mm" | "mdot" | "wings" | "diverge" | "grit";
 const MARKS: Record<LogoVariant, React.FC<BrandLogoProps>> = {
   current: CurrentMark,
   butterfly: ButterflyMark,
   mm: MMMark,
   mdot: MDotMark,
+  wings: WingsMark,
+  diverge: DivergeMark,
+  grit: GritMark,
 };
 
 // The design preview panel (dev / ?ab only) sets <html data-logo>; visitors
