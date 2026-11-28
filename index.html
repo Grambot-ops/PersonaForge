@@ -21,11 +21,16 @@
     <link rel="alternate" hreflang="x-default" href="https://mmt-labs.be/" />
     <meta name="theme-color" content="#171721" />
 
-    <!-- Brand Icons & Web Manifest -->
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" sizes="any" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <!-- Brand Icons & Web Manifest
+         ?v=2: the m. mark replaced the old M monogram (2026-11-28); a new URL
+         makes browsers and search-engine crawlers fetch it instead of reusing
+         their cached copy. The 192px PNG is a square raster in a multiple of
+         48px, which Google prefers for the favicon shown in search results. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=2" />
+    <link rel="icon" href="/favicon.ico?v=2" sizes="any" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png?v=2" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
+    <link rel="manifest" href="/site.webmanifest?v=2" />
 
     <!-- Synchronous pre-paint theme initialization to prevent flash -->
     <script>
