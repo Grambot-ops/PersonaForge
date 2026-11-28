@@ -1,0 +1,22 @@
+{
+  "name": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
+  "short_name": "Maximus.",
+  "description": "DevSecOps & AI Infrastructure Engineer at VanRoey & MSc Cybersecurity student at University West. Azure OpenTofu, GitHub Actions supply-chain security, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0c0a12",
+  "theme_color": "#0c0a12",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

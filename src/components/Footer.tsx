@@ -1,6 +1,7 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
+import BrandLogo from "./BrandLogo";
 
 const GithubIcon = FaGithub as React.ComponentType<{
   size?: number;
@@ -40,58 +41,18 @@ const Footer: React.FC = () => {
     });
   };
 
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "Person",
-    name: "Maximus Mukiza",
-    url: "https://mmt-labs.be/",
-    jobTitle: "DevSecOps & AI Infrastructure Engineer",
-    worksFor: {
-      "@type": "Organization",
-      name: "VanRoey",
-    },
-    alumniOf: [
-      {
-        "@type": "CollegeOrUniversity",
-        name: "University West",
-      },
-      {
-        "@type": "CollegeOrUniversity",
-        name: "Thomas More University of Applied Sciences",
-      },
-    ],
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Vorselaar",
-      addressRegion: "Flemish Region",
-      addressCountry: "BE",
-    },
-    knowsAbout: [
-      "DevSecOps",
-      "AI Infrastructure",
-      "vLLM",
-      "Microsoft Azure",
-      "OpenTofu",
-      "Terragrunt",
-      "SOAR",
-      "Cybersecurity",
-    ],
-    sameAs: [
-      "https://github.com/Grambot-ops",
-      "https://www.linkedin.com/in/maximus-mukiza/",
-    ],
-  };
-
   return (
     <footer className="py-12 border-t border-[var(--border-subtle,var(--border-muted))] bg-background text-muted">
-      <script type="application/ld+json">{JSON.stringify(jsonLd)}</script>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col gap-8 lg:flex-row lg:justify-between lg:items-start mb-10">
           {/* Brand + role + location */}
           <div className="max-w-md">
-            <p className="font-display font-bold text-lg tracking-tight text-foreground">
-              Maximus Mukiza<span className="text-primary">.</span>
-            </p>
+            <div className="inline-flex items-center gap-2.5">
+              <BrandLogo size={28} />
+              <p className="font-display font-bold text-lg tracking-tight text-foreground">
+                Maximus Mukiza<span className="text-primary">.</span>
+              </p>
+            </div>
             <p className="mt-1.5 text-sm text-muted leading-relaxed">
               {t(
                 "footer.roleLine",
