@@ -65,7 +65,7 @@
   "vanroey": {
     "eyebrow": "PRODUCTIESYSTEMEN // VANROEY · FEB 2026 – HEDEN · TURNHOUT, BELGIË (HYBRIDE)",
     "heading": "SOC-automatisatie & Self-Hosted AI-infrastructuur",
-    "summary": "Ontwerpen en draaien van het automatiseringsplatform achter het Security Operations Center van VanRoey: van de SOAR-pijplijn die SentinelOne-alerts verrijkt en het Azure IaC-platform over 4 repositories, tot een self-hosted vLLM-stack op NVIDIA DGX Spark voor alerttriage.",
+    "summary": "Ik bouw en beheer het automatiseringsplatform achter het Security Operations Center van VanRoey: de SOAR-pijplijn die SentinelOne-alerts omzet in verrijkte tickets, de Azure-infrastructuur waarop die draait, en een self-hosted LLM die analisten bij elke alert een tweede mening geeft.",
     "pillarsLabel": "Productiepijlers van het VanRoey-platform",
     "pillarIndex": "PIJLER {{index}} / {{total}}",
     "architectureLabel": "Architectuur",
@@ -82,34 +82,34 @@
       "aiTriage": {
         "tabMeta": "vLLM · DGX Spark",
         "tabTitle": "AI-alerttriage",
-        "title": "Self-Hosted AI-alerttriage op NVIDIA DGX Spark",
+        "title": "Self-hosted AI-alerttriage",
         "scope": "Inferentie · Evaluatie · Veilige uitrol",
-        "architecture": "Self-hosted vLLM-inferentiestack op NVIDIA DGX Spark met NVFP4- en FP8-gekwantiseerde modellen, speculative decoding, majority voting over meerdere runs, schemagebonden gestructureerde output en RAG-context om SOC-analisten bij alerttriage te ondersteunen.",
-        "security": "Een geautomatiseerde evaluatiesuite benchmarkt nieuwe modellen en prompts rechtstreeks tegen historische oordelen van analisten vóór livegang. Receptgebaseerde uitrollen schermen elke wijziging af met rooktesten en automatische rollback bij regressie."
+        "architecture": "Open-weight modellen draaien met vLLM op een NVIDIA DGX Spark, zodat alertdata op onze eigen hardware blijft. Een triage-worker leest elke nieuwe alert uit een queue, vraagt het model in één request om meerdere onafhankelijke oordelen en dwingt het antwoord in een JSON-schema. Als die oordelen verschillen, gaat de alert als 'needs review' naar een analist in plaats van dat de meerderheid beslist. Het resultaat is een adviserende notitie op het ticket: de AI sluit, onderdrukt of herprioriteert nooit iets.",
+        "security": "Elke modelwijziging is een pull request op een vastgepind recept (image-digest, modelrevisie). Na de merge rolt CI het uit, draait een rooktest met de echte productierequest en zet bij een fout automatisch de vorige versie terug. Een benchmark-suite scoort modellen en prompts tegen alerts met het oordeel van analisten (ik vond en verwijderde analistenoordelen die in de testdata waren gelekt), en een nachtelijke job vergelijkt de oordelen in productie met wat analisten echt beslisten."
       },
       "azureIac": {
         "tabMeta": "OpenTofu · Terragrunt",
-        "tabTitle": "4-Repo Azure IaC-platform",
-        "title": "End-to-end Microsoft Azure IaC-platform over 4 repositories",
-        "scope": "Cloudfundament · Identiteit · Secrets",
-        "architecture": "Declaratief Microsoft Azure-platform beheerd over vier gescheiden OpenTofu- en Terragrunt-repositories — met een heldere scheiding tussen netwerk, identiteit, gedeelde datacomponenten en Azure Container Apps-workloads voor voorspelbare releases.",
-        "security": "Opgebouwd rond Entra ID, Azure Key Vault en wachtwoordloze OIDC workload identity federation zodat CI/CD-pijplijnen nooit op statische credentials vertrouwen, gecombineerd met geautomatiseerde secret-rotatie over alle runtime-services."
+        "tabTitle": "Azure IaC-platform",
+        "title": "Azure Infrastructure as Code over vier repositories",
+        "scope": "Cloudfundament · Identiteit · Veilige releases",
+        "architecture": "Het volledige platform (Container Apps, Key Vault, PostgreSQL, RabbitMQ, Valkey en geplande jobs) staat in OpenTofu, en Terragrunt bouwt staging en productie vanuit één gedeelde module. Elke wijziging krijgt een plan in de pull request en een apply na de merge, achter formattering-, lint-, Trivy-, Checkov- en Gitleaks-gates die niet met een waarschuwing mogen doorlaten.",
+        "security": "Geen opgeslagen deploy-credentials: elke repository en omgeving heeft een eigen OIDC-federated identity in Entra ID, en plan en apply gebruiken aparte identiteiten. Nieuwe functies gaan 'dark' live achter schakelaars die standaard uit staan, zodat aanzetten een aparte wijziging van één regel is die je kunt terugdraaien. Gedeelde credentials rollen in twee stappen uit (eerst leren de clients het nieuwe secret, daarna dwingt de server het af), zodat geen enkele repository gelijktijdig moet deployen."
       },
       "shiftLeft": {
         "tabMeta": "CI/CD-gates · Portaal",
-        "tabTitle": "Shift-left CI/CD & Hardening",
-        "title": "Supply-chain CI/CD-gates & hardening van het SOC-beheerportaal",
-        "scope": "AppSec · Supply Chain · Toegangsbeheer",
-        "architecture": "GitHub Actions-workflows dwingen bij elke pull request geautomatiseerde security- en kwaliteitsgates af: Trivy-container- en IaC-scans, Checkov-policychecks, Gitleaks-secretdetectie, pip-audit, dependency pinning en lint/type-ratchets.",
-        "security": "Het interne SOC-beheerportaal end-to-end verhard: SSO account-takeover-risico's gedicht, veilige cache-serialisatie afgedwongen en service-API-tokens strikt beperkt volgens het least-privilege-principe."
+        "tabTitle": "Shift-left CI/CD & hardening",
+        "title": "Supply-chain security-gates & verharding van het portaal",
+        "scope": "AppSec · Supply chain · Toegangsbeheer",
+        "architecture": "GitHub Actions scant bij elke pull request containers, IaC, secrets en dependencies. Actions en hooks van derden staan vast op commit-SHA's, en uitzonderingen staan in reviewbare configbestanden in plaats van stil overgeslagen te worden in de pijplijn. Strikte lint- en typecontrole kwam er als ratchet: bestaande meldingen staan in een baseline en nieuwe laten de build falen, zodat de code alleen beter kan worden.",
+        "security": "In het SOC-beheerportaal: een SSO-login kan een lokaal account niet meer overnemen via een gelijk e-mailadres; de gedeelde cache bewaart JSON in plaats van gepicklede objecten, zodat niets wat in de cache kan schrijven code in de backend kan uitvoeren; data van leveranciers wordt via een allowlist overgenomen; read-only jobs gebruiken read-only API-tokens; en klantgegevens waar de AI op mag steunen, moeten door een tweede persoon goedgekeurd worden."
       },
       "soarPipeline": {
         "tabMeta": "SentinelOne · RabbitMQ",
         "tabTitle": "Veerkrachtige SOC SOAR-pijplijn",
-        "title": "Event-driven SentinelOne SOAR-microservicepijplijn",
-        "scope": "Threat-verrijking · Deduplicatie · Veerkracht",
-        "architecture": "Gecontaineriseerde Python- en Django-microservices georkestreerd met RabbitMQ, Redis/Valkey, PostgreSQL en Docker — verwerken live SentinelOne Singularity-alerts, verrijken indicatoren met threat intelligence en maken gededupliceerde Autotask PSA-tickets en Microsoft Teams-meldingen aan.",
-        "security": "Ontworpen om tijdelijke netwerkonderbrekingen en broker-herstarts zonder alertverlies op te vangen via afgestemde AMQP-heartbeats, automatische PostgreSQL-herverbinding, health-probes, monitoring en gestructureerde incidentdebriefs."
+        "title": "Event-driven SentinelOne SOAR-pijplijn",
+        "scope": "Verrijking · Deduplicatie · Veerkracht",
+        "architecture": "Begonnen als mijn bachelorproef en nu in productie: een poller, een verrijkingsworker en een ticketing-engine, verbonden via RabbitMQ en gebouwd uit één image. Elke alert wordt verrijkt met AlienVault OTX, MISP en VirusTotal en wordt een Autotask-ticket. Een terugkerende alert voegt een notitie toe aan het bestaande ticket in plaats van een nieuw te openen, en de prioriteit volgt het serviceniveau van de klant in plaats van de ruwe ernst.",
+        "security": "Gebouwd om veilig te falen. AMQP-heartbeats en reconnect-lussen overleven het moment waarop de cloud inactieve verbindingen verbreekt. Fouten van externe diensten worden ingedeeld als 'probeer opnieuw' of 'het antwoord is nee', zodat een tijdelijke storing nooit gecachet wordt of tot een verkeerd ticket leidt. Het AI-zijkanaal is fire-and-forget met een tijdslimiet, zodat het een ticket nooit kan blokkeren of vertragen."
       }
     }
   },
@@ -117,7 +117,7 @@
     "eyebrow": "PROFIEL // ACHTERGROND & TRAJECT",
     "title": "Discipline in systemen, beveiliging en operaties.",
     "bio1": "Ik ben Maximus Mukiza — DevSecOps & AI Infrastructure Engineer bij VanRoey in Turnhout en masterstudent Cybersecurity aan University West. Ik ontwerp en beheer de infrastructuur achter Security Operations: Azure-platformen in OpenTofu en Terragrunt, verharde supply-chain CI/CD, veerkrachtige SOAR-pijplijnen en self-hosted vLLM-inferentie op NVIDIA DGX Spark.",
-    "bio2": "Mijn aanpak draait rond operationele betrouwbaarheid: manuele kwetsbaarheid elimineren, elke wijziging verifiëren via geautomatiseerde gates en evaluatiesuites, en systemen bouwen die gecontroleerd blijven functioneren onder foutcondities.",
+    "bio2": "Mijn manier van werken: elke wijziging gaat door geautomatiseerde gates, elke uitrol heeft een weg terug, en elk incident krijgt een geschreven debrief over wat we wisten, wat er gebeurde, waarom, en wat we de volgende keer anders doen.",
     "locationLabel": "Locatie",
     "locationValue": "Vorselaar, Vlaams Gewest, België",
     "currentRoleLabel": "Huidige functie",
@@ -154,14 +154,11 @@
         "company": "VanRoey",
         "location": "Turnhout, België · Hybride",
         "period": "feb. 2026 – heden",
-        "summary": "Ontwerp en beheer van het automatiseringsplatform achter het Security Operations Center van VanRoey — van de SOAR-pijplijn die SentinelOne-alerts verrijkt en het 4-repo Azure IaC-platform waarop het draait, tot een self-hosted vLLM-stack op NVIDIA DGX Spark voor alerttriage.",
+        "summary": "Ik bouw en beheer het automatiseringsplatform achter het Security Operations Center van VanRoey: de SOAR-pijplijn, de Azure-infrastructuur waarop die draait, en een self-hosted LLM die analisten helpt bij de triage van alerts.",
         "highlights": [
-          "Ontwierp en beheer een self-hosted vLLM-inferentiestack op NVIDIA DGX Spark met NVFP4- en FP8-gekwantiseerde modellen, speculative decoding, majority voting, schemagebonden output, RAG, een evaluatiesuite tegen analistenoordelen en receptgebaseerde uitrollen met rooktesten en automatische rollback.",
-          "Bouwde en onderhoud een Microsoft Azure Infrastructure as Code-platform over 4 repositories met OpenTofu en Terragrunt voor Azure Container Apps, Key Vault, Entra ID, OIDC workload identity en geautomatiseerde secret-rotatie.",
-          "Implementeerde shift-left GitHub Actions supply-chain security-gates (Trivy, Checkov, Gitleaks, pip-audit), strikte dependency pinning en lint/type-ratchets over alle platformrepositories.",
-          "Verhardde het interne SOC-beheerportaal met preventie tegen SSO account-takeover, veilige cache-serialisatie en least-privilege scoping van API-tokens.",
-          "Ontwikkelde een veerkrachtige event-driven SOC SOAR-microservicepijplijn (Python, Django, RabbitMQ, Redis/Valkey, PostgreSQL, Docker) die live SentinelOne-alerts verrijkt met threat intelligence en gededupliceerde Autotask-tickets en Microsoft Teams-meldingen aanmaakt.",
-          "Verankerde productiebetrouwbaarheid in de SOAR-runtime met AMQP-heartbeats, automatische database-herverbinding, rooktesten, monitoring en gestructureerde incidentdebriefs."
+          "Ontwierp en bouwde de SOAR-pijplijn van het SOC (Python, RabbitMQ, Valkey, PostgreSQL, Docker), begonnen als mijn bachelorproef: ze verrijkt SentinelOne-alerts met threat intelligence en maakt Autotask-tickets aan zonder dubbels.",
+          "Beheer AI-alerttriage op een self-hosted LLM (vLLM op een NVIDIA DGX Spark): adviserende oordelen uit meerdere stemmen per alert met schemagebonden output, een evaluatiesuite tegen het oordeel van analisten, en modeluitrol via CI met rooktesten en automatische rollback.",
+          "Beheer het Azure-platform als code (OpenTofu, Terragrunt, OIDC workload identity) achter shift-left GitHub Actions-gates (Trivy, Checkov, Gitleaks, pip-audit), en verhardde het SOC-portaal met preventie van SSO account-takeover, caching in JSON en least-privilege API-tokens."
         ]
       },
       {
@@ -171,7 +168,7 @@
         "period": "jun. 2025 – aug. 2025",
         "summary": "Ondersteunde operationele logistiek en technische klantendienst, en stroomlijnde de wekelijkse orderopvolging en datastructuur.",
         "highlights": [
-          "Verwerkte en volgde meer dan 800 leveringsorders per week op, met betere datastructuur en minder manuele fouten.",
+          "Verwerkte en volgde wekelijkse leveringsorders op in Excel, met overzichtelijke orderdata en minder verwerkingsfouten.",
           "Lostte technische klantvragen op via e-mail en werkte nauw samen met de logistieke en commerciële teams."
         ]
       },
@@ -233,6 +230,13 @@
         "year": "2025",
         "description": "Eerste plaats behaald voor de Case Van Havermaet tijdens de Nacht van de Ondernemende Student (NVDOS 2025), met een gestructureerde technische en zakelijke strategie onder strakke tijdsdruk."
       }
+    ],
+    "nowTitle": "Nu",
+    "nowUpdated": "Bijgewerkt nov. 2026",
+    "nowItems": [
+      "AI-alerttriage van schaduwmodus naar echte SOC-tickets brengen, als adviserende notities die analisten naast hun eigen oordeel kunnen leggen.",
+      "Ondertekende, goedgekeurde klantcontext toevoegen, zodat het model een aangekondigde pentest kan onderscheiden van een echte aanval.",
+      "Master Cybersecurity aan University West."
     ]
   },
   "skills": {
@@ -265,10 +269,10 @@
   "projects": {
     "badge": "GESELECTEERD WERK // CASE STUDIES",
     "heading": "Engineering Case Studies",
-    "subheading": "AI-workflowplatformen, multi-cloud infrastructuur, immutable GitOps-clusters en verharde DevSecOps-architecturen.",
+    "subheading": "Projecten uit mijn opleiding Cloud & Cybersecurity aan Thomas More: Kubernetes-platformen, multi-cloud infrastructure as code, veilige AWS- en Azure-architecturen en edge-ML.",
     "closeLightbox": "Sluiten",
     "filterAria": "Filter projecten",
-    "technicalOutcome": "Technisch resultaat",
+    "technicalOutcome": "Resultaat",
     "viewRepository": "Bekijk repository",
     "caseStudy": "Case study",
     "openCaseStudy": "Lees case study",
@@ -307,91 +311,91 @@
     "noMatch": "Geen projecten gevonden in deze categorie.",
     "p9": {
       "title": "Cloudway AI Workflow Integration Platform",
-      "description": "Een dynamisch, configuratiegestuurd AI-workflow- en cloudintegratieplatform ontworpen en gebouwd met Cloudway (Team Icarus-M2), met focus op betrouwbaarheid, auditeerbaarheid, beveiliging en policy-compliance.",
-      "context": "Enterprise-teams die AI-gestuurde automatisatie inzetten, hebben een schaalbare cloudintegratielaag nodig die beveiligingspolicies afdwingt, volledige audittrails bewaart en nieuwe connectoren ondersteunt zonder risicovolle herdeployments.",
-      "background": "Gebouwd in samenwerking met Cloudway als Team Icarus-M2, met een ontkoppeld configuratieplatform en een dynamische AI-workfloworchestrator waarin routering, modelpolicies en compliancecontroles declaratief beheerd worden.",
-      "realizations": "Een schaalbare cloudintegratiegateway, policy-conforme configuratielaag, dynamische AI-workfloworchestrator met traceerbare statusopslag en realtime security- en SLA-telemetrie opgeleverd.",
-      "metrics": "Policy-conforme configuratiegestuurde AI-orkestratie met end-to-end auditeerbaarheid",
-      "learnings": "Verdiepte praktijkervaring opgedaan met policy-first cloudintegratiearchitecturen — de balans tussen flexibele AI-workflows, strikte toegangsgrenzen, deterministische compliancevalidatie en heldere operationele telemetrie.",
-      "teamRole": "Team Icarus-M2 · Gebouwd met Cloudway",
-      "personalContribution": "Mede-architect van de schaalbare cloudintegratielaag, het policy-conforme configuratiemodel, de beveiligingskaders en de observability-telemetriepijplijn."
+      "description": "Een projectweek van drie weken voor Cloudway als Team Icarus-M2: een integratielaag en een beheerplatform waarmee zakelijke gebruikers AI-workflows configureren zonder code te schrijven.",
+      "context": "Cloudway wilde dat organisaties AI-workflows betrouwbaar, auditeerbaar en conform hun policies kunnen gebruiken, zonder diepe technische kennis te vragen van wie ze configureert.",
+      "background": "Het gedrag van een workflow staat in configuratie in plaats van in code, zodat een workflow kan veranderen zonder nieuwe deploy. Backend-, security-, AI- en applicatiewerk werd over het team verdeeld en in de laatste week tot één platform samengebracht.",
+      "realizations": "Op het einde van de projectweek draaiden de AI-pijplijnen, logica-units, integraties, security en metrics als één platform, en de klant was tevreden met het resultaat.",
+      "metrics": "Live op het einde van de projectweek en aanvaard door de klant.",
+      "learnings": "Bouwen voor een echte klant met een vaste deadline van drie weken, in een team waar backend-, security-, AI- en applicatiewerk op elkaar moesten aansluiten.",
+      "teamRole": "Team Icarus-M2 (7 personen) · Gebouwd met Cloudway",
+      "personalContribution": "Werkte aan de cloudintegratielaag en de security-guardrails ervan."
     },
     "p7": {
       "title": "Hybrid Cloud Platform: GitOps & Talos Linux",
-      "description": "Enterprise-grade Kubernetes-platform gebouwd op immutable Talos Linux en beheerd via ArgoCD, met eBPF-netwerken en gerepliceerde NVMe-opslag.",
-      "context": "On-premise infrastructuur schalen met behoud van cloudgelijkwaardige beveiliging over immutable compute-nodes en hybride clouddiensten.",
-      "background": "Een zelfherstellende, onveranderlijke Kubernetes-fundering ontworpen op Talos Linux, waarbij de volledige levenscyclus geautomatiseerd is via ArgoCD 'App of Apps', Crossplane AWS-provisioning en Vault-gestuurde External Secrets.",
-      "realizations": "Een immutable, API-gestuurd platform uitgerold met Cilium eBPF-netwerken, Garage S3-opslag, Deepfence CNAPP-scanning, Litmus chaos-experimenten en Prometheus/OpenTelemetry-observability.",
-      "metrics": "70% snellere infrastructuurprovisioning, 99,95% platformbeschikbaarheid behaald",
-      "learnings": "Diepgaande praktijkervaring opgedaan met immutable OS-clusters zonder SSH-toegang, het debuggen van eBPF-netwerkpolicies, driftbeheer over hybride on-prem/AWS-grenzen via Crossplane en veerkrachtvalidatie met chaos engineering.",
+      "description": "Een individueel Kubernetes-platform op immutable Talos Linux, volledig beheerd via GitOps met ArgoCD en uitgebreid naar AWS met Crossplane.",
+      "context": "On-premise Kubernetes draaien met dezelfde security- en automatiseringsstandaard als de publieke cloud, op nodes die niemand met de hand kan aanpassen.",
+      "background": "Talos Linux heeft geen shell en geen SSH, dus elke wijziging loopt via de API en Git. Het app-of-apps-patroon van ArgoCD installeert het platform, Crossplane maakt AWS-resources aan vanuit dezelfde cluster, en External Secrets haalt credentials uit Vault.",
+      "realizations": "Cilium eBPF-netwerking en network policies, Garage S3-compatibele opslag, Deepfence CNAPP-scanning, observability met Prometheus en OpenTelemetry, en Litmus chaos-experimenten om te testen hoe het platform met fouten omgaat.",
+      "metrics": "Een cluster die vanuit Git heropgebouwd wordt, zonder met de hand aangepaste nodes, met foutafhandeling getest via chaos-experimenten.",
+      "learnings": "Een OS-cluster beheren zonder SSH-toegang, eBPF-network policies debuggen, drift over de grens on-prem/AWS rechtzetten met Crossplane, en veerkracht aantonen met chaos-experimenten in plaats van ze aan te nemen.",
       "teamRole": "Individueel project",
-      "personalContribution": "Volledig zelfstandig de Talos Linux-cluster, GitOps control plane, secret-injectie, hybride AWS-uitbreidingen en security/observability-stack ontworpen en gevalideerd."
+      "personalContribution": "Ontwierp, deployde en valideerde het volledige platform: de Talos-cluster, het GitOps-controlevlak, secret-injectie, de AWS-uitbreiding en de observability- en securitystack."
     },
     "p6": {
-      "title": "Terra-Multi-Cloud: AWS & Azure Orkestratie",
-      "description": "Cross-provider infrastructuurautomatisatie met Terraform om een veerkrachtige multi-cloudapplicatie uit te rollen op AWS en Azure.",
-      "context": "Gefragmenteerde single-clouddeployments leiden vaak tot inconsistente beveiligingsbaselines, dubbel manueel werk en hogere operationele risico's.",
-      "background": "Een geünificeerde Infrastructure as Code-pijplijn gecreëerd met Terraform en Docker die Azure Container Apps voor de serverless API combineert met een AWS ALB + Auto Scaling Group frontend.",
-      "realizations": "Een modulaire multi-cloudorkestratielaag gerealiseerd met private egress via AWS NAT Gateway, Azure Container Registry-integratie en deterministisch statebeheer over beide cloudproviders.",
-      "metrics": "Cross-clouddeployments geautomatiseerd, 80% minder manuele configuratiefouten",
-      "learnings": "Ervaring opgebouwd met cross-provider Terraform state-afhankelijkheden, de verschillende IAM- en netwerkmodellen van AWS en Azure, en het voorkomen van configuratiedrift bij geautomatiseerde containerrollouts.",
+      "title": "Terra-Multi-Cloud: AWS & Azure Orchestration",
+      "description": "Een individueel Terraform-project dat één applicatie over twee clouds uitrolt: de API op Azure Container Apps en de frontend op AWS achter een load balancer.",
+      "context": "Met de hand naar twee providers deployen leidt tot verschillende securitybaselines en herhaalde manuele stappen. Het doel was één codebase die beide kanten elke keer op dezelfde manier uitrolt.",
+      "background": "Terraform-modules per provider en Docker-images die in de pijplijn gebouwd worden: Azure Container Apps met Azure Container Registry voor de API, en een AWS Application Load Balancer met een Auto Scaling Group voor de frontend, met private egress via een NAT-gateway.",
+      "realizations": "Een modulaire opzet die beide clouds vanuit één Terraform-codebase aanmaakt, met geautomatiseerde validatietests.",
+      "metrics": "Beide clouds uitgerold vanuit één codebase, zonder manuele stappen in de console.",
+      "learnings": "Terraform-state en afhankelijkheden over twee providers beheren, werken met hun verschillende IAM- en netwerkmodellen, en drift voorkomen bij geautomatiseerde container-uitrol.",
       "teamRole": "Individueel project",
-      "personalContribution": "Zelfstandig alle Terraform-modules, multi-cloudnetwerktopologieën, Docker-buildworkflows en geautomatiseerde validatietesten opgebouwd."
+      "personalContribution": "Schreef alle Terraform-modules, het multi-cloud netwerkontwerp, de Docker-buildworkflow en de validatietests."
     },
     "p2": {
-      "title": "React-Sec-Ops: Geautomatiseerde 3-Tier DevSecOps",
-      "description": "Hoogbeschikbaar 3-tier webplatform op AWS met focus op DevSecOps-integratie, geautomatiseerde security-scanning en beheerde cloudinfrastructuur.",
-      "context": "Snelle continue applicatielevering verzoenen met zero-trust netwerksegmentatie, geautomatiseerde secret-rotatie en least-privilege IAM op AWS.",
-      "background": "Een veerkrachtige 3-tier architectuur ontworpen met gescheiden CloudFront/S3-presentatie, ECS Fargate-containers achter een SSL-offloading ALB en een Multi-AZ Aurora PostgreSQL-datalaag.",
-      "realizations": "Een reproduceerbare OpenTofu-template opgeleverd met GitHub Actions DevSecOps-gates, strikte security-group-isolatie en automatische credential-rotatie via AWS Secrets Manager.",
-      "metrics": "99,9% applicatiebeschikbaarheid behaald, 60% minder beveiligingskwetsbaarheden",
-      "learnings": "Geleerd hoe security-checks rechtstreeks in CI/CD ingebed worden zonder de releasesnelheid af te remmen, en hoe least-privilege VPC-grenzen ontworpen worden zonder credentials in broncode.",
+      "title": "React-Sec-Ops: een veilige 3-tier applicatie op AWS",
+      "description": "Een React-, Node.js- en PostgreSQL-applicatie op AWS met de kerninfrastructuur in OpenTofu, en een gedocumenteerde oplossing toen het labaccount volledige automatisering blokkeerde.",
+      "context": "Het doel was een volledig geautomatiseerde, veilige 3-tier deployment: netwerksegmentatie, least privilege en geen credentials in de broncode.",
+      "background": "Een React-frontend op S3 en CloudFront, een gecontaineriseerde Node.js/Express-API op ECS Fargate, en Aurora PostgreSQL in geïsoleerde private subnetten. VPC, netwerk, ECS, RDS en ECR worden met OpenTofu uitgerold.",
+      "realizations": "Testen toonde aan dat de rol van het AWS Learner Lab een expliciete Deny heeft op het aanmaken van CodeBuild, CodeCommit en de CloudFront origin access identity, en geen enkele IaC-tool kan dat omzeilen. Ik verplaatste die onderdelen naar een gedocumenteerde manuele stap en hield al de rest in code.",
+      "metrics": "Kerninfrastructuur volledig in OpenTofu, en een platformbeperking aangetoond en gedocumenteerd in plaats van stil omzeild.",
+      "learnings": "Als een deployment faalt: zoek uit of de oorzaak in je code zit of in een policy die je niet kunt veranderen, toon het aan en schrijf het op. Hetzelfde soort beperking kom je tegen in beheerde bedrijfsaccounts.",
       "teamRole": "Individueel project",
-      "personalContribution": "Zelfstandig de volledige OpenTofu IaC-stack, 3-tier AWS-netwerkisolatie, frontend/backend GitHub Actions-pipelines en security-scanning-gates gebouwd."
+      "personalContribution": "Bouwde de OpenTofu-stack, de 3-tier netwerkisolatie en het deploymentmodel, en documenteerde de beperking van het Learner Lab."
     },
     "p8": {
-      "title": "Hoge-Beschikbaarheid Infrastructuur Hardening",
-      "description": "Hoogbeschikbare, production-hardened deployment van BookStack op AWS met Pulumi (Python) en GitLab CI/CD met focus op observability en disaster recovery.",
-      "context": "Manuele deployments, blootgestelde subnetten en beperkte zichtbaarheid zorgden voor kwetsbare beschikbaarheid bij een intern BookStack-kennisplatform.",
-      "background": "Samengewerkt in een 3-koppige Infrastructure as Code-challenge om een veerkrachtige AWS-deployment te bouwen met Pulumi (Python), GitLab CI/CD, gescheiden publieke/private subnetten en Multi-AZ RDS.",
-      "realizations": "Een hoogbeschikbare ECS Fargate-cluster geoperationaliseerd met automatische failover, Secrets Manager-integratie en reproduceerbare GitLab CI/CD-pijplijnen zonder manuele serverconfiguratie.",
-      "metrics": "99,99% uptime behaald, 60% lager deploymentrisico",
-      "learnings": "Samenwerkingsgericht IaC-beheer versterkt — gedeelde Pulumi-stacks zuiver beheren binnen een team, infrastructuur merge requests reviewen en failover-scenario's grondig testen voor go-live.",
-      "teamRole": "Teamproject (3 leden) — Cloud & IaC Lead",
-      "personalContribution": "Leidde de Pulumi (Python) VPC- en subnetarchitectuur, ECS Fargate auto-recovery-configuratie, AWS Secrets Manager-integratie en failover-testen."
+      "title": "High-Availability Infrastructure Hardening",
+      "description": "Een infrastructure-as-code-uitdaging met drie: BookStack uitrollen op AWS met Pulumi (Python) en GitLab CI/CD, hoogbeschikbaar en zonder manuele serverconfiguratie.",
+      "context": "Manuele deployments, blootgestelde subnetten en weinig operationeel inzicht maakten een intern BookStack-kennisplatform kwetsbaar.",
+      "background": "Publieke en private subnetten, ECS Fargate over meerdere availability zones en een Multi-AZ RDS-database, allemaal gedefinieerd in Pulumi (Python) en uitgerold via GitLab CI/CD.",
+      "realizations": "Secrets komen uit AWS Secrets Manager, de containers herstellen automatisch, en de pijplijn rolt de volledige stack uit zonder manuele serverconfiguratie.",
+      "metrics": "Enkel via de pijplijn uitgerold, met failover getest vóór de overdracht.",
+      "learnings": "Als team werken aan een gedeelde Pulumi-stack, infrastructuur-merge-requests reviewen, en failover testen voor je erop rekent.",
+      "teamRole": "Teamproject (3 personen) · Cloud & IaC-lead",
+      "personalContribution": "Leidde het VPC- en subnetontwerp in Pulumi, de herstelconfiguratie van ECS Fargate, de integratie met Secrets Manager en de failovertests."
     },
     "p5": {
-      "title": "Edge MLOps: AI-Gedreven Slim Brugbesturingssysteem",
-      "description": "Enterprise-grade IoT-infrastructuur voor maritiem verkeer via edge-deployed ML-modellen, geluidsclassificatie en computer vision.",
-      "context": "Maritieme brugbediening vereist betrouwbare vaartuigdetectie met lage latentie, ook bij wisselende cloudconnectiviteit — wat lokale edge-inferentie en continue monitoring vergt.",
-      "background": "Gebouwd in een multidisciplinair team waarbij 4K-videostreams en akoestische sensorarrays gecombineerd worden om brugactuaties veilig aan de edge te automatiseren.",
-      "realizations": "Een multimodale inferentiepijplijn opgezet die YOLOv8-visie en geluidsclassificatie koppelt aan DVC/MLflow-modelversionering en Prometheus/Grafana edge-telemetrie.",
-      "metrics": "95% nauwkeurigheid bij realtime detectie, 70% minder vals-positieven",
-      "learnings": "De praktische afwegingen geleerd van modelkwantisatie op beperkte edge-hardware, reproduceerbare modelregistries met MLflow/DVC en het instrumenteren van realtime sensorpijplijnen met Prometheus.",
-      "teamRole": "Teamproject — Edge Infrastructure & MLOps Engineer",
-      "personalContribution": "Ontwikkelde de gecontaineriseerde edge-deploymentpijplijn, DVC/MLflow-modelregistry-integratie en Prometheus/Grafana-telemetriedashboards in samenwerking met teamgenoten."
+      "title": "Edge MLOps: AI-gestuurde slimme brugbediening",
+      "description": "Een teamproject dat de reactie van een brug op passerende schepen automatiseert met camera- en geluidsdetectie op edge-hardware.",
+      "context": "Brugbediening vraagt betrouwbare scheepsdetectie met lage latency, ook als de cloudverbinding wegvalt, dus de inferentie moet aan de edge draaien en daar gemonitord worden.",
+      "background": "Een multidisciplinair team combineerde optische video en akoestische sensoren om beslissingen over de brugbediening veilig aan de edge te ondersteunen.",
+      "realizations": "Een multimodale pijplijn met YOLOv8-beeldherkenning en akoestische classificatie, modelversiebeheer met DVC en MLflow, en telemetrie met Prometheus/Grafana op het edge-toestel.",
+      "metrics": "Beeld- en geluidsmodellen die op het edge-toestel draaien, met versiebeheer en monitoring.",
+      "learnings": "De afwegingen bij het kwantiseren van modellen voor beperkte edge-hardware, een reproduceerbaar modelregister met MLflow en DVC, en realtime sensorpijplijnen instrumenteren met Prometheus.",
+      "teamRole": "Teamproject · Edge-infrastructuur & MLOps",
+      "personalContribution": "Bouwde de gecontaineriseerde edge-deploymentpijplijn, de integratie met het DVC/MLflow-modelregister en de Prometheus/Grafana-dashboards, en werkte met teamgenoten aan de modeltraining."
     },
     "p3": {
-      "title": "Azure Platform: Modulaire Bicep-Flex",
-      "description": "Modulair Infrastructure as Code (IaC) framework voor Azure met geautomatiseerde compliance-checks en gestandaardiseerde security-benchmarks.",
-      "context": "Cloudautomatiseringsproject voor het herhaalbaar en compliant uitrollen van een gecontaineriseerde Python Flask CRUD-applicatie op Microsoft Azure.",
-      "background": "Manuele Azure-configuraties vervangen door modulaire Azure Bicep-templates met gescheiden private/publieke subnetten, Network Security Groups en gecentraliseerde logging.",
-      "realizations": "Een volledig geautomatiseerde Bicep-deploymentflow gebouwd met templatevalidatie en Azure Policy-compliancechecks op basis van Azure Security Benchmark v3.",
-      "metrics": "65% kortere deploymenttijd, 100% naleving van Azure Security Benchmark v3",
-      "learnings": "Een gestructureerde aanpak ontwikkeld voor modulaire Bicep-parameterisatie, geautomatiseerde what-if-validatie vooraf en het rechtstreeks verankeren van security-compliance in IaC-templates.",
+      "title": "Bicep-Flex: Flask-app op Azure met Bicep",
+      "description": "Een gecontaineriseerde Flask CRUD-app op Azure uitgerold met Bicep: de app in een privaat subnet, een publieke load balancer ervoor, en registry-toegang die alleen kan pullen.",
+      "context": "Leren hoe je een gecontaineriseerde applicatie herhaalbaar naar Azure uitrolt, met netwerkisolatie vanaf het begin in plaats van achteraf.",
+      "background": "Bicep-templates maken een VNet met aparte publieke en private subnetten en een network security group op elk. De app draait in Azure Container Instances in het private subnet; enkel de Azure Load Balancer heeft een publiek IP.",
+      "realizations": "Azure Container Registry bewaart de image met een pull-only token voor de container-instance, en de containerlogs gaan naar een Log Analytics-workspace.",
+      "metrics": "De volledige omgeving komt uit Bicep-templates, en de app heeft zelf geen publiek IP.",
+      "learnings": "Geef elk onderdeel enkel de toegang die het nodig heeft (een pull-only registry-token in plaats van admin-credentials), en zet het publieke toegangspunt vóór een private workload.",
       "teamRole": "Individueel project",
-      "personalContribution": "Volledig zelfstandig de modulaire Azure Bicep-templates, netwerkbeveiligingstopologie, Flask-containerdeployment en Azure Policy-validatieregels geschreven."
+      "personalContribution": "Schreef de Bicep-templates, het netwerk- en NSG-ontwerp, en de stappen voor containerbuild en -deployment."
     },
     "p1": {
-      "title": "Secure Edge Node: Smart Parcel Ecosystem",
-      "description": "Gedistribueerde IoT-architectuur met beveiligde inter-node-communicatie, centraal statusbeheer en gecontaineriseerde locker-controllers.",
-      "context": "Gedistribueerde edge IoT-toestellen voor fysieke pakketkluizen vereisen manipulatiebestendige authenticatie en betrouwbare statussynchronisatie tussen nodes.",
-      "background": "Ontwikkeld binnen een multidisciplinair engineeringteam om een veerkrachtig smart-lockerecosysteem te ontwerpen volgens zero-trust-principes tussen edge-controllers en centraal beheer.",
-      "realizations": "Een event-driven synchronisatieflow gebouwd met gecontaineriseerde edge-controllers, mutual TLS-handshakes en encryptie op hardwareniveau.",
-      "metrics": "Geen beveiligingslekken in penetratietesten, 40% lagere synchronisatielatentie",
-      "learnings": "Praktische ervaring opgedaan met certificaatbeheer voor mutual TLS op beperkte edge-hardware en het oplossen van race conditions in gedistribueerde statussynchronisatie.",
-      "teamRole": "Teamproject — Security & Edge Systems Engineer",
-      "personalContribution": "Ontwierp en implementeerde de mutual TLS-authenticatie tussen edge-nodes, containeriseerde de locker-controllerservices en bouwde de statussynchronisatielaag."
+      "title": "Secure Edge Node: slim pakketkluissysteem",
+      "description": "Een IoT-teamproject: slimme pakketkluizen waarvan de edge-controllers elkaar authenticeren met mutual TLS.",
+      "context": "Edge-toestellen die fysieke toegang tot pakketten regelen, hebben authenticatie nodig die bestand is tegen manipulatie, en hun status moet over alle nodes gelijk blijven.",
+      "background": "Gebouwd in een multidisciplinair engineeringteam, met zero-trust-principes tussen de verspreide kluiscontrollers en het centrale beheer.",
+      "realizations": "Gecontaineriseerde kluiscontrollers, mutual TLS tussen de nodes, en een event-driven synchronisatie van de kluisstatus.",
+      "metrics": "Kluiscontrollers die enkel peers met een geldig certificaat aanvaarden.",
+      "learnings": "Certificaatbeheer voor mutual TLS op beperkte hardware, en race conditions debuggen in gedistribueerde statussynchronisatie.",
+      "teamRole": "Teamproject · Security & edge-systemen",
+      "personalContribution": "Implementeerde mutual TLS tussen de edge-nodes, containeriseerde de kluiscontrollerservices en bouwde de laag voor statussynchronisatie."
     }
   },
   "cv": {
@@ -443,10 +447,10 @@
     "intro": "Interesse in DevSecOps, Azure IaC, self-hosted AI-infrastructuur of SOC-automatisatie? Neem hieronder rechtstreeks contact op.",
     "statusBadge": "VanRoey · University West",
     "statusTitle": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
-    "statusNote": "Open voor technische samenwerkingen, architectuurgesprekken en vakgenotennetwerking in België en Europa.",
+    "statusNote": "Open voor gesprekken over DevSecOps, platform engineering en AI-infrastructuur.",
     "availabilityBadge": "Actief · Turnhout / Hybride",
     "availabilityTitle": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
-    "availabilityNote": "Gevestigd in Vorselaar, België — open voor technische samenwerkingen, security-architectuurgesprekken en netwerking.",
+    "availabilityNote": "Gevestigd in Vorselaar, België. Open voor gesprekken over DevSecOps, platform engineering en AI-infrastructuur.",
     "locationLabel": "Locatie",
     "locationValue": "Vorselaar, Vlaams Gewest, België",
     "emailLabel": "E-mail",

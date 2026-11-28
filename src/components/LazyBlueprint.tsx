@@ -18,7 +18,7 @@ const Spinner: React.FC = () => (
 
 /**
  * Lazy React Flow diagram. Previews (`preview`) additionally wait until they
- * are within 400px of the viewport before mounting, so off-screen cards don't
+ * are within 900px (about one screen) of the viewport before mounting, so off-screen cards don't
  * add thousands of DOM nodes and main-thread work to the initial page load.
  */
 const LazyBlueprint: React.FC<BlueprintProps> = (props) => {
@@ -39,7 +39,7 @@ const LazyBlueprint: React.FC<BlueprintProps> = (props) => {
           observer.disconnect();
         }
       },
-      { rootMargin: "400px 0px" },
+      { rootMargin: "900px 0px" },
     );
     observer.observe(el);
     return () => observer.disconnect();

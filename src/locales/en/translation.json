@@ -65,7 +65,7 @@
   "vanroey": {
     "eyebrow": "PRODUCTION SYSTEMS // VANROEY · FEB 2026 – PRESENT · TURNHOUT, BELGIUM (HYBRID)",
     "heading": "SOC Automation & Self-Hosted AI Infrastructure",
-    "summary": "Building and running the automation platform behind VanRoey's Security Operations Center: from the SOAR pipeline enriching SentinelOne alerts, to the 4-repo Azure IaC platform it runs on, to a self-hosted vLLM stack on NVIDIA DGX Spark that helps triage alerts.",
+    "summary": "I build and run the automation platform behind VanRoey's Security Operations Center: the SOAR pipeline that turns SentinelOne alerts into enriched tickets, the Azure infrastructure it runs on, and a self-hosted LLM that gives analysts a second opinion on each alert.",
     "pillarsLabel": "VanRoey Production Platform Pillars",
     "pillarIndex": "PILLAR {{index}} / {{total}}",
     "architectureLabel": "Architecture",
@@ -82,34 +82,34 @@
       "aiTriage": {
         "tabMeta": "vLLM · DGX Spark",
         "tabTitle": "AI Alert Triage",
-        "title": "Self-Hosted AI Alert Triage on NVIDIA DGX Spark",
+        "title": "Self-Hosted AI Alert Triage",
         "scope": "Inference · Evaluation · Safe Rollouts",
-        "architecture": "Self-hosted vLLM inference stack running on NVIDIA DGX Spark with NVFP4 and FP8 quantized models, speculative decoding, majority voting across inference passes, schema-constrained structured outputs, and RAG context retrieval to assist SOC analysts during alert triage.",
-        "security": "An automated evaluation harness benchmarks candidate models and prompt revisions directly against historical analyst verdicts before promotion. Recipe-based model rollouts gate every change behind smoke tests with automatic rollback on regression."
+        "architecture": "Open-weight models served with vLLM on an NVIDIA DGX Spark, so alert data stays on our own hardware. A triage worker reads each new alert from a queue, asks the model for several independent verdicts in one request and forces the answer into a JSON schema. When the votes disagree, the alert goes to an analyst as 'needs review' instead of being settled by majority. The result is an advisory note on the ticket: the AI never closes, suppresses or re-prioritises anything.",
+        "security": "Every model change is a pull request against a pinned recipe (image digest, model revision). Merging deploys it through CI, runs a smoke test with the production request shape and rolls back automatically on failure. A benchmark harness scores models and prompts against analyst-labelled alerts (I found and removed analyst verdicts that had leaked into the test inputs), and a nightly job compares production verdicts with what analysts actually decided."
       },
       "azureIac": {
         "tabMeta": "OpenTofu · Terragrunt",
-        "tabTitle": "4-Repo Azure IaC Platform",
-        "title": "End-to-End 4-Repository Microsoft Azure IaC Platform",
-        "scope": "Cloud Foundation · Identity · Secrets",
-        "architecture": "Declarative Microsoft Azure platform managed across four dedicated OpenTofu and Terragrunt repositories — cleanly separating networking, identity, shared data services, and Azure Container Apps workloads for predictable environment promotion.",
-        "security": "Built around Entra ID, Azure Key Vault, and passwordless OIDC workload identity federation so CI/CD pipelines never rely on long-lived static credentials, paired with automated secret rotation across runtime services."
+        "tabTitle": "Azure IaC Platform",
+        "title": "Azure Infrastructure as Code Across Four Repositories",
+        "scope": "Cloud Foundation · Identity · Release Safety",
+        "architecture": "The whole platform (Container Apps, Key Vault, PostgreSQL, RabbitMQ, Valkey and scheduled jobs) is declared in OpenTofu, with Terragrunt running staging and production from one shared module. Every change gets a plan in the pull request and an apply after merge, behind formatting, lint, Trivy, Checkov and Gitleaks gates that may not warn-and-pass.",
+        "security": "No stored deployment credentials: each repository and environment has its own OIDC federated identity in Entra ID, and plan and apply use separate identities. New features ship dark behind switches that default to off, so turning one on is a separate, one-line, reversible change. Shared credentials roll out in two steps (clients learn the new secret first, the server enforces it later), so no repository has to deploy in lockstep."
       },
       "shiftLeft": {
         "tabMeta": "CI/CD Gates · Portal",
         "tabTitle": "Shift-Left CI/CD & Hardening",
-        "title": "Supply-Chain CI/CD Gates & SOC Management Portal Hardening",
+        "title": "Supply-Chain Security Gates & Portal Hardening",
         "scope": "AppSec · Supply Chain · Access Control",
-        "architecture": "GitHub Actions workflows enforce automated security and quality gates on every pull request — combining Trivy container/IaC scanning, Checkov policy checks, Gitleaks secret detection, pip-audit vulnerability checks, dependency pinning, and lint/type ratchets.",
-        "security": "Hardened the internal SOC management portal end to end: closed SSO account-takeover vectors, enforced safe cache serialization, and scoped service-to-service API tokens strictly to least privilege."
+        "architecture": "GitHub Actions runs container, IaC, secret and dependency scanning on every pull request. Third-party actions and hooks are pinned to commit SHAs, and suppressions live in reviewable config files instead of being skipped in the pipeline. Strict lint and type checking came in as a ratchet: existing findings are baselined and new ones fail the build, so the code can only get better.",
+        "security": "On the SOC management portal: an SSO sign-in can no longer take over a local account through a matching email address; the shared cache stores JSON instead of pickled objects, so nothing that can write to the cache can run code in the backend; vendor data is copied by allowlist; read-only jobs use read-only API tokens; and customer facts the AI may rely on need approval by a second person."
       },
       "soarPipeline": {
         "tabMeta": "SentinelOne · RabbitMQ",
         "tabTitle": "Resilient SOC SOAR Pipeline",
-        "title": "Event-Driven SentinelOne SOAR Microservice Pipeline",
-        "scope": "Threat Enrichment · Deduplication · Resilience",
-        "architecture": "Containerized Python and Django microservices orchestrated via RabbitMQ, Redis/Valkey, PostgreSQL, and Docker — ingesting live SentinelOne Singularity alerts, enriching indicators with threat intelligence, and dispatching deduplicated Autotask PSA tickets and Microsoft Teams alerts.",
-        "security": "Engineered to survive transient network drops and broker restarts without dropping alerts, using tuned AMQP heartbeats, automatic PostgreSQL reconnection, health probes, monitoring, and structured incident debriefs."
+        "title": "Event-Driven SentinelOne SOAR Pipeline",
+        "scope": "Enrichment · Deduplication · Resilience",
+        "architecture": "Started as my bachelor thesis and now runs in production: a poller, an enrichment worker and a ticketing engine, connected by RabbitMQ and built from one image. Each alert is enriched with AlienVault OTX, MISP and VirusTotal and becomes an Autotask ticket. A recurring alert adds a note to the existing ticket instead of opening a new one, and priority follows the customer's service tier rather than raw severity.",
+        "security": "Built to fail safely. AMQP heartbeats and reconnect loops survive the cloud dropping idle connections. Errors from outside services are classified as 'try again' or 'the answer is no', so a temporary outage is never cached or turned into a wrong ticket. The AI side-channel is fire-and-forget with a time limit, so it can never block or delay a ticket."
       }
     }
   },
@@ -117,7 +117,7 @@
     "eyebrow": "ENGINEER PROFILE // BACKGROUND & TRAJECTORY",
     "title": "Discipline in systems, security, and operations.",
     "bio1": "I'm Maximus Mukiza — a DevSecOps & AI Infrastructure Engineer at VanRoey in Turnhout, Belgium, while pursuing a Master's Degree in Cybersecurity at University West. I design and operate the infrastructure behind Security Operations: Azure platforms in OpenTofu and Terragrunt, hardened supply-chain CI/CD, resilient SOAR pipelines, and self-hosted vLLM inference on NVIDIA DGX Spark.",
-    "bio2": "My approach is grounded in operational rigor: eliminate manual fragility, verify changes with automated gates and evaluation harnesses, and design systems that degrade gracefully under failure.",
+    "bio2": "How I work: every change goes through automated gates, every rollout has a way back, and every incident gets a written debrief covering what we knew, what happened, why, and what changes next time.",
     "locationLabel": "Location",
     "locationValue": "Vorselaar, Flemish Region, Belgium",
     "currentRoleLabel": "Current Role",
@@ -154,14 +154,11 @@
         "company": "VanRoey",
         "location": "Turnhout, Belgium · Hybrid",
         "period": "Feb 2026 – Present",
-        "summary": "Building and running the automation platform behind VanRoey's Security Operations Center — from the SOAR pipeline enriching SentinelOne alerts, to the 4-repo Azure IaC platform it runs on, to a self-hosted vLLM stack on NVIDIA DGX Spark that helps triage alerts.",
+        "summary": "I build and run the automation platform behind VanRoey's Security Operations Center: the SOAR pipeline, the Azure infrastructure it runs on, and a self-hosted LLM that helps analysts triage alerts.",
         "highlights": [
-          "Architected and operate a self-hosted vLLM inference stack on NVIDIA DGX Spark using NVFP4 and FP8 quantized models, speculative decoding, majority voting, schema-constrained outputs, RAG, an evaluation harness benchmarking models/prompts against analyst verdicts, and recipe-based rollouts with smoke tests and automatic rollback.",
-          "Built and maintain a 4-repository Microsoft Azure Infrastructure as Code platform using OpenTofu and Terragrunt covering Azure Container Apps, Key Vault, Entra ID, OIDC workload identity, and automated secret rotation.",
-          "Implemented shift-left GitHub Actions supply-chain security gates (Trivy, Checkov, Gitleaks, pip-audit), strict dependency pinning, and lint/type ratchets across platform repositories.",
-          "Hardened the internal SOC management portal with SSO account-takeover prevention, safe cache serialization, and least-privilege API token scoping.",
-          "Engineered a resilient event-driven SOC SOAR microservice pipeline (Python, Django, RabbitMQ, Redis/Valkey, PostgreSQL, Docker) enriching live SentinelOne alerts with threat intelligence and creating deduplicated Autotask tickets and Microsoft Teams notifications.",
-          "Built production reliability into the SOAR runtime with AMQP heartbeats, automatic database reconnection, smoke tests, monitoring, and structured incident debriefs."
+          "Designed and built the SOC's SOAR pipeline (Python, RabbitMQ, Valkey, PostgreSQL, Docker), starting as my bachelor thesis: it enriches SentinelOne alerts with threat intelligence and opens Autotask tickets without duplicates.",
+          "Run AI alert triage on a self-hosted LLM (vLLM on an NVIDIA DGX Spark): advisory verdicts from several votes per alert with schema-constrained output, an evaluation harness against analyst verdicts, and model rollouts through CI with smoke tests and automatic rollback.",
+          "Manage the Azure platform as code (OpenTofu, Terragrunt, OIDC workload identity) behind shift-left GitHub Actions gates (Trivy, Checkov, Gitleaks, pip-audit), and hardened the SOC portal with SSO account-takeover prevention, JSON-only caching and least-privilege API tokens."
         ]
       },
       {
@@ -171,7 +168,7 @@
         "period": "Jun 2025 – Aug 2025",
         "summary": "Supported operational logistics and technical customer service, streamlining weekly order tracking and data structure.",
         "highlights": [
-          "Processed and tracked 800+ delivery orders per week, improving operational data organization and reducing manual errors.",
+          "Processed and tracked weekly delivery orders in Excel, keeping order data organised and reducing processing errors.",
           "Resolved technical client inquiries via email and collaborated across logistics and sales teams."
         ]
       },
@@ -233,6 +230,13 @@
         "year": "2025",
         "description": "Awarded first place for the Case Van Havermaet challenge during Nacht van de Ondernemende Student (NVDOS 2025), delivering a structured technical and business strategy under tight time constraints."
       }
+    ],
+    "nowTitle": "Now",
+    "nowUpdated": "Updated Nov 2026",
+    "nowItems": [
+      "Moving AI alert triage from shadow mode onto real SOC tickets, as advisory notes analysts can check against their own verdict.",
+      "Adding signed, approved customer context so the model can tell an announced pentest from a real attack.",
+      "MSc Cybersecurity at University West."
     ]
   },
   "skills": {
@@ -265,10 +269,10 @@
   "projects": {
     "badge": "SELECTED ENGINEERING WORK // CASE STUDIES",
     "heading": "Engineering Case Studies",
-    "subheading": "AI workflow platforms, multi-cloud infrastructure, immutable GitOps clusters, and hardened DevSecOps architectures.",
+    "subheading": "Projects from my Cloud & Cybersecurity degree at Thomas More: Kubernetes platforms, multi-cloud infrastructure as code, secure AWS and Azure architectures, and edge ML.",
     "closeLightbox": "Close",
     "filterAria": "Filter projects",
-    "technicalOutcome": "Technical Outcome",
+    "technicalOutcome": "Outcome",
     "viewRepository": "View Repository",
     "caseStudy": "Case Study",
     "openCaseStudy": "Read Case Study",
@@ -307,91 +311,91 @@
     "noMatch": "No projects found for this category.",
     "p9": {
       "title": "Cloudway AI Workflow Integration Platform",
-      "description": "Architected a dynamic, config-driven AI workflow and cloud integration platform with Cloudway (Team Icarus-M2), engineered for enterprise reliability, auditability, security, and policy compliance.",
-      "context": "Enterprise teams adopting AI-assisted automation need a scalable cloud integration layer that enforces security policies, maintains full execution audit trails, and adapts to new connectors without risky code redeployments.",
-      "background": "Built in collaboration with Cloudway as Team Icarus-M2, designing a decoupled configuration plane and dynamic AI workflow orchestrator where routing rules, model policies, and compliance checks are declaratively governed.",
-      "realizations": "Delivered a scalable cloud integration gateway, policy-compliant configuration plane, dynamic AI workflow orchestrator with traceable state persistence, and real-time security and SLA telemetry.",
-      "metrics": "Policy-compliant config-driven AI orchestration with end-to-end execution auditability",
-      "learnings": "Deepened hands-on expertise in policy-first cloud integration architectures — balancing dynamic AI workflow flexibility with strict access boundaries, deterministic compliance validation, and transparent operational telemetry.",
-      "teamRole": "Team Icarus-M2 · Built with Cloudway",
-      "personalContribution": "Co-architected the scalable cloud integration layer, policy-compliant configuration plane, security guardrails, and observability telemetry pipeline."
+      "description": "A three-week project week for Cloudway as Team Icarus-M2: an integration layer and a management platform that let business users configure AI-driven workflows without writing code.",
+      "context": "Cloudway wanted organisations to use AI-driven workflows in a way that is reliable, auditable and policy-compliant, without asking deep technical expertise from the people who configure them.",
+      "background": "Workflow behaviour is defined in configuration rather than code, so a workflow can change without a redeploy. Backend, security, AI and application work were split across the team and brought together into one platform in the final week.",
+      "realizations": "The AI pipelines, logic units, integrations, security and metrics ran as one platform at the end of the project week, and the client was satisfied with the result.",
+      "metrics": "Live at the end of the project week and accepted by the client.",
+      "learnings": "Building for a real client on a fixed three-week deadline, in a team where backend, security, AI and application work had to fit together.",
+      "teamRole": "Team Icarus-M2 (7 people) · Built with Cloudway",
+      "personalContribution": "Worked on the cloud integration layer and its security guardrails."
     },
     "p7": {
       "title": "Hybrid Cloud Platform: GitOps & Talos Linux",
-      "description": "Enterprise-grade Kubernetes foundation built on immutable Talos Linux and managed via ArgoCD, featuring eBPF-powered networking and replicated NVMe storage.",
-      "context": "Scaling on-premise infrastructure while maintaining security parity with public cloud environments across immutable compute nodes and hybrid cloud services.",
-      "background": "Designed a self-healing, immutable Kubernetes foundation using Talos Linux, automating the entire platform lifecycle through ArgoCD 'App of Apps' patterns, Crossplane AWS provisioning, and Vault-backed External Secrets.",
-      "realizations": "Architected an immutable, API-driven platform with Cilium eBPF networking, Garage S3 storage, Deepfence CNAPP scanning, Litmus chaos experiments, and Prometheus/OpenTelemetry observability.",
-      "metrics": "Reduced infrastructure provisioning time by 70%, achieved 99.95% platform uptime",
-      "learnings": "Gained deep hands-on experience designing immutable OS clusters without SSH access, troubleshooting eBPF network policies, reconciling drift across hybrid on-prem/AWS boundaries with Crossplane, and validating resilience through chaos engineering.",
+      "description": "An individual Kubernetes platform on immutable Talos Linux, managed entirely through GitOps with ArgoCD and extended to AWS with Crossplane.",
+      "context": "Run on-premise Kubernetes with the same security and automation standards as the public cloud, on nodes nobody can change by hand.",
+      "background": "Talos Linux has no shell and no SSH, so every change goes through its API and Git. ArgoCD's app-of-apps pattern installs the platform, Crossplane provisions AWS resources from the same cluster, and External Secrets pulls credentials from Vault.",
+      "realizations": "Cilium eBPF networking and network policies, Garage S3-compatible storage, Deepfence CNAPP scanning, Prometheus and OpenTelemetry observability, and Litmus chaos experiments to test how the platform handles failure.",
+      "metrics": "A cluster that is rebuilt from Git, with no hand-edited nodes, and failure handling tested with chaos experiments.",
+      "learnings": "Running an OS cluster without SSH access, troubleshooting eBPF network policies, reconciling drift across the on-prem/AWS boundary with Crossplane, and validating resilience with chaos experiments instead of assuming it.",
       "teamRole": "Individual Project",
-      "personalContribution": "Solely architected, deployed, and validated the entire Talos Linux cluster, GitOps control plane, secret injection flow, hybrid AWS extensions, and observability/security stack."
+      "personalContribution": "Designed, deployed and validated the whole platform: the Talos cluster, the GitOps control plane, secret injection, the AWS extension and the observability and security stack."
     },
     "p6": {
       "title": "Terra-Multi-Cloud: AWS & Azure Orchestration",
-      "description": "Cross-provider infrastructure automation using Terraform to deploy a resilient multi-cloud application across AWS and Azure.",
-      "context": "Fragmented single-vendor cloud deployments frequently lead to inconsistent security baselines, duplicated manual steps, and higher operational risk.",
-      "background": "Created a unified Infrastructure as Code deployment pipeline using Terraform and Docker that provisions Azure Container Apps for the serverless API alongside an AWS ALB + Auto Scaling Group frontend.",
-      "realizations": "Built a modular multi-cloud orchestration layer with private egress via AWS NAT Gateway, Azure Container Registry integration, and deterministic state management across both cloud providers.",
-      "metrics": "Automated cross-cloud deployments, reducing manual configuration errors by 80%",
-      "learnings": "Mastered managing cross-provider Terraform state dependencies, handling differing IAM and networking models between AWS and Azure, and preventing configuration drift during automated container rollouts.",
+      "description": "An individual Terraform project that deploys one application across two clouds: the API on Azure Container Apps and the frontend on AWS behind a load balancer.",
+      "context": "Deploying to two providers by hand leads to different security baselines and repeated manual steps. The goal was one codebase that deploys both sides the same way every time.",
+      "background": "Terraform modules per provider and Docker images built in the pipeline: Azure Container Apps with Azure Container Registry for the API, and an AWS Application Load Balancer with an Auto Scaling Group for the frontend, with private egress through a NAT gateway.",
+      "realizations": "A modular setup that provisions both clouds from one Terraform codebase, with automated validation tests.",
+      "metrics": "Both clouds deployed from one codebase, without manual console steps.",
+      "learnings": "Managing Terraform state and dependencies across two providers, working with their different IAM and networking models, and preventing drift during automated container rollouts.",
       "teamRole": "Individual Project",
-      "personalContribution": "Independently authored all Terraform modules, multi-cloud networking topologies, Docker build workflows, and automated validation tests."
+      "personalContribution": "Wrote all Terraform modules, the multi-cloud network design, the Docker build workflow and the validation tests."
     },
     "p2": {
-      "title": "React-Sec-Ops: Automated 3-Tier DevSecOps",
-      "description": "High-availability 3-tier web platform on AWS emphasizing DevSecOps integration, automated CI/CD security scanning, and managed cloud infrastructure.",
-      "context": "Balancing fast continuous application delivery with zero-trust network segmentation, automated secret rotation, and least-privilege IAM on AWS.",
-      "background": "Designed a resilient 3-tier architecture separating CloudFront/S3 presentation, ECS Fargate application containers behind an SSL-offloading ALB, and a Multi-AZ Aurora PostgreSQL data tier.",
-      "realizations": "Delivered a reproducible OpenTofu template with GitHub Actions DevSecOps gates, strict security group isolation, and automated credential rotation via AWS Secrets Manager.",
-      "metrics": "Achieved 99.9% application availability, reduced security vulnerabilities by 60%",
-      "learnings": "Learned how to embed security checks directly into CI/CD without slowing release velocity, and how to design least-privilege VPC boundaries where database credentials never touch source control.",
+      "title": "React-Sec-Ops: A Secure 3-Tier Application on AWS",
+      "description": "A React, Node.js and PostgreSQL application on AWS with the core infrastructure in OpenTofu, and a documented workaround when the lab account blocked full automation.",
+      "context": "The goal was a fully automated, secure 3-tier deployment: network segmentation, least privilege and no credentials in source code.",
+      "background": "A React frontend on S3 and CloudFront, a containerised Node.js/Express API on ECS Fargate, and Aurora PostgreSQL in isolated private subnets. VPC, networking, ECS, RDS and ECR are deployed with OpenTofu.",
+      "realizations": "Testing showed the AWS Learner Lab role has an explicit Deny on creating CodeBuild, CodeCommit and the CloudFront origin access identity, which no IaC tool can override. I moved those parts to a documented manual step and kept everything else in code.",
+      "metrics": "Core infrastructure fully in OpenTofu, and a platform limit proven and documented instead of silently worked around.",
+      "learnings": "When a deployment fails, find out whether the cause is your code or a policy you can't change, prove it, and write it down. The same kind of constraint shows up in managed enterprise accounts.",
       "teamRole": "Individual Project",
-      "personalContribution": "Independently engineered the OpenTofu IaC stack, 3-tier AWS network isolation, frontend/backend GitHub Actions pipelines, and automated security scanning gates."
+      "personalContribution": "Built the OpenTofu stack, the 3-tier network isolation and the deployment model, and documented the Learner Lab limitation."
     },
     "p8": {
       "title": "High-Availability Infrastructure Hardening",
-      "description": "High-availability, production-hardened deployment of BookStack on AWS using Pulumi (Python) and GitLab CI/CD with focus on observability and disaster recovery.",
-      "context": "Manual deployments, exposed subnets, and limited operational visibility caused fragile uptime for an internal BookStack knowledge platform.",
-      "background": "Collaborated in a 3-person Infrastructure as Code challenge to engineer a resilient AWS deployment using Pulumi (Python) and GitLab CI/CD with isolated public/private subnets and Multi-AZ RDS.",
-      "realizations": "Operationalized a high-availability ECS Fargate cluster with automated failover, Secrets Manager integration, and reproducible GitLab CI/CD pipelines eliminating manual server configuration.",
-      "metrics": "Achieved 99.99% uptime, reduced deployment risk by 60%",
-      "learnings": "Strengthened collaborative IaC practices — managing shared Pulumi stacks cleanly across team members, reviewing infrastructure merge requests, and verifying failover behavior before cutover.",
-      "teamRole": "Team Project (3 members) — Cloud & IaC Lead",
-      "personalContribution": "Led the Pulumi (Python) VPC and subnet architecture, ECS Fargate auto-recovery configuration, AWS Secrets Manager integration, and failover testing."
+      "description": "A three-person infrastructure-as-code challenge: deploy BookStack on AWS with Pulumi (Python) and GitLab CI/CD, highly available and without manual server setup.",
+      "context": "Manual deployments, exposed subnets and little operational visibility made an internal BookStack knowledge platform fragile.",
+      "background": "Public and private subnets, ECS Fargate across availability zones and a Multi-AZ RDS database, all defined in Pulumi (Python) and deployed by GitLab CI/CD.",
+      "realizations": "Secrets come from AWS Secrets Manager, the containers recover automatically, and the pipeline deploys the whole stack without any manual server configuration.",
+      "metrics": "Deployed by pipeline only, with failover tested before handover.",
+      "learnings": "Working on a shared Pulumi stack as a team, reviewing infrastructure merge requests, and testing failover before relying on it.",
+      "teamRole": "Team project (3 people) · Cloud & IaC lead",
+      "personalContribution": "Led the VPC and subnet design in Pulumi, the ECS Fargate recovery configuration, the Secrets Manager integration and the failover tests."
     },
     "p5": {
       "title": "Edge MLOps: AI-Driven Smart Bridge Control",
-      "description": "Enterprise-grade IoT infrastructure automating maritime traffic via edge-deployed ML models, sound classification, and computer vision.",
-      "context": "Maritime bridge operations require low-latency, dependable vessel detection even when cloud connectivity fluctuates — demanding local edge inference with continuous monitoring.",
-      "background": "Built as a multidisciplinary team project combining 4K optical video streams and acoustic sensor arrays to automate bridge actuation decisions safely at the edge.",
-      "realizations": "Architected a multi-modal inference pipeline pairing YOLOv8 vision and acoustic classification with DVC/MLflow model versioning and Prometheus/Grafana edge telemetry.",
-      "metrics": "Achieved 95% accuracy in real-time detection, reduced false positives by 70%",
-      "learnings": "Learned the practical trade-offs of quantizing ML models for constrained edge hardware, structuring reproducible model registries with MLflow/DVC, and instrumenting real-time sensor pipelines with Prometheus.",
-      "teamRole": "Team Project — Edge Infrastructure & MLOps Engineer",
-      "personalContribution": "Engineered the containerized edge deployment pipeline, DVC/MLflow model registry integration, and Prometheus/Grafana telemetry dashboards while collaborating with teammates on model training."
+      "description": "A team project that automates a bridge's response to passing ships with camera and sound detection running on edge hardware.",
+      "context": "Bridge operations need dependable vessel detection with low latency, even when the cloud connection drops, so inference has to run at the edge and be monitored there.",
+      "background": "A multidisciplinary team combined optical video and acoustic sensors to support bridge actuation decisions safely at the edge.",
+      "realizations": "A multi-modal pipeline with YOLOv8 vision and acoustic classification, model versioning with DVC and MLflow, and Prometheus/Grafana telemetry on the edge device.",
+      "metrics": "Vision and audio models running on the edge device, versioned and monitored.",
+      "learnings": "The trade-offs of quantising models for constrained edge hardware, keeping a reproducible model registry with MLflow and DVC, and instrumenting real-time sensor pipelines with Prometheus.",
+      "teamRole": "Team Project · Edge Infrastructure & MLOps",
+      "personalContribution": "Built the containerised edge deployment pipeline, the DVC/MLflow model registry integration and the Prometheus/Grafana dashboards, and worked with teammates on model training."
     },
     "p3": {
-      "title": "Azure Platform: Modular Bicep-Flex",
-      "description": "Modular Infrastructure as Code (IaC) framework for Azure featuring automated compliance checks and standardized security benchmarks.",
-      "context": "Cloud automation project demonstrating repeatable, compliant deployment of a containerized Python Flask CRUD application onto Microsoft Azure.",
-      "background": "Focused on replacing manual Azure setups with modular Azure Bicep templates enforcing private/public subnet separation, Network Security Groups, and centralized logging.",
-      "realizations": "Delivered a fully automated Bicep deployment workflow with template validation and Azure Policy compliance checks enforcing Azure Security Benchmark v3.",
-      "metrics": "Reduced deployment time by 65%, ensured 100% compliance with Azure Security Benchmark v3",
-      "learnings": "Developed a disciplined approach to modular Bicep parameterization, automated pre-deployment what-if validation, and encoding security compliance directly into infrastructure templates.",
+      "title": "Bicep-Flex: Flask App on Azure with Bicep",
+      "description": "A containerised Flask CRUD app deployed to Azure with Bicep: the app in a private subnet, a public load balancer in front, and pull-only registry access.",
+      "context": "Learn to deploy a containerised application to Azure repeatably, with network isolation from the start instead of added later.",
+      "background": "Bicep templates create a VNet with separate public and private subnets and a network security group on each. The app runs in Azure Container Instances in the private subnet; only the Azure Load Balancer has a public IP.",
+      "realizations": "Azure Container Registry holds the image with a pull-only token for the container instance, and container logs go to a Log Analytics workspace.",
+      "metrics": "The whole environment comes from Bicep templates, and the app has no public IP of its own.",
+      "learnings": "Give each component only the access it needs (a pull-only registry token instead of admin credentials), and keep the public entry point in front of a private workload.",
       "teamRole": "Individual Project",
-      "personalContribution": "Solely authored the modular Azure Bicep templates, network security topology, containerized Flask deployment pipeline, and Azure Policy validation rules."
+      "personalContribution": "Wrote the Bicep templates, the network and NSG design, and the container build and deployment steps."
     },
     "p1": {
       "title": "Secure Edge Node: Smart Parcel Ecosystem",
-      "description": "Distributed IoT architecture featuring secure inter-node communication, centralized state management, and containerized locker controllers.",
-      "context": "Distributed edge IoT devices handling physical parcel access require tamper-resistant authentication and reliable state synchronization across nodes.",
-      "background": "Developed in a multidisciplinary engineering team to design a resilient smart locker ecosystem applying zero-trust principles between distributed edge controllers and central management.",
-      "realizations": "Implemented a custom event-driven locker synchronization flow with containerized edge controllers, mutual TLS handshakes, and hardware-level encryption.",
-      "metrics": "Zero security breaches in penetration testing, reduced state sync latency by 40%",
-      "learnings": "Gained first-hand insight into certificate lifecycle management for mutual TLS on constrained edge hardware and debugging race conditions in distributed locker state synchronization.",
-      "teamRole": "Team Project — Security & Edge Systems Engineer",
-      "personalContribution": "Designed and implemented mutual TLS authentication between edge nodes, containerized the locker controller services, and built the state synchronization layer."
+      "description": "A team IoT project: smart parcel lockers whose edge controllers authenticate to each other with mutual TLS.",
+      "context": "Edge devices that control physical access to parcels need authentication that resists tampering, and their state has to stay in sync across nodes.",
+      "background": "Built in a multidisciplinary engineering team, applying zero-trust principles between the distributed locker controllers and central management.",
+      "realizations": "Containerised locker controllers, mutual TLS between nodes, and an event-driven synchronisation flow for locker state.",
+      "metrics": "Locker controllers that only accept peers with a valid certificate.",
+      "learnings": "Managing certificate lifecycles for mutual TLS on constrained hardware, and debugging race conditions in distributed state synchronisation.",
+      "teamRole": "Team Project · Security & Edge Systems",
+      "personalContribution": "Implemented mutual TLS between the edge nodes, containerised the locker controller services and built the state synchronisation layer."
     }
   },
   "cv": {
@@ -443,10 +447,10 @@
     "intro": "Interested in DevSecOps, Azure IaC, self-hosted AI infrastructure, or SOC automation? Reach out directly below.",
     "statusBadge": "VanRoey · University West",
     "statusTitle": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
-    "statusNote": "Open to technical collaborations, architecture discussions, and engineering networking across Belgium and Europe.",
+    "statusNote": "Open to conversations about DevSecOps, platform engineering and AI infrastructure.",
     "availabilityBadge": "Active · Turnhout / Remote",
     "availabilityTitle": "DevSecOps & AI Infrastructure Engineer @ VanRoey · MSc Cybersecurity @ University West",
-    "availabilityNote": "Based in Vorselaar, Belgium — open to technical collaborations, security architecture discussions, and peer networking.",
+    "availabilityNote": "Based in Vorselaar, Belgium. Open to conversations about DevSecOps, platform engineering and AI infrastructure.",
     "locationLabel": "Location",
     "locationValue": "Vorselaar, Flemish Region, Belgium",
     "emailLabel": "Email",
