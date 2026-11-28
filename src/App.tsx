@@ -7,6 +7,7 @@ import ErrorBoundary from "./components/ErrorBoundary";
 import Header from "./components/Header";
 import Footer from "./components/Footer";
 import BackToTop from "./components/BackToTop";
+import DesignVariantToggle from "./components/DesignVariantToggle";
 import ChaosBackground from "./components/ChaosBackground";
 import Home from "./pages/Home";
 import NotFound from "./pages/NotFound";
@@ -101,6 +102,7 @@ const App: React.FC = () => {
                     {showHome ? <Home /> : <NotFound />}
                   </main>
                   <BackToTop />
+                <DesignVariantToggle />
                   <Footer />
                 </div>
               </div>

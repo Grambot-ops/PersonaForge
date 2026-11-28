@@ -83,6 +83,40 @@
       0 16px 40px oklch(0% 0 0 / 0.45);
   }
 
+  /*
+   * Design variant B (A/B preview, see DesignVariantToggle): the same purple
+   * and cyan, with less glare. Text is no longer near-white on near-black (or
+   * near-black on white); backgrounds are lifted and accents desaturated.
+   * Still above WCAG AA for body and muted text.
+   */
+  html[data-variant="b"]:not(.dark) {
+    --background: oklch(95.5% 0.007 285);
+    --surface: oklch(93.2% 0.009 285);
+    --surface-raised: oklch(90.5% 0.011 285);
+    --foreground: oklch(28% 0.02 285);
+    --text-muted: oklch(47% 0.02 285);
+    --border-muted: oklch(66% 0.02 285);
+    --border-subtle: oklch(87% 0.01 285);
+    --primary: oklch(50% 0.15 292);
+    --primary-dark: oklch(44% 0.15 292);
+    --accent: oklch(52% 0.1 215);
+    --glow: oklch(50% 0.15 292 / 0.18);
+  }
+
+  html.dark[data-variant="b"] {
+    --background: oklch(21% 0.02 285);
+    --surface: oklch(24% 0.022 285);
+    --surface-raised: oklch(27.5% 0.024 285);
+    --foreground: oklch(87% 0.012 285);
+    --text-muted: oklch(71% 0.016 285);
+    --border-muted: oklch(45% 0.02 285);
+    --border-subtle: oklch(32% 0.02 285);
+    --primary: oklch(75% 0.11 295);
+    --primary-dark: oklch(66% 0.13 292);
+    --accent: oklch(79% 0.08 200);
+    --glow: oklch(75% 0.11 295 / 0.22);
+  }
+
   h1,
   h2,
   h3 {
