@@ -514,39 +514,5 @@
   "backToTop": {
     "label": "Back to top"
   },
-  "loading": "Loading...",
-  "home": {
-    "pageTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-    "pageDescription": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West. Azure OpenTofu IaC, shift-left CI/CD, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR."
-  },
-  "app": {
-    "htmlLang": "en",
-    "defaultTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-    "metaDescription": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West. Azure OpenTofu IaC, shift-left CI/CD, self-hosted vLLM on NVIDIA DGX Spark, and SOC SOAR.",
-    "metaKeywords": "DevSecOps, AI Infrastructure, vLLM, NVIDIA DGX Spark, Azure, OpenTofu, Terragrunt, SentinelOne, SOAR, Cybersecurity, Maximus Mukiza",
-    "ogTitle": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-    "ogDescription": "Building secure Azure platforms, shift-left supply-chain CI/CD, and self-hosted vLLM inference on NVIDIA DGX Spark for Security Operations."
-  },
-  "meta": {
-    "home": {
-      "title": "Maximus Mukiza — DevSecOps & AI Infrastructure Engineer",
-      "description": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West."
-    },
-    "about": {
-      "title": "About | Maximus Mukiza",
-      "description": "DevSecOps & AI Infrastructure Engineer at VanRoey and MSc Cybersecurity student at University West."
-    },
-    "projects": {
-      "title": "Case Studies | Maximus Mukiza",
-      "description": "Engineering case studies across AI workflow platforms, multi-cloud IaC, immutable Talos Kubernetes, and hardened DevSecOps."
-    },
-    "cv": {
-      "title": "Credentials & CV | Maximus Mukiza",
-      "description": "Verified certifications, experience, and education of Maximus Mukiza."
-    },
-    "contact": {
-      "title": "Contact | Maximus Mukiza",
-      "description": "Connect with Maximus Mukiza on DevSecOps, Azure infrastructure, self-hosted AI, and SOC automation."
-    }
-  }
+  "loading": "Loading..."
 }
