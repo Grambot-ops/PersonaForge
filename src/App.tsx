@@ -33,10 +33,15 @@ function isHomePath(pathname: string): boolean {
   return relativePath === "" || relativePath === "/index.html";
 }
 
-const App: React.FC = () => {
+interface AppProps {
+  /** Path to render when there is no window (the build-time prerender). */
+  initialPath?: string;
+}
+
+const App: React.FC<AppProps> = ({ initialPath = "/" }) => {
   const { t, i18n } = useTranslation();
   const [pathname, setPathname] = useState<string>(() =>
-    typeof window !== "undefined" ? window.location.pathname : "/",
+    typeof window !== "undefined" ? window.location.pathname : initialPath,
   );
 
   useEffect(() => {
