@@ -29,17 +29,6 @@ const GROUPS: OptionGroup[] = [
       { value: "morph", label: "Morph" },
     ],
   },
-  {
-    label: "Logo",
-    attr: "logo",
-    options: [
-      { value: "wings", label: "Wings" },
-      { value: "diverge", label: "Diverge" },
-      { value: "grit", label: "Grit" },
-      { value: "butterfly", label: "Butterfly" },
-      { value: "mdot", label: "m." },
-    ],
-  },
 ];
 
 const storageKey = (attr: string) => `design-preview-${attr}`;
