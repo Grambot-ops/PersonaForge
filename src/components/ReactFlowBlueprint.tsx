@@ -296,8 +296,7 @@ const ReactFlowBlueprint: React.FC<ReactFlowBlueprintProps> = ({
         edges={edges}
         nodeTypes={nodeTypes}
         fitView
-        fitViewOptions={{ padding: preview ? 0.14 : 0.22 }}
-        colorMode={theme}
+        forceColorMode={theme}
         minZoom={preview ? 0.1 : 0.2}
         maxZoom={1.5}
         panOnDrag={!preview}
