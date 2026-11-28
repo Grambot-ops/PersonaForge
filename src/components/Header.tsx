@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import ThemeToggle from "./ThemeToggle";
+import BrandLogo from "./BrandLogo";
 import { FaBars, FaTimes } from "react-icons/fa";
 
 const SECTION_IDS = [
@@ -180,20 +181,17 @@ const Header: React.FC = () => {
           aria-label={t("header.mainNav", "Main Navigation")}
         >
           <div className="flex items-center justify-between h-16">
-            {/* Wordmark */}
+            {/* Brand Lockup */}
             <button
               type="button"
               onClick={() => scrollToSection("home")}
               className="min-h-[44px] inline-flex items-center gap-2.5 group cursor-pointer rounded-md pr-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary shrink-0"
               aria-label="Maximus Mukiza — Home"
             >
-              <span
-                className="relative flex h-2 w-2 shrink-0"
-                aria-hidden="true"
-              >
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-45" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
-              </span>
+              <BrandLogo
+                size={28}
+                className="transition-transform duration-200 group-hover:scale-[1.04]"
+              />
               <span className="font-display font-bold text-lg tracking-tight text-foreground group-hover:text-primary transition-colors">
                 Maximus<span className="text-primary">.</span>
               </span>
@@ -319,8 +317,11 @@ const Header: React.FC = () => {
             className="lg:hidden fixed inset-y-0 right-0 z-[70] w-72 max-w-[85vw] bg-surface border-l border-[var(--border-subtle,var(--border-muted))] flex flex-col"
           >
             <div className="shrink-0 flex items-center justify-between px-5 h-16 border-b border-[var(--border-subtle,var(--border-muted))]">
-              <span className="font-display font-bold text-lg tracking-tight text-foreground">
-                Maximus<span className="text-primary">.</span>
+              <span className="inline-flex items-center gap-2.5 font-display font-bold text-lg tracking-tight text-foreground">
+                <BrandLogo size={26} />
+                <span>
+                  Maximus<span className="text-primary">.</span>
+                </span>
               </span>
               <button
                 ref={closeButtonRef}
