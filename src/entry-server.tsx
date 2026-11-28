@@ -6,13 +6,13 @@ import { prerender } from "react-dom/static";
 import i18n from "./i18n";
 import App from "./App";
 
-export async function render(): Promise<string> {
+export async function render(path = "/"): Promise<string> {
   await i18n.changeLanguage("en");
   // prerender (unlike renderToString) waits for the lazy Projects/CV/Contact
   // sections, so their content ends up in the HTML too.
   const { prelude } = await prerender(
     <React.StrictMode>
-      <App />
+      <App initialPath={path} />
     </React.StrictMode>,
   );
   return new Response(prelude).text();
