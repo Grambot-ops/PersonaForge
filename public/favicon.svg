@@ -1,21 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
   <style>
-    .bg { fill: #0e0c15; stroke: #2b2638; }
-    .tick { stroke: #4b4363; }
-    .wing-a { stroke: #bf94ff; }
-    .wing-b { stroke: #00f0ff; }
-    .vertex { fill: #f4f2f8; }
-    @media (prefers-color-scheme: light) {
-      .bg { fill: #faf9fc; stroke: #d8d4e3; }
-      .tick { stroke: #b8b1c9; }
-      .wing-a { stroke: #6d28d9; }
-      .wing-b { stroke: #0284c7; }
-      .vertex { fill: #181424; }
+    .m { stroke: #282833; }
+    .dot { fill: #00778d; }
+    @media (prefers-color-scheme: dark) {
+      .m { stroke: #d3d3dc; }
+      .dot { fill: #79cacf; }
     }
   </style>
-  <rect class="bg" x="1" y="1" width="30" height="30" rx="7" stroke-width="1.2" />
-  <path class="tick" d="M16 4.5V6.2M16 25.8V27.5" stroke-width="1" stroke-linecap="round" opacity="0.55" />
-  <path class="wing-a" d="M8 23.2V10.6C8 9.1 9.8 8.4 10.8 9.5L16 15.2L20.3 20.0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-  <path class="wing-b" d="M24 23.2V10.6C24 9.1 22.2 8.4 21.2 9.5L16 15.2L11.7 20.0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
-  <circle class="vertex" cx="16" cy="15.2" r="1.5" />
+  <path class="m" d="M5 24.5 V14 a4.25 4.25 0 0 1 8.5 0 V24.5 M13.5 14 a4.25 4.25 0 0 1 8.5 0 V24.5" stroke-width="2.9" stroke-linecap="round" stroke-linejoin="round" />
+  <circle class="dot" cx="26.4" cy="22.9" r="2.2" />
 </svg>

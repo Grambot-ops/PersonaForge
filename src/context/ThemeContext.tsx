@@ -18,8 +18,8 @@ interface ThemeContextValue {
 
 const THEME_STORAGE_KEY = "theme";
 const THEME_COLORS: Record<Theme, string> = {
-  dark: "#0c0a12",
-  light: "#faf9fc",
+  dark: "#171721",
+  light: "#efeff5",
 };
 
 const ThemeContext = createContext<ThemeContextValue | undefined>(undefined);

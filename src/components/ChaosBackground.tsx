@@ -51,37 +51,70 @@ const LIGHT_PALETTE: Palette = {
   chordRgb: "76, 56, 130",
 };
 
-function rk4Step(s: Vec3, dt: number): void {
+type Deriv = (x: number, y: number, z: number, out: Float64Array) => void;
+
+interface ChaosSystem {
+  id: "lorenz";
+  deriv: Deriv;
+  dt: number;
+  init: [number, number, number];
+  // Centre of the attractor's bounding box and a scale factor that gives it
+  // the same on-screen size as the Lorenz butterfly (measured offline by
+  // integrating 40k RK4 steps of each system).
+  center: [number, number, number];
+  scaleMul: number;
+  settle: number;
+  // Camera angle that shows the attractor's structure (discs from above,
+  // 3-fold symmetric systems along their diagonal).
+  yaw: number;
+  pitch: number;
+  // Record every Nth step in the trail: slow systems need a longer trail to
+  // show their shape, without moving faster on screen.
+  stride: number;
+}
+
+const LORENZ: ChaosSystem = {
+  id: "lorenz",
+  deriv: (x, y, z, o) => {
+    o[0] = SIGMA * (y - x);
+    o[1] = x * (RHO - z) - y;
+    o[2] = x * y - BETA * z;
+  },
+  dt: DT,
+  init: [0.1, 0, 0],
+  center: [0, 0, 25],
+  scaleMul: 1,
+  settle: SETTLE_STEPS,
+  yaw: -0.68,
+  pitch: 0.16,
+  stride: 1,
+};
+
+const k1 = new Float64Array(3);
+const k2 = new Float64Array(3);
+const k3 = new Float64Array(3);
+const k4 = new Float64Array(3);
+
+function rk4Step(s: Vec3, sys: ChaosSystem): void {
   const { x, y, z } = s;
-
-  const k1x = SIGMA * (y - x);
-  const k1y = x * (RHO - z) - y;
-  const k1z = x * y - BETA * z;
-
-  const x2 = x + 0.5 * dt * k1x;
-  const y2 = y + 0.5 * dt * k1y;
-  const z2 = z + 0.5 * dt * k1z;
-  const k2x = SIGMA * (y2 - x2);
-  const k2y = x2 * (RHO - z2) - y2;
-  const k2z = x2 * y2 - BETA * z2;
-
-  const x3 = x + 0.5 * dt * k2x;
-  const y3 = y + 0.5 * dt * k2y;
-  const z3 = z + 0.5 * dt * k2z;
-  const k3x = SIGMA * (y3 - x3);
-  const k3y = x3 * (RHO - z3) - y3;
-  const k3z = x3 * y3 - BETA * z3;
-
-  const x4 = x + dt * k3x;
-  const y4 = y + dt * k3y;
-  const z4 = z + dt * k3z;
-  const k4x = SIGMA * (y4 - x4);
-  const k4y = x4 * (RHO - z4) - y4;
-  const k4z = x4 * y4 - BETA * z4;
-
-  s.x = x + (dt / 6) * (k1x + 2 * k2x + 2 * k3x + k4x);
-  s.y = y + (dt / 6) * (k1y + 2 * k2y + 2 * k3y + k4y);
-  s.z = z + (dt / 6) * (k1z + 2 * k2z + 2 * k3z + k4z);
+  const dt = sys.dt;
+  sys.deriv(x, y, z, k1);
+  sys.deriv(
+    x + 0.5 * dt * k1[0],
+    y + 0.5 * dt * k1[1],
+    z + 0.5 * dt * k1[2],
+    k2,
+  );
+  sys.deriv(
+    x + 0.5 * dt * k2[0],
+    y + 0.5 * dt * k2[1],
+    z + 0.5 * dt * k2[2],
+    k3,
+  );
+  sys.deriv(x + dt * k3[0], y + dt * k3[1], z + dt * k3[2], k4);
+  s.x = x + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]);
+  s.y = y + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]);
+  s.z = z + (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]);
 }
 
 const ChaosBackground: React.FC = () => {
@@ -113,6 +146,7 @@ const ChaosBackground: React.FC = () => {
     const trailB = new Float32Array(maxPoints * 3);
     let head = 0;
     let count = 0;
+    let stepCounter = 0;
 
     const stateA: Vec3 = { x: 0.1, y: 0, z: 0 };
     const stateB: Vec3 = { x: 0.1 + DELTA_ZERO, y: 0, z: 0 };
@@ -125,7 +159,10 @@ const ChaosBackground: React.FC = () => {
     let ambientYaw = 0;
 
     let scrollOpacity = 1;
-    let isScrolledPastHero = false;
+    const system: ChaosSystem = LORENZ;
+    let scaleBoost = 1;
+    let centerShift = 0; // fraction of the width the centre moves left
+    let resting = false; // paused (still and faint) behind the reading sections
     let lastFrameTime = 0;
     let stepAccumulator = 0;
     let lastTelemetryTime = 0;
@@ -134,6 +171,16 @@ const ChaosBackground: React.FC = () => {
     let prefersReducedMotion = motionQuery.matches;
 
     const getPalette = (): Palette => (isDark ? DARK_PALETTE : LIGHT_PALETTE);
+
+    const setInitialStates = () => {
+      const [ix, iy, iz] = system.init;
+      stateA.x = ix;
+      stateA.y = iy;
+      stateA.z = iz;
+      stateB.x = ix + DELTA_ZERO;
+      stateB.y = iy;
+      stateB.z = iz;
+    };
 
     const pushCurrentStates = () => {
       const idx = head * 3;
@@ -150,8 +197,8 @@ const ChaosBackground: React.FC = () => {
     };
 
     const advanceSystem = (record: boolean) => {
-      rk4Step(stateA, DT);
-      rk4Step(stateB, DT);
+      rk4Step(stateA, system);
+      rk4Step(stateB, system);
 
       if (
         !Number.isFinite(stateA.x) ||
@@ -159,18 +206,14 @@ const ChaosBackground: React.FC = () => {
         Math.abs(stateA.x) > 150 ||
         Math.abs(stateB.x) > 150
       ) {
-        stateA.x = 0.1;
-        stateA.y = 0;
-        stateA.z = 0;
-        stateB.x = 0.1 + DELTA_ZERO;
-        stateB.y = 0;
-        stateB.z = 0;
+        setInitialStates();
         head = 0;
         count = 0;
         return;
       }
 
-      if (record) {
+      stepCounter++;
+      if (record && stepCounter % system.stride === 0) {
         pushCurrentStates();
       }
     };
@@ -200,39 +243,30 @@ const ChaosBackground: React.FC = () => {
     };
 
     const seedLiveTrajectories = (warmupTrail: number) => {
-      stateA.x = 0.1;
-      stateA.y = 0;
-      stateA.z = 0;
-      stateB.x = 0.1 + DELTA_ZERO;
-      stateB.y = 0;
-      stateB.z = 0;
+      setInitialStates();
       head = 0;
       count = 0;
       stepAccumulator = 0;
 
-      const silentSteps = Math.max(0, SETTLE_STEPS - warmupTrail);
+      const silentSteps = Math.max(0, system.settle - warmupTrail);
       for (let i = 0; i < silentSteps; i++) {
         advanceSystem(false);
       }
-      for (let i = 0; i < warmupTrail; i++) {
+      for (let i = 0; i < warmupTrail * system.stride; i++) {
         advanceSystem(true);
       }
     };
 
     const seedReducedStaticFrame = () => {
-      stateA.x = 0.1;
-      stateA.y = 0;
-      stateA.z = 0;
-      stateB.x = 0.1 + DELTA_ZERO;
-      stateB.y = 0;
-      stateB.z = 0;
+      setInitialStates();
       head = 0;
       count = 0;
 
-      for (let i = 0; i < REDUCED_SETTLE_STEPS; i++) {
+      const settle = REDUCED_SETTLE_STEPS;
+      for (let i = 0; i < settle; i++) {
         advanceSystem(false);
       }
-      for (let i = 0; i < REDUCED_RENDER_STEPS; i++) {
+      for (let i = 0; i < REDUCED_RENDER_STEPS * system.stride; i++) {
         advanceSystem(true);
       }
     };
@@ -289,17 +323,21 @@ const ChaosBackground: React.FC = () => {
 
       const palette = getPalette();
       const isDesktop = width >= 1024;
-      const centerX = isDesktop ? width * 0.72 : width * 0.52;
+      const centerX = (isDesktop ? 0.72 - centerShift : 0.52) * width;
       const centerY = isDesktop ? height * 0.48 : height * 0.42;
-      const scale = isDesktop
-        ? Math.min(width, height) * 0.0112
-        : Math.min(width, height) * 0.0095;
+      const scale =
+        (isDesktop
+          ? Math.min(width, height) * 0.0112
+          : Math.min(width, height) * 0.0095) *
+        system.scaleMul *
+        scaleBoost;
       const baseAlpha = isDesktop ? (isDark ? 0.92 : 0.82) : 0.42;
+      const [sysCx, sysCy, sysCz] = system.center;
 
       // 3D perspective camera oriented face-on to the x=y wing diagonal (-π/4 ≈ -0.785)
       // with slight perspective offset for sculptural 3D depth
-      const yaw = -0.68 + ambientYaw + currentYawOffset;
-      const pitch = 0.16 + currentPitchOffset;
+      const yaw = system.yaw + ambientYaw + currentYawOffset;
+      const pitch = system.pitch + currentPitchOffset;
       const cosYaw = Math.cos(yaw);
       const sinYaw = Math.sin(yaw);
       const cosPitch = Math.cos(pitch);
@@ -312,9 +350,9 @@ const ChaosBackground: React.FC = () => {
         pz: number,
         out: [number, number],
       ) => {
-        const cx = px;
-        const cy = py;
-        const cz = pz - 25;
+        const cx = px - sysCx;
+        const cy = py - sysCy;
+        const cz = pz - sysCz;
 
         const rx = cx * cosYaw - cy * sinYaw;
         const ry = cx * sinYaw + cy * cosYaw;
@@ -322,7 +360,9 @@ const ChaosBackground: React.FC = () => {
         const rz = cz * cosPitch - ry * sinPitch;
         const depth = ry * cosPitch + cz * sinPitch;
 
-        const persp = focal / (focal + depth * 0.55);
+        // Depth in Lorenz-equivalent units, so perspective is the same for
+        // every attractor whatever its native size.
+        const persp = focal / (focal + depth * system.scaleMul * 0.55);
         out[0] = centerX + rx * scale * persp;
         out[1] = centerY - rz * scale * persp;
       };
@@ -380,8 +420,7 @@ const ChaosBackground: React.FC = () => {
         stateA.z - stateB.z,
       );
       if (divergence > 0.35) {
-        const chordAlpha =
-          Math.min(0.45, (divergence - 0.35) / 14) * baseAlpha;
+        const chordAlpha = Math.min(0.45, (divergence - 0.35) / 14) * baseAlpha;
         ctx.save();
         ctx.setLineDash([3, 4]);
         ctx.lineWidth = 1;
@@ -423,12 +462,14 @@ const ChaosBackground: React.FC = () => {
     };
 
     const render = (now: number) => {
-      if (document.hidden || prefersReducedMotion || isScrolledPastHero) {
+      if (document.hidden || prefersReducedMotion || resting) {
         animationFrameId = null;
         return;
       }
 
-      const elapsedMs = lastFrameTime ? Math.min(now - lastFrameTime, 50) : 16.67;
+      const elapsedMs = lastFrameTime
+        ? Math.min(now - lastFrameTime, 50)
+        : 16.67;
       lastFrameTime = now;
 
       // Smooth mouse parallax rotation (±0.22 rad)
@@ -457,25 +498,48 @@ const ChaosBackground: React.FC = () => {
         animationFrameId === null &&
         !document.hidden &&
         !prefersReducedMotion &&
-        !isScrolledPastHero
+        !resting
       ) {
         lastFrameTime = performance.now();
         animationFrameId = requestAnimationFrame(render);
       }
     };
 
+    // Grow + rest: as the visitor leaves the hero the butterfly grows, dims
+    // and drifts toward the centre; while the reading sections (About to CV)
+    // are in view it stops and fades to ~11% so it never competes with text;
+    // at Contact it wakes up again as a closing bookend.
     const updateScrollState = () => {
-      const fadeThreshold = Math.max(window.innerHeight * 0.60, 1);
-      const progress = Math.min(1, Math.max(0, window.scrollY / fadeThreshold));
-      scrollOpacity = 1 - progress;
+      const vh = Math.max(window.innerHeight, 1);
+      const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
+
+      const p = clamp01(window.scrollY / (vh * 0.9));
+      scaleBoost = 1 + 1.3 * clamp01(window.scrollY / (vh * 1.4));
+      centerShift = 0.14 * p;
+
+      const about = document.getElementById("about");
+      const contact = document.getElementById("contact");
+      const restIn = about
+        ? clamp01((vh * 0.75 - about.getBoundingClientRect().top) / (vh * 0.5))
+        : 0;
+      const wakeUp = contact
+        ? clamp01(
+            (vh * 0.85 - contact.getBoundingClientRect().top) / (vh * 0.5),
+          )
+        : 0;
+      const rest = restIn * (1 - wakeUp);
+
+      scrollOpacity = (1 - 0.62 * p) * (1 - 0.72 * rest);
       container.style.opacity = scrollOpacity.toFixed(3);
 
-      const wasPast = isScrolledPastHero;
-      isScrolledPastHero = window.scrollY >= fadeThreshold;
-
-      if (isScrolledPastHero && !wasPast) {
+      const wasResting = resting;
+      resting = rest > 0.97;
+      if (prefersReducedMotion) {
+        drawFrame();
+      } else if (resting) {
+        if (!wasResting) drawFrame();
         stopLoop();
-      } else if (!isScrolledPastHero && wasPast && !prefersReducedMotion) {
+      } else {
         startLoop();
       }
     };
@@ -508,7 +572,7 @@ const ChaosBackground: React.FC = () => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopLoop();
-      } else if (!prefersReducedMotion && !isScrolledPastHero) {
+      } else if (!prefersReducedMotion && !resting) {
         startLoop();
       }
     };
@@ -571,7 +635,7 @@ const ChaosBackground: React.FC = () => {
     resize();
     emitTelemetry(true);
 
-    if (!prefersReducedMotion && !isScrolledPastHero) {
+    if (!prefersReducedMotion && !resting) {
       startLoop();
     }
 
@@ -594,7 +658,11 @@ const ChaosBackground: React.FC = () => {
       aria-hidden="true"
       className="relative w-full h-full pointer-events-none transition-opacity duration-150 will-change-[opacity]"
     >
-      <canvas ref={canvasRef} aria-hidden="true" className="w-full h-full block" />
+      <canvas
+        ref={canvasRef}
+        aria-hidden="true"
+        className="w-full h-full block"
+      />
       {/* Subtle radial readability vignette over the left Hero typography zone on desktop */}
       <div
         aria-hidden="true"
