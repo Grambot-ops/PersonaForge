@@ -43,6 +43,12 @@ const App: React.FC = () => {
     document.documentElement.lang = i18n.language;
   }, [i18n.language]);
 
+  // index.html hides the English prerender from visitors whose language is
+  // not English; reveal the page once React has rendered it in theirs.
+  useEffect(() => {
+    document.documentElement.classList.remove("prerender-hide");
+  }, []);
+
   useEffect(() => {
     const handlePopState = () => {
       setPathname(window.location.pathname);

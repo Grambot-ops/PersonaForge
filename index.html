@@ -42,6 +42,36 @@
       })();
     </script>
 
+    <!-- The body is prerendered in English. Pick the language i18next will pick
+         (saved choice, then browser languages; first of en/nl wins) and hide the
+         English markup for anyone else until React renders their language.
+         A timeout guarantees the page never stays hidden if JS fails. -->
+    <style>
+      html.prerender-hide #root { visibility: hidden; }
+    </style>
+    <noscript><style>html.prerender-hide #root { visibility: visible; }</style></noscript>
+    <script>
+      (function () {
+        var codes = [];
+        try { codes.push(localStorage.getItem("i18nextLng")); } catch (e) {}
+        var nav = navigator.languages && navigator.languages.length
+          ? navigator.languages
+          : [navigator.language];
+        codes = codes.concat(Array.prototype.slice.call(nav));
+        var lang = "en";
+        for (var i = 0; i < codes.length; i++) {
+          var c = String(codes[i] || "").toLowerCase().split("-")[0];
+          if (c === "en" || c === "nl") { lang = c; break; }
+        }
+        if (lang !== "en") {
+          var root = document.documentElement;
+          root.classList.add("prerender-hide");
+          root.lang = lang;
+          setTimeout(function () { root.classList.remove("prerender-hide"); }, 4000);
+        }
+      })();
+    </script>
+
     <!-- Icon font (text fonts are self-hosted via @fontsource) -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />

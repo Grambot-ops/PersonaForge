@@ -20,20 +20,21 @@ Technical portfolio of Maximus Mukiza, DevSecOps & AI Infrastructure Engineer at
 
 ## Production Systems @ VanRoey
 
-Building and operating the automation platform behind VanRoey's Security Operations Center (SOC):
-- **Self-Hosted AI Alert Triage:** vLLM inference stack on NVIDIA DGX Spark with NVFP4/FP8 quantized models, speculative decoding, majority voting, schema-constrained outputs, RAG, an evaluation harness benchmarking models/prompts against analyst verdicts, and recipe-based rollouts with smoke tests and automatic rollback.
-- **4-Repo Azure IaC Platform:** End-to-end Microsoft Azure infrastructure as code using OpenTofu and Terragrunt across 4 repositories — Azure Container Apps, Key Vault, Entra ID, OIDC workload identity, and automated secret rotation.
-- **Shift-Left CI/CD & Portal Hardening:** GitHub Actions supply-chain security gates (Trivy, Checkov, Gitleaks, pip-audit), dependency pinning, lint/type ratchets, and SOC management portal hardening (SSO account-takeover prevention, safe cache serialization, least-privilege API tokens).
-- **Resilient SOC SOAR Pipeline:** Event-driven microservices (Python, Django, RabbitMQ, Redis/Valkey, PostgreSQL, Docker) enriching live SentinelOne Singularity alerts with threat intelligence, generating deduplicated Autotask PSA tickets and Microsoft Teams alerts, and surviving network drops via AMQP heartbeats and automatic database reconnection.
+Building and running the automation platform behind VanRoey's Security Operations Center (SOC):
+- **Self-Hosted AI Alert Triage:** open-weight models served with vLLM on an NVIDIA DGX Spark, so alert data stays on company hardware. Several independent verdicts per alert in schema-constrained JSON; disagreement goes to an analyst as "needs review". Advisory only: the AI writes a note and never closes, suppresses or re-prioritises a ticket. Model changes are pinned recipes deployed through CI with a smoke test and automatic rollback; an evaluation harness scores models and prompts against analyst verdicts.
+- **Azure IaC Platform:** the whole platform in OpenTofu with Terragrunt (staging and production from one module), OIDC workload identity per repository and environment instead of stored deployment secrets, features shipped behind switches that default to off, and two-step credential rollouts.
+- **Shift-Left CI/CD & Portal Hardening:** Trivy, Checkov, Gitleaks and pip-audit gates on every pull request, SHA-pinned actions and hooks, lint/type ratchets; on the SOC portal, SSO account-takeover prevention, JSON-only cache serialization, least-privilege API tokens and four-eyes approval for customer facts the AI relies on.
+- **Resilient SOC SOAR Pipeline (started as bachelor thesis):** poller, enrichment worker and ticketing engine connected by RabbitMQ; enrichment with AlienVault OTX, MISP and VirusTotal; deduplicated Autotask tickets where a recurring alert becomes a note on the existing ticket; AMQP heartbeats and reconnects, and errors classified as retryable or final so an outage never becomes a wrong ticket.
 
-## Selected Engineering Projects
+## Selected Engineering Projects (Thomas More, Cloud & Cybersecurity)
 
-- **Cloudway AI Workflow Integration Platform (Team Icarus-M2):** Config-driven AI workflow orchestration and scalable cloud integration platform built with Cloudway, engineered for reliability, auditability, security, and policy compliance.
-- **Hybrid Cloud Platform (GitOps & Talos Linux):** Immutable Talos Linux Kubernetes platform managed via ArgoCD, Cilium eBPF networking, Crossplane AWS provisioning, Vault External Secrets, and Prometheus/OpenTelemetry observability.
-- **Terra-Multi-Cloud (AWS & Azure):** Cross-provider Terraform orchestration spanning Azure Container Apps and AWS ALB/Auto Scaling Groups.
-- **React-Sec-Ops (Automated 3-Tier DevSecOps):** OpenTofu + GitHub Actions DevSecOps 3-tier AWS architecture with ECS Fargate and Multi-AZ Aurora PostgreSQL.
-- **High-Availability Infrastructure Hardening (Pulumi Python):** Resilient AWS BookStack deployment with GitLab CI/CD and automated failover.
-- **Edge MLOps (AI-Driven Smart Bridge Control):** Multi-modal YOLOv8 vision and acoustic classification edge pipeline with MLflow/DVC and Prometheus/Grafana.
+- **Cloudway AI Workflow Integration Platform (Team Icarus-M2, 7 people):** three-week project week; config-driven AI workflows with an integration layer and management platform, live at the end and accepted by the client.
+- **Hybrid Cloud Platform (GitOps & Talos Linux):** individual Kubernetes platform on immutable Talos Linux, ArgoCD app-of-apps, Crossplane for AWS, Vault-backed External Secrets, Cilium, Litmus chaos experiments.
+- **Terra-Multi-Cloud (AWS & Azure):** one Terraform codebase deploying an API on Azure Container Apps and a frontend on AWS behind an ALB and Auto Scaling Group.
+- **React-Sec-Ops (3-tier on AWS):** React, Node.js and Aurora PostgreSQL with core infrastructure in OpenTofu; diagnosed and documented an un-overridable IAM Deny in the AWS Learner Lab. https://github.com/Grambot-ops/REACT-SEC-OPS
+- **High-Availability Infrastructure Hardening:** three-person Pulumi (Python) + GitLab CI/CD deployment of BookStack on AWS; cloud and IaC lead.
+- **Edge MLOps (Smart Bridge Control):** YOLOv8 vision and acoustic classification on edge hardware with MLflow/DVC and Prometheus/Grafana.
+- **Bicep-Flex:** Flask app on Azure with Bicep, private subnet, public load balancer and pull-only registry access. https://github.com/Grambot-ops/bicep-flex
 
 ## Verified Certifications (7)
 

@@ -8,6 +8,7 @@ coverage/
 
 # Production
 build/
+build-ssr/
 dist/
 
 # Logs
@@ -40,3 +41,7 @@ ui-ux-pro-max/
 design-system/
 Council.md
 review.md
+
+# Local-only notes (internship/portfolio documents): never publish
+bashloarReqirements/
+lighthouse-report.json

@@ -179,6 +179,11 @@ const About: React.FC = () => {
       ? (translatedLanguages as CvLanguageEntry[])
       : normalizeLanguages(rawCv);
 
+  const translatedNow = t("about.nowItems", { returnObjects: true });
+  const nowItems: string[] = Array.isArray(translatedNow)
+    ? translatedNow.filter((item): item is string => typeof item === "string")
+    : [];
+
   const translatedHonors = t("about.honorsItems", {
     returnObjects: true,
   });
@@ -348,6 +353,40 @@ const About: React.FC = () => {
                 </a>
               </div>
             </div>
+
+            {/* Now — what I'm working on, with an explicit "updated" date so staleness is visible */}
+            {nowItems.length > 0 && (
+              <div
+                className="max-w-[62ch] p-5 rounded-lg bg-surface border border-[var(--border-subtle,var(--border-muted))]"
+                aria-labelledby="about-now-heading"
+              >
+                <div className="flex items-baseline justify-between gap-3 mb-3">
+                  <h3
+                    id="about-now-heading"
+                    className="font-mono text-xs uppercase tracking-[0.14em] text-primary"
+                  >
+                    {t("about.nowTitle", "Now")}
+                  </h3>
+                  <span className="font-mono text-[11px] text-muted">
+                    {t("about.nowUpdated", "Updated Nov 2026")}
+                  </span>
+                </div>
+                <ul className="space-y-2 list-none">
+                  {nowItems.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-start gap-2.5 text-sm text-foreground/90 leading-relaxed"
+                    >
+                      <span
+                        className="w-1.5 h-1.5 rounded-full bg-accent shrink-0 mt-2"
+                        aria-hidden="true"
+                      />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
 
             {/* 1px Vertical Experience & Education Trajectory */}
             <div>
