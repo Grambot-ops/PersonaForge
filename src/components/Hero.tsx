@@ -37,8 +37,7 @@ const Hero: React.FC = () => {
           Number.isFinite(detail.divergence)
             ? detail.divergence
             : prev.divergence,
-        sigma:
-          typeof detail.sigma === "number" ? detail.sigma : prev.sigma,
+        sigma: typeof detail.sigma === "number" ? detail.sigma : prev.sigma,
         rho: typeof detail.rho === "number" ? detail.rho : prev.rho,
         beta: typeof detail.beta === "number" ? detail.beta : prev.beta,
         reducedMotion:
@@ -87,10 +86,7 @@ const Hero: React.FC = () => {
         <div className="lg:max-w-[60%]">
           {/* Live status eyebrow */}
           <div className="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-md bg-surface/70 backdrop-blur-sm border border-[var(--border-subtle,var(--border-muted))] mb-6 max-w-full">
-            <span
-              className="relative flex h-2 w-2 shrink-0"
-              aria-hidden="true"
-            >
+            <span className="relative flex h-2 w-2 shrink-0" aria-hidden="true">
               <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-60" />
               <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
             </span>
@@ -171,60 +167,63 @@ const Hero: React.FC = () => {
             </a>
           </div>
         </div>
+      </div>
 
-        {/* Live Lorenz telemetry HUD: hidden until the visitor hovers the
-            butterfly (right side of the hero) or tabs to it; not shown on
-            touch-sized screens, where there is no hover. */}
-        <div className="hidden lg:flex lg:absolute lg:inset-y-0 lg:right-0 lg:w-[38%] lg:items-end lg:justify-end lg:pr-8 group/hud">
-          <div
-            className="inline-flex flex-col gap-2 w-auto px-3.5 py-2.5 rounded-md bg-surface/75 backdrop-blur-md border border-[var(--border-subtle,var(--border-muted))] font-mono text-[11px] tabular-nums text-muted opacity-0 translate-y-1 transition duration-300 group-hover/hud:opacity-100 group-hover/hud:translate-y-0 group-focus-within/hud:opacity-100 group-focus-within/hud:translate-y-0 motion-reduce:transition-none"
-            aria-label={t("hero.chaosLabel", "Lorenz Attractor Telemetry")}
-          >
-            {/* Legend & initial perturbation */}
-            <div className="flex items-center justify-between gap-4">
-              <div className="flex items-center gap-3">
-                <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <span
-                    className="h-2 w-2 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
-                  <span>A</span>
-                </span>
-                <span className="inline-flex items-center gap-1.5 text-foreground">
-                  <span
-                    className="h-2 w-2 rounded-full bg-accent"
-                    aria-hidden="true"
-                  />
-                  <span>B</span>
-                </span>
-                <span className="text-muted">Δ₀ = 1e-5</span>
-              </div>
-
-              <button
-                type="button"
-                onClick={handleResetAttractor}
-                className="min-h-[44px] min-w-[44px] md:min-h-[30px] md:min-w-0 -my-2 md:my-0 px-2.5 py-1 rounded border border-[var(--border-subtle,var(--border-muted))] bg-background/60 text-foreground hover:border-primary/60 hover:text-primary transition-colors inline-flex items-center justify-center gap-1 text-[11px] font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-              >
+      {/* Live Lorenz telemetry HUD: hidden until the visitor hovers the
+          butterfly or tabs to Reset. The hover zone is the right side of the
+          whole section, because the butterfly is drawn relative to the
+          viewport (ChaosBackground: centre at 72% x, 48% y), not the content
+          column. The box itself stays aligned with the content column's
+          right edge. Not shown on touch-sized screens (no hover). */}
+      <div className="hidden lg:flex absolute inset-y-0 right-0 w-[42%] z-10 items-end justify-end pb-20 pr-[max(2rem,calc((100vw-80rem)/2+2rem))] group/hud">
+        <div
+          className="inline-flex flex-col gap-2 w-auto px-3.5 py-2.5 rounded-md bg-surface/75 backdrop-blur-md border border-[var(--border-subtle,var(--border-muted))] font-mono text-[11px] tabular-nums text-muted opacity-0 translate-y-1 transition duration-300 group-hover/hud:opacity-100 group-hover/hud:translate-y-0 group-focus-within/hud:opacity-100 group-focus-within/hud:translate-y-0 motion-reduce:transition-none"
+          aria-label={t("hero.chaosLabel", "Lorenz Attractor Telemetry")}
+        >
+          {/* Legend & initial perturbation */}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="inline-flex items-center gap-1.5 text-foreground">
                 <span
-                  className="material-symbols-outlined text-xs"
+                  className="h-2 w-2 rounded-full bg-primary"
                   aria-hidden="true"
-                >
-                  restart_alt
-                </span>
-                <span>{t("hero.chaosReset", "Reset Δ₀")}</span>
-              </button>
+                />
+                <span>A</span>
+              </span>
+              <span className="inline-flex items-center gap-1.5 text-foreground">
+                <span
+                  className="h-2 w-2 rounded-full bg-accent"
+                  aria-hidden="true"
+                />
+                <span>B</span>
+              </span>
+              <span className="text-muted">Δ₀ = 1e-5</span>
             </div>
 
-            {/* Parameters & live divergence */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-[var(--border-subtle,var(--border-muted))]">
-              <span>
-                σ {telemetry.sigma.toFixed(1)} · ρ {telemetry.rho.toFixed(1)} ·
-                β {telemetry.beta.toFixed(3)}
+            <button
+              type="button"
+              onClick={handleResetAttractor}
+              className="min-h-[44px] min-w-[44px] md:min-h-[30px] md:min-w-0 -my-2 md:my-0 px-2.5 py-1 rounded border border-[var(--border-subtle,var(--border-muted))] bg-background/60 text-foreground hover:border-primary/60 hover:text-primary transition-colors inline-flex items-center justify-center gap-1 text-[11px] font-mono focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+            >
+              <span
+                className="material-symbols-outlined text-xs"
+                aria-hidden="true"
+              >
+                restart_alt
               </span>
-              <span className="text-foreground font-medium">
-                ‖A − B‖ = {telemetry.divergence.toFixed(2)}
-              </span>
-            </div>
+              <span>{t("hero.chaosReset", "Reset Δ₀")}</span>
+            </button>
+          </div>
+
+          {/* Parameters & live divergence */}
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-1.5 border-t border-[var(--border-subtle,var(--border-muted))]">
+            <span>
+              σ {telemetry.sigma.toFixed(1)} · ρ {telemetry.rho.toFixed(1)} · β{" "}
+              {telemetry.beta.toFixed(3)}
+            </span>
+            <span className="text-foreground font-medium">
+              ‖A − B‖ = {telemetry.divergence.toFixed(2)}
+            </span>
           </div>
         </div>
       </div>
