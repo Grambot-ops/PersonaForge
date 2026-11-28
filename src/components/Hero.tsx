@@ -172,10 +172,12 @@ const Hero: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Lorenz Butterfly Effect Micro-Telemetry HUD */}
-        <div className="mt-8 md:mt-10 lg:mt-0 lg:absolute lg:bottom-0 lg:right-8">
+        {/* Live Lorenz telemetry HUD: hidden until the visitor hovers the
+            butterfly (right side of the hero) or tabs to it; not shown on
+            touch-sized screens, where there is no hover. */}
+        <div className="hidden lg:flex lg:absolute lg:inset-y-0 lg:right-0 lg:w-[38%] lg:items-end lg:justify-end lg:pr-8 group/hud">
           <div
-            className="inline-flex flex-col gap-2 w-full sm:w-auto px-3.5 py-2.5 rounded-md bg-surface/75 backdrop-blur-md border border-[var(--border-subtle,var(--border-muted))] font-mono text-[11px] tabular-nums text-muted"
+            className="inline-flex flex-col gap-2 w-auto px-3.5 py-2.5 rounded-md bg-surface/75 backdrop-blur-md border border-[var(--border-subtle,var(--border-muted))] font-mono text-[11px] tabular-nums text-muted opacity-0 translate-y-1 transition duration-300 group-hover/hud:opacity-100 group-hover/hud:translate-y-0 group-focus-within/hud:opacity-100 group-focus-within/hud:translate-y-0 motion-reduce:transition-none"
             aria-label={t("hero.chaosLabel", "Lorenz Attractor Telemetry")}
           >
             {/* Legend & initial perturbation */}
