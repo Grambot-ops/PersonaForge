@@ -25,7 +25,6 @@
     "isTeamProject": false,
     "teamRole": "Individual Project",
     "personalContribution": "Solely architected, deployed, and validated the entire Talos Linux cluster, GitOps control plane, secret injection flow, hybrid AWS extensions, and observability/security stack.",
-    "repoUrl": "https://gitlab.com/it-factory-thomas-more/cloud-automation-and-defence/students/25-26/r0984339/hybrid-cloud-platform",
     "hasDiagram": true
   },
   {
@@ -40,7 +39,6 @@
     "isTeamProject": false,
     "teamRole": "Individual Project",
     "personalContribution": "Independently authored all Terraform modules, multi-cloud networking topologies, Docker build workflows, and automated validation tests.",
-    "repoUrl": "https://gitlab.com/it-factory-thomas-more/cloud-engineering/25-26/r0984339/terra-multi-cloud",
     "hasDiagram": true
   },
   {
@@ -70,7 +68,6 @@
     "isTeamProject": true,
     "teamRole": "Team Project (3 members) — Cloud & IaC Lead",
     "personalContribution": "Led the Pulumi (Python) VPC and subnet architecture, ECS Fargate auto-recovery configuration, AWS Secrets Manager integration, and failover testing.",
-    "repoUrl": "https://gitlab.com/it-factory-thomas-more/iac-challenge-team-3",
     "hasDiagram": true
   },
   {
@@ -115,7 +112,6 @@
     "isTeamProject": true,
     "teamRole": "Team Project — Security & Edge Systems Engineer",
     "personalContribution": "Designed and implemented mutual TLS authentication between edge nodes, containerized the locker controller services, and built the state synchronization layer.",
-    "repoUrl": "https://github.com/AlexanderConserva/BPU2_project",
     "image": "SmartParcelocker.webp"
   }
 ]

@@ -1,4 +1,9 @@
-import { Node, Edge, MarkerType } from "@xyflow/react";
+import type { Node, Edge } from "@xyflow/react";
+
+// Equivalent to `ARROW_CLOSED` from @xyflow/react. Using the literal
+// keeps this data module from pulling the whole React Flow runtime into the
+// main bundle (the diagrams themselves are lazy-loaded).
+const ARROW_CLOSED = "arrowclosed" as const;
 
 export interface DiagramConfig {
   nodes: Node[];
@@ -179,7 +184,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "kubevela",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-kubevela-infracost",
@@ -193,21 +198,21 @@ export const diagrams: Record<number, DiagramConfig> = {
         source: "kubevela",
         target: "argocd",
         style: { stroke: "#326ce5", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#326ce5" },
+        markerEnd: { type: ARROW_CLOSED, color: "#326ce5" },
       },
       {
         id: "e-argocd-crossplane",
         source: "argocd",
         target: "crossplane",
         style: { stroke: "#326ce5" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#326ce5" },
+        markerEnd: { type: ARROW_CLOSED, color: "#326ce5" },
       },
       {
         id: "e-argocd-server",
         source: "argocd",
         target: "immich_server",
         style: { stroke: "#bf94ff", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#bf94ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#bf94ff" },
       },
       {
         id: "e-vault-eso",
@@ -220,7 +225,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         source: "eso",
         target: "crossplane",
         style: { stroke: "#ff3e3e" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff3e3e" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff3e3e" },
       },
       {
         id: "e-crossplane-sqs",
@@ -228,7 +233,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "sqs",
         animated: true,
         style: { stroke: "#ff9900", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff9900" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff9900" },
       },
       {
         id: "e-crossplane-rds",
@@ -236,14 +241,14 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "rds",
         animated: true,
         style: { stroke: "#ff9900", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff9900" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff9900" },
       },
       {
         id: "e-server-garage",
         source: "immich_server",
         target: "garage",
         style: { stroke: "#10b981" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+        markerEnd: { type: ARROW_CLOSED, color: "#10b981" },
       },
       {
         id: "e-ml-server",
@@ -257,14 +262,14 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "rds",
         animated: true,
         style: { stroke: "#326ce5", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#326ce5" },
+        markerEnd: { type: ARROW_CLOSED, color: "#326ce5" },
       },
       {
         id: "e-otel-promgraf",
         source: "otel",
         target: "promgraf",
         style: { stroke: "#6366f1" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#6366f1" },
+        markerEnd: { type: ARROW_CLOSED, color: "#6366f1" },
       },
       {
         id: "e-litmus-server",
@@ -346,7 +351,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "alb",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-internet-aca",
@@ -354,14 +359,14 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "aca",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-alb-asg",
         source: "alb",
         target: "asg",
         style: { stroke: "#ff9900", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff9900" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff9900" },
       },
       {
         id: "e-asg-nat",
@@ -374,7 +379,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         source: "terraform",
         target: "acr",
         style: { stroke: "#326ce5", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#326ce5" },
+        markerEnd: { type: ARROW_CLOSED, color: "#326ce5" },
       },
       {
         id: "e-acr-aca",
@@ -518,14 +523,14 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "cf",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-cf-s3",
         source: "cf",
         target: "s3",
         style: { stroke: "#10b981", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+        markerEnd: { type: ARROW_CLOSED, color: "#10b981" },
       },
       {
         id: "e-cf-alb",
@@ -533,28 +538,28 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "alb",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-alb-ecs",
         source: "alb",
         target: "ecs_service",
         style: { stroke: "#ff9900", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff9900" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff9900" },
       },
       {
         id: "e-service-task",
         source: "ecs_service",
         target: "ecs_task",
         style: { stroke: "#ff9900", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff9900" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff9900" },
       },
       {
         id: "e-task-aurora",
         source: "ecs_task",
         target: "aurora",
         style: { stroke: "#10b981", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+        markerEnd: { type: ARROW_CLOSED, color: "#10b981" },
       },
       {
         id: "e-task-secrets",
@@ -698,21 +703,21 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "alb",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-alb-ecs",
         source: "alb",
         target: "ecs",
         style: { stroke: "#ff9900", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#ff9900" },
+        markerEnd: { type: ARROW_CLOSED, color: "#ff9900" },
       },
       {
         id: "e-ecs-rds",
         source: "ecs",
         target: "rds",
         style: { stroke: "#10b981", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+        markerEnd: { type: ARROW_CLOSED, color: "#10b981" },
       },
       {
         id: "e-ecs-secrets",
@@ -851,42 +856,42 @@ export const diagrams: Record<number, DiagramConfig> = {
         source: "audio",
         target: "preprocess",
         style: { stroke: "#f59e0b", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f59e0b" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f59e0b" },
       },
       {
         id: "e-video-preprocess",
         source: "video",
         target: "preprocess",
         style: { stroke: "#f59e0b", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f59e0b" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f59e0b" },
       },
       {
         id: "e-preprocess-yolo",
         source: "preprocess",
         target: "yolo",
         style: { stroke: "#f59e0b", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f59e0b" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f59e0b" },
       },
       {
         id: "e-preprocess-audionet",
         source: "preprocess",
         target: "audionet",
         style: { stroke: "#f59e0b", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f59e0b" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f59e0b" },
       },
       {
         id: "e-yolo-logic",
         source: "yolo",
         target: "logic",
         style: { stroke: "#bf94ff", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#bf94ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#bf94ff" },
       },
       {
         id: "e-audionet-logic",
         source: "audionet",
         target: "logic",
         style: { stroke: "#bf94ff", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#bf94ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#bf94ff" },
       },
       {
         id: "e-logic-actuator",
@@ -894,7 +899,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "actuator",
         animated: true,
         style: { stroke: "#00f0ff", strokeWidth: 2 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#00f0ff" },
+        markerEnd: { type: ARROW_CLOSED, color: "#00f0ff" },
       },
       {
         id: "e-logic-prom",
@@ -907,7 +912,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         source: "prom",
         target: "grafana",
         style: { stroke: "#6366f1", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#6366f1" },
+        markerEnd: { type: ARROW_CLOSED, color: "#6366f1" },
       },
       {
         id: "e-mlflow-yolo",
@@ -1025,7 +1030,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "Events",
         animated: true,
         style: { stroke: "#38bdf8", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#38bdf8" },
+        markerEnd: { type: ARROW_CLOSED, color: "#38bdf8" },
       },
       {
         id: "e-gateway-config",
@@ -1033,7 +1038,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "config_plane",
         label: "Policy Check",
         style: { stroke: "#f43f5e", strokeWidth: 1.5, strokeDasharray: "4,4" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f43f5e" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f43f5e" },
       },
       {
         id: "e-gateway-orchestrator",
@@ -1042,21 +1047,21 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "Dispatch",
         animated: true,
         style: { stroke: "#a855f7", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#a855f7" },
+        markerEnd: { type: ARROW_CLOSED, color: "#a855f7" },
       },
       {
         id: "e-config-orchestrator",
         source: "config_plane",
         target: "workflow_orchestrator",
         style: { stroke: "#f43f5e", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f43f5e" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f43f5e" },
       },
       {
         id: "e-orchestrator-audit",
         source: "workflow_orchestrator",
         target: "audit_store",
         style: { stroke: "#10b981", strokeWidth: 1.5, strokeDasharray: "4,4" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+        markerEnd: { type: ARROW_CLOSED, color: "#10b981" },
       },
       {
         id: "e-orchestrator-telemetry",
@@ -1064,7 +1069,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "telemetry",
         label: "Traces & SLA",
         style: { stroke: "#6366f1", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#6366f1" },
+        markerEnd: { type: ARROW_CLOSED, color: "#6366f1" },
       },
       {
         id: "e-orchestrator-downstream",
@@ -1073,7 +1078,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "Execute",
         animated: true,
         style: { stroke: "#38bdf8", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#38bdf8" },
+        markerEnd: { type: ARROW_CLOSED, color: "#38bdf8" },
       },
     ],
   },
@@ -1214,7 +1219,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "Live Alerts",
         animated: true,
         style: { stroke: "#f43f5e", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#f43f5e" },
+        markerEnd: { type: ARROW_CLOSED, color: "#f43f5e" },
       },
       {
         id: "e-broker-vllm",
@@ -1223,7 +1228,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "AI Triage",
         animated: true,
         style: { stroke: "#a855f7", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#a855f7" },
+        markerEnd: { type: ARROW_CLOSED, color: "#a855f7" },
       },
       {
         id: "e-broker-workers",
@@ -1232,21 +1237,21 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "AMQP Queue",
         animated: true,
         style: { stroke: "#10b981", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#10b981" },
+        markerEnd: { type: ARROW_CLOSED, color: "#10b981" },
       },
       {
         id: "e-vllm-workers",
         source: "dgx_vllm",
         target: "soar_workers",
         style: { stroke: "#a855f7", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#a855f7" },
+        markerEnd: { type: ARROW_CLOSED, color: "#a855f7" },
       },
       {
         id: "e-eval-workers",
         source: "eval_rag",
         target: "soar_workers",
         style: { stroke: "#a855f7", strokeWidth: 1.5, strokeDasharray: "4,4" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#a855f7" },
+        markerEnd: { type: ARROW_CLOSED, color: "#a855f7" },
       },
       {
         id: "e-workers-autotask",
@@ -1255,7 +1260,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "Enriched Tickets",
         animated: true,
         style: { stroke: "#38bdf8", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#38bdf8" },
+        markerEnd: { type: ARROW_CLOSED, color: "#38bdf8" },
       },
       {
         id: "e-workers-teams",
@@ -1264,14 +1269,14 @@ export const diagrams: Record<number, DiagramConfig> = {
         label: "SOC Alerts",
         animated: true,
         style: { stroke: "#38bdf8", strokeWidth: 1.75 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#38bdf8" },
+        markerEnd: { type: ARROW_CLOSED, color: "#38bdf8" },
       },
       {
         id: "e-iac-identity",
         source: "azure_iac",
         target: "azure_identity",
         style: { stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4,4" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#0284c7" },
+        markerEnd: { type: ARROW_CLOSED, color: "#0284c7" },
       },
       {
         id: "e-identity-gh",
@@ -1279,7 +1284,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "gh_shift_left",
         label: "OIDC",
         style: { stroke: "#0284c7", strokeWidth: 1.5, strokeDasharray: "4,4" },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#0284c7" },
+        markerEnd: { type: ARROW_CLOSED, color: "#0284c7" },
       },
       {
         id: "e-gh-portal",
@@ -1287,7 +1292,7 @@ export const diagrams: Record<number, DiagramConfig> = {
         target: "soc_portal",
         label: "Verified Release",
         style: { stroke: "#6366f1", strokeWidth: 1.5 },
-        markerEnd: { type: MarkerType.ArrowClosed, color: "#6366f1" },
+        markerEnd: { type: ARROW_CLOSED, color: "#6366f1" },
       },
     ],
   },

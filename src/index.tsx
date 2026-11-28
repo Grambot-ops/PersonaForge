@@ -1,8 +1,8 @@
-import React, { Suspense } from "react"; // Import Suspense
+import React from "react";
 import ReactDOM from "react-dom/client";
+import "./i18n"; // Initialise i18n (bundled resources) before App renders
 import App from "./App";
 import "./styles/globals.css";
-import "./i18n"; // Import i18n instance - Ensure this is imported before App
 
 const root = ReactDOM.createRoot(
   document.getElementById("root") as HTMLElement
@@ -10,9 +10,6 @@ const root = ReactDOM.createRoot(
 
 root.render(
   <React.StrictMode>
-    {/* Wrap App with Suspense for lazy loading translations */}
-    <Suspense fallback={<div>Loading...</div>}>
-      <App />
-    </Suspense>
+    <App />
   </React.StrictMode>
 );

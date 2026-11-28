@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { motion, AnimatePresence } from "framer-motion";
-import ReactFlowBlueprint from "./ReactFlowBlueprint";
+import { m, AnimatePresence } from "framer-motion";
+import LazyBlueprint from "./LazyBlueprint";
 import { getDiagram } from "../data/diagrams";
 
 type PillarId = "aiTriage" | "azureIac" | "shiftLeft" | "soarPipeline";
@@ -244,8 +244,7 @@ const Internship: React.FC = () => {
                       isSelected ? "text-primary" : "text-muted"
                     }`}
                   >
-                    {pillar.index} ·{" "}
-                    {t(`vanroey.pillars.${pillar.id}.tabMeta`)}
+                    {pillar.index} · {t(`vanroey.pillars.${pillar.id}.tabMeta`)}
                   </span>
                   <span className="block font-display text-sm font-semibold leading-snug text-foreground">
                     {t(`vanroey.pillars.${pillar.id}.tabTitle`)}
@@ -370,7 +369,7 @@ const Internship: React.FC = () => {
             {/* Interactive Preview Container */}
             <div className="group/flow relative w-full h-[320px] sm:h-[370px] bg-background border border-[var(--border-subtle,var(--border-muted))] rounded-lg overflow-hidden transition-colors hover:border-primary/45">
               <div className="w-full h-full pointer-events-none select-none opacity-95 group-hover/flow:opacity-100 transition-opacity">
-                <ReactFlowBlueprint
+                <LazyBlueprint
                   nodes={diagram.nodes}
                   edges={diagram.edges}
                   preview={true}
@@ -378,11 +377,13 @@ const Internship: React.FC = () => {
                 />
               </div>
 
-              {/* Semantic overlay trigger button */}
+              {/* Pointer-only overlay: keyboard and screen-reader users get the
+                  identical "Inspect Architecture" button in the header above. */}
               <button
                 type="button"
                 onClick={openDiagramModal}
-                aria-label={`${t("vanroey.inspectArchitecture", "Inspect Architecture")} — ${t("vanroey.architectureTitle", "VanRoey SOC SOAR, vLLM & Azure IaC Architecture")}`}
+                tabIndex={-1}
+                aria-hidden="true"
                 className="absolute inset-0 w-full h-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary rounded-lg"
               >
                 {/* Hover / focus overlay */}
@@ -423,7 +424,7 @@ const Internship: React.FC = () => {
       {/* Lightbox Modal for VanRoey Production Architecture Diagram */}
       <AnimatePresence>
         {isDiagramExpanded && (
-          <motion.div
+          <m.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
@@ -434,7 +435,7 @@ const Internship: React.FC = () => {
             aria-modal="true"
             aria-labelledby="vanroey-diagram-modal-title"
           >
-            <motion.div
+            <m.div
               ref={modalRef}
               initial={{ opacity: 0, scale: 0.97, y: 10 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
@@ -482,15 +483,15 @@ const Internship: React.FC = () => {
 
               {/* Diagram */}
               <div className="flex-1 w-full bg-surface border border-[var(--border-subtle,var(--border-muted))] rounded-lg relative overflow-hidden select-none">
-                <ReactFlowBlueprint
+                <LazyBlueprint
                   nodes={diagram.nodes}
                   edges={diagram.edges}
                   preview={false}
                   diagramId={100}
                 />
               </div>
-            </motion.div>
-          </motion.div>
+            </m.div>
+          </m.div>
         )}
       </AnimatePresence>
     </section>
