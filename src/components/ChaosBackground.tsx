@@ -54,7 +54,7 @@ const LIGHT_PALETTE: Palette = {
 type Deriv = (x: number, y: number, z: number, out: Float64Array) => void;
 
 interface ChaosSystem {
-  id: "lorenz" | "rossler" | "thomas" | "aizawa" | "halvorsen";
+  id: "lorenz";
   deriv: Deriv;
   dt: number;
   init: [number, number, number];
@@ -88,103 +88,6 @@ const LORENZ: ChaosSystem = {
   yaw: -0.68,
   pitch: 0.16,
   stride: 1,
-};
-
-const SYSTEMS: Record<ChaosSystem["id"], ChaosSystem> = {
-  lorenz: LORENZ,
-  rossler: {
-    id: "rossler",
-    deriv: (x, y, z, o) => {
-      o[0] = -y - z;
-      o[1] = x + 0.2 * y;
-      o[2] = 0.2 + z * (x - 5.7);
-    },
-    dt: 0.03,
-    init: [0.1, 0, 0],
-    center: [1.16, -1.48, 11.43],
-    scaleMul: 1.7,
-    settle: 3000,
-    yaw: -0.4,
-    pitch: 1.05,
-    stride: 1,
-  },
-  thomas: {
-    id: "thomas",
-    deriv: (x, y, z, o) => {
-      const b = 0.208186;
-      o[0] = Math.sin(y) - b * x;
-      o[1] = Math.sin(z) - b * y;
-      o[2] = Math.sin(x) - b * z;
-    },
-    dt: 0.06,
-    init: [0.1, 0, 0],
-    center: [1.35, 1.35, 1.35],
-    scaleMul: 5.5,
-    settle: 3000,
-    yaw: -0.785,
-    pitch: 0.62,
-    stride: 4,
-  },
-  aizawa: {
-    id: "aizawa",
-    deriv: (x, y, z, o) => {
-      o[0] = (z - 0.7) * x - 3.5 * y;
-      o[1] = 3.5 * x + (z - 0.7) * y;
-      o[2] =
-        0.6 +
-        0.95 * z -
-        (z * z * z) / 3 -
-        (x * x + y * y) * (1 + 0.25 * z) +
-        0.1 * z * x * x * x;
-    },
-    dt: 0.008,
-    init: [0.1, 0, 0],
-    center: [0, 0, 0.74],
-    scaleMul: 13,
-    settle: 3000,
-    yaw: 0,
-    pitch: 0.42,
-    stride: 3,
-  },
-  halvorsen: {
-    id: "halvorsen",
-    deriv: (x, y, z, o) => {
-      const a = 1.89;
-      o[0] = -a * x - 4 * y - 4 * z - y * y;
-      o[1] = -a * y - 4 * z - 4 * x - z * z;
-      o[2] = -a * z - 4 * x - 4 * y - x * x;
-    },
-    dt: 0.004,
-    init: [-1.48, -1.51, 2.04],
-    center: [-2.91, -2.91, -2.91],
-    scaleMul: 1.4,
-    settle: 3000,
-    yaw: -0.785,
-    pitch: 0.62,
-    stride: 4,
-  },
-};
-
-// "morph" mode: which attractor the background shows while a section is in view.
-const SECTION_SYSTEM: [string, ChaosSystem["id"]][] = [
-  ["home", "lorenz"],
-  ["vanroey", "rossler"],
-  ["about", "thomas"],
-  ["skills", "aizawa"],
-  ["projects", "halvorsen"],
-  ["cv", "lorenz"],
-  ["contact", "lorenz"],
-];
-
-// How the background behaves while scrolling, set by <html data-chaos>:
-// "hero" (default) fades out after the hero; "grow" keeps the butterfly as a
-// growing ambient background; "growrest" grows through the hero and VanRoey,
-// then rests (still and faint) behind the reading sections and comes back at
-// Contact; "morph" switches attractor per section.
-type ChaosMode = "hero" | "grow" | "growrest" | "morph";
-const readMode = (): ChaosMode => {
-  const v = document.documentElement.dataset.chaos;
-  return v === "grow" || v === "growrest" || v === "morph" ? v : "hero";
 };
 
 const k1 = new Float64Array(3);
@@ -256,14 +159,10 @@ const ChaosBackground: React.FC = () => {
     let ambientYaw = 0;
 
     let scrollOpacity = 1;
-    let isScrolledPastHero = false;
-    let mode: ChaosMode = readMode();
-    let system: ChaosSystem = LORENZ;
-    let pendingSystem: ChaosSystem | null = null;
-    let systemAlpha = 1; // crossfade between attractors in "morph" mode
+    const system: ChaosSystem = LORENZ;
     let scaleBoost = 1;
     let centerShift = 0; // fraction of the width the centre moves left
-    let resting = false; // "growrest": paused behind the reading sections
+    let resting = false; // paused (still and faint) behind the reading sections
     let lastFrameTime = 0;
     let stepAccumulator = 0;
     let lastTelemetryTime = 0;
@@ -320,7 +219,6 @@ const ChaosBackground: React.FC = () => {
     };
 
     const emitTelemetry = (force = false) => {
-      if (system !== LORENZ) return;
       const now = performance.now();
       if (!force && now - lastTelemetryTime < TELEMETRY_INTERVAL_MS) return;
       lastTelemetryTime = now;
@@ -364,8 +262,7 @@ const ChaosBackground: React.FC = () => {
       head = 0;
       count = 0;
 
-      const settle =
-        system === LORENZ ? REDUCED_SETTLE_STEPS : system.settle + 600;
+      const settle = REDUCED_SETTLE_STEPS;
       for (let i = 0; i < settle; i++) {
         advanceSystem(false);
       }
@@ -434,8 +331,7 @@ const ChaosBackground: React.FC = () => {
           : Math.min(width, height) * 0.0095) *
         system.scaleMul *
         scaleBoost;
-      const baseAlpha =
-        (isDesktop ? (isDark ? 0.92 : 0.82) : 0.42) * systemAlpha;
+      const baseAlpha = isDesktop ? (isDark ? 0.92 : 0.82) : 0.42;
       const [sysCx, sysCy, sysCz] = system.center;
 
       // 3D perspective camera oriented face-on to the x=y wing diagonal (-π/4 ≈ -0.785)
@@ -566,12 +462,7 @@ const ChaosBackground: React.FC = () => {
     };
 
     const render = (now: number) => {
-      if (
-        document.hidden ||
-        prefersReducedMotion ||
-        resting ||
-        (mode === "hero" && isScrolledPastHero)
-      ) {
+      if (document.hidden || prefersReducedMotion || resting) {
         animationFrameId = null;
         return;
       }
@@ -587,18 +478,6 @@ const ChaosBackground: React.FC = () => {
       currentYawOffset += (targetYaw - currentYawOffset) * 0.06;
       currentPitchOffset += (targetPitch - currentPitchOffset) * 0.06;
       ambientYaw += elapsedMs * 0.000018;
-
-      if (pendingSystem) {
-        systemAlpha -= elapsedMs / 260;
-        if (systemAlpha <= 0) {
-          system = pendingSystem;
-          pendingSystem = null;
-          systemAlpha = 0;
-          seedLiveTrajectories(Math.floor(maxPoints * 0.9));
-        }
-      } else if (systemAlpha < 1) {
-        systemAlpha = Math.min(1, systemAlpha + elapsedMs / 420);
-      }
 
       stepAccumulator += (elapsedMs / 1000) * STEPS_PER_SECOND;
       const stepsToRun = Math.min(Math.floor(stepAccumulator), 6);
@@ -619,114 +498,50 @@ const ChaosBackground: React.FC = () => {
         animationFrameId === null &&
         !document.hidden &&
         !prefersReducedMotion &&
-        !resting &&
-        !(mode === "hero" && isScrolledPastHero)
+        !resting
       ) {
         lastFrameTime = performance.now();
         animationFrameId = requestAnimationFrame(render);
       }
     };
 
-    const sectionSystem = (): ChaosSystem => {
-      const mid = window.innerHeight * 0.5;
-      for (const [id, sysId] of SECTION_SYSTEM) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const r = el.getBoundingClientRect();
-        if (r.top <= mid && r.bottom > mid) return SYSTEMS[sysId];
-      }
-      return pendingSystem ?? system;
-    };
-
+    // Grow + rest: as the visitor leaves the hero the butterfly grows, dims
+    // and drifts toward the centre; while the reading sections (About to CV)
+    // are in view it stops and fades to ~11% so it never competes with text;
+    // at Contact it wakes up again as a closing bookend.
     const updateScrollState = () => {
       const vh = Math.max(window.innerHeight, 1);
-      const wasPast = isScrolledPastHero;
+      const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
 
-      if (mode === "hero") {
-        resting = false;
-        const fadeThreshold = Math.max(vh * 0.6, 1);
-        const progress = Math.min(
-          1,
-          Math.max(0, window.scrollY / fadeThreshold),
-        );
-        scrollOpacity = 1 - progress;
-        isScrolledPastHero = window.scrollY >= fadeThreshold;
-        scaleBoost = 1;
-        centerShift = 0;
-      } else {
-        // Behind content the attractor becomes ambient: dimmer, bigger, and
-        // slightly more central, but it never stops.
-        const p = Math.min(1, Math.max(0, window.scrollY / (vh * 0.9)));
-        scrollOpacity = 1 - 0.62 * p;
-        isScrolledPastHero = false;
-        if (mode === "grow" || mode === "growrest") {
-          scaleBoost = 1 + 1.3 * Math.min(1, window.scrollY / (vh * 1.4));
-          centerShift = 0.14 * p;
-          if (mode === "growrest") {
-            // 0 -> 1 while About scrolls in; back to 0 while Contact does.
-            const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
-            const about = document.getElementById("about");
-            const contact = document.getElementById("contact");
-            const restIn = about
-              ? clamp01(
-                  (vh * 0.75 - about.getBoundingClientRect().top) / (vh * 0.5),
-                )
-              : 0;
-            const wakeUp = contact
-              ? clamp01(
-                  (vh * 0.85 - contact.getBoundingClientRect().top) /
-                    (vh * 0.5),
-                )
-              : 0;
-            const rest = restIn * (1 - wakeUp);
-            scrollOpacity *= 1 - 0.72 * rest;
-            const wasResting = resting;
-            resting = rest > 0.97;
-            if (resting && !wasResting) drawFrame();
-          } else {
-            resting = false;
-          }
-        } else {
-          resting = false;
-          scaleBoost = 1 + 0.25 * p;
-          centerShift = 0.08 * p;
-          const target = sectionSystem();
-          if (target !== system && target !== pendingSystem) {
-            if (prefersReducedMotion) {
-              system = target;
-              seedReducedStaticFrame();
-            } else {
-              pendingSystem = target === system ? null : target;
-            }
-          } else if (target === system && pendingSystem) {
-            pendingSystem = null;
-          }
-        }
-      }
+      const p = clamp01(window.scrollY / (vh * 0.9));
+      scaleBoost = 1 + 1.3 * clamp01(window.scrollY / (vh * 1.4));
+      centerShift = 0.14 * p;
+
+      const about = document.getElementById("about");
+      const contact = document.getElementById("contact");
+      const restIn = about
+        ? clamp01((vh * 0.75 - about.getBoundingClientRect().top) / (vh * 0.5))
+        : 0;
+      const wakeUp = contact
+        ? clamp01(
+            (vh * 0.85 - contact.getBoundingClientRect().top) / (vh * 0.5),
+          )
+        : 0;
+      const rest = restIn * (1 - wakeUp);
+
+      scrollOpacity = (1 - 0.62 * p) * (1 - 0.72 * rest);
       container.style.opacity = scrollOpacity.toFixed(3);
 
+      const wasResting = resting;
+      resting = rest > 0.97;
       if (prefersReducedMotion) {
         drawFrame();
-      } else if ((isScrolledPastHero && !wasPast) || resting) {
+      } else if (resting) {
+        if (!wasResting) drawFrame();
         stopLoop();
-      } else if (!isScrolledPastHero) {
+      } else {
         startLoop();
       }
-    };
-
-    const applyMode = () => {
-      const next = readMode();
-      if (next === mode) return;
-      mode = next;
-      if (mode !== "morph" && (system !== LORENZ || pendingSystem)) {
-        system = LORENZ;
-        pendingSystem = null;
-        systemAlpha = 1;
-        if (prefersReducedMotion) seedReducedStaticFrame();
-        else seedLiveTrajectories(RESET_WARMUP_TRAIL);
-      }
-      updateScrollState();
-      drawFrame();
     };
 
     const resize = () => {
@@ -757,7 +572,7 @@ const ChaosBackground: React.FC = () => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
         stopLoop();
-      } else if (!prefersReducedMotion && !isScrolledPastHero && !resting) {
+      } else if (!prefersReducedMotion && !resting) {
         startLoop();
       }
     };
@@ -791,7 +606,6 @@ const ChaosBackground: React.FC = () => {
     };
 
     const themeObserver = new MutationObserver(() => {
-      applyMode();
       const nextDark = document.documentElement.classList.contains("dark");
       if (nextDark !== isDark) {
         isDark = nextDark;
@@ -801,7 +615,7 @@ const ChaosBackground: React.FC = () => {
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class", "data-chaos"],
+      attributeFilter: ["class"],
     });
 
     window.addEventListener("resize", resize);
@@ -821,7 +635,7 @@ const ChaosBackground: React.FC = () => {
     resize();
     emitTelemetry(true);
 
-    if (!prefersReducedMotion && !(mode === "hero" && isScrolledPastHero)) {
+    if (!prefersReducedMotion && !resting) {
       startLoop();
     }
 
