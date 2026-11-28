@@ -1,0 +1,28 @@
+version: 2
+updates:
+  # Keeps the SHA-pinned actions in .github/workflows up to date
+  # (Dependabot rewrites both the SHA and the "# vX.Y.Z" comment).
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "ci"
+
+  # npm packages managed through bun.lock
+  - package-ecosystem: "bun"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      # Minor/patch bumps arrive as one PR; majors stay separate for review.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+    commit-message:
+      prefix: "deps"

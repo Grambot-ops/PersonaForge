@@ -18,17 +18,9 @@ export default defineConfig({
   server: {
     port: 3000,
   },
-  optimizeDeps: {
-    esbuildOptions: {
-      sourcemap: false,
-    },
-  },
   build: {
     outDir: "build",
     sourcemap: false,
     emptyOutDir: true,
-    rollupOptions: {
-      output: {},
-    },
   },
 });
